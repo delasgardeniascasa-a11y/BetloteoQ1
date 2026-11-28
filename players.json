@@ -353,7 +353,7 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1637574858",
@@ -424,9 +424,9 @@
     "region": "las",
     "role": "JGL",
     "tier": "SILVER",
-    "division": "II",
-    "lp": 94,
-    "wins": 477,
+    "division": "I",
+    "lp": 13,
+    "wins": 478,
     "losses": 478,
     "champions": [
       "Warwick",
@@ -434,7 +434,7 @@
       "Viego"
     ],
     "profileIconId": 5992,
-    "streak": 2,
+    "streak": 3,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/BlackMarvel-paint",
     "opgg": "https://www.op.gg/summoners/las/BlackMarvel-paint",
     "history": [
@@ -968,6 +968,15 @@
         "elo": 1094,
         "wins": 477,
         "losses": 478
+      },
+      {
+        "run": "2026-11-28T21:31:12Z",
+        "tier": "SILVER",
+        "division": "I",
+        "lp": 13,
+        "elo": 1113,
+        "wins": 478,
+        "losses": 478
       }
     ],
     "baseline": {
@@ -978,8 +987,14 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
+      {
+        "id": "LA2_1640557346",
+        "win": true,
+        "remake": false,
+        "ts": 1795900813910
+      },
       {
         "id": "LA2_1640485332",
         "win": true,
@@ -1021,12 +1036,6 @@
         "win": true,
         "remake": false,
         "ts": 1795834433380
-      },
-      {
-        "id": "LA2_1640277456",
-        "win": true,
-        "remake": false,
-        "ts": 1795768527980
       }
     ]
   },
@@ -1231,7 +1240,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1640112928",
@@ -1607,7 +1616,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1639399633",
@@ -1881,7 +1890,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2083,7 +2092,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1640487101",
@@ -2201,7 +2210,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2273,8 +2282,8 @@
     "role": "JGL",
     "tier": "DIAMOND",
     "division": "II",
-    "lp": 52,
-    "wins": 445,
+    "lp": 72,
+    "wins": 446,
     "losses": 437,
     "champions": [
       "Sylas",
@@ -2282,7 +2291,7 @@
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": -1,
+    "streak": 1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -3221,6 +3230,15 @@
         "elo": 2652,
         "wins": 445,
         "losses": 437
+      },
+      {
+        "run": "2026-11-28T21:31:12Z",
+        "tier": "DIAMOND",
+        "division": "II",
+        "lp": 72,
+        "elo": 2672,
+        "wins": 446,
+        "losses": 437
       }
     ],
     "baseline": {
@@ -3231,8 +3249,14 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
+      {
+        "id": "LA2_1640553515",
+        "win": true,
+        "remake": false,
+        "ts": 1795900391419
+      },
       {
         "id": "LA2_1640445737",
         "win": false,
@@ -3280,12 +3304,6 @@
         "win": true,
         "remake": false,
         "ts": 1795766047597
-      },
-      {
-        "id": "LA2_1640197465",
-        "win": false,
-        "remake": false,
-        "ts": 1795743377152
       }
     ]
   },
@@ -3850,7 +3868,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1637859682",
@@ -4142,7 +4160,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-11-28T13:51:36Z",
+    "lastSync": "2026-11-28T21:31:12Z",
     "recent": [
       {
         "id": "LA2_1640425528",
