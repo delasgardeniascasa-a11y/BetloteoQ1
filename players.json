@@ -353,7 +353,7 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1637574858",
@@ -1005,7 +1005,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1640702358",
@@ -1279,7 +1279,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1640701679",
@@ -1664,7 +1664,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1640604184",
@@ -1938,7 +1938,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2140,7 +2140,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1640487101",
@@ -2258,7 +2258,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2328,18 +2328,18 @@
     "tag": "POOM",
     "region": "las",
     "role": "JGL",
-    "tier": "DIAMOND",
+    "tier": "MASTER",
     "division": "I",
-    "lp": 84,
-    "wins": 454,
-    "losses": 440,
+    "lp": 0,
+    "wins": 456,
+    "losses": 442,
     "champions": [
       "Sylas",
       "Briar",
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": 2,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -3305,6 +3305,15 @@
         "elo": 2784,
         "wins": 454,
         "losses": 440
+      },
+      {
+        "run": "2026-11-29T19:30:06Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 0,
+        "elo": 2800,
+        "wins": 456,
+        "losses": 442
       }
     ],
     "baseline": {
@@ -3315,8 +3324,32 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
+      {
+        "id": "LA2_1640750549",
+        "win": false,
+        "remake": false,
+        "ts": 1795980491992
+      },
+      {
+        "id": "LA2_1640708585",
+        "win": true,
+        "remake": false,
+        "ts": 1795959035960
+      },
+      {
+        "id": "LA2_1640706746",
+        "win": true,
+        "remake": false,
+        "ts": 1795954796735
+      },
+      {
+        "id": "LA2_1640706569",
+        "win": false,
+        "remake": false,
+        "ts": 1795952672172
+      },
       {
         "id": "LA2_1640705504",
         "win": true,
@@ -3352,30 +3385,6 @@
         "win": true,
         "remake": false,
         "ts": 1795930677093
-      },
-      {
-        "id": "LA2_1640663663",
-        "win": true,
-        "remake": false,
-        "ts": 1795927613282
-      },
-      {
-        "id": "LA2_1640651418",
-        "win": true,
-        "remake": false,
-        "ts": 1795925622685
-      },
-      {
-        "id": "LA2_1640582885",
-        "win": false,
-        "remake": false,
-        "ts": 1795909972742
-      },
-      {
-        "id": "LA2_1640573365",
-        "win": true,
-        "remake": false,
-        "ts": 1795906066376
       }
     ]
   },
@@ -3940,7 +3949,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1637859682",
@@ -4232,7 +4241,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-11-29T11:28:06Z",
+    "lastSync": "2026-11-29T19:30:06Z",
     "recent": [
       {
         "id": "LA2_1640425528",
