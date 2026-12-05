@@ -353,7 +353,7 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1637574858",
@@ -425,9 +425,9 @@
     "role": "JGL",
     "tier": "SILVER",
     "division": "II",
-    "lp": 24,
-    "wins": 483,
-    "losses": 487,
+    "lp": 20,
+    "wins": 484,
+    "losses": 488,
     "champions": [
       "Warwick",
       "Sylas",
@@ -1040,6 +1040,15 @@
         "elo": 1024,
         "wins": 483,
         "losses": 487
+      },
+      {
+        "run": "2026-12-05T01:11:00Z",
+        "tier": "SILVER",
+        "division": "II",
+        "lp": 20,
+        "elo": 1020,
+        "wins": 484,
+        "losses": 488
       }
     ],
     "baseline": {
@@ -1050,8 +1059,20 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
+      {
+        "id": "LA2_1641906356",
+        "win": true,
+        "remake": false,
+        "ts": 1796432958172
+      },
+      {
+        "id": "LA2_1641893425",
+        "win": false,
+        "remake": false,
+        "ts": 1796430518155
+      },
       {
         "id": "LA2_1641712467",
         "win": true,
@@ -1093,18 +1114,6 @@
         "win": false,
         "remake": false,
         "ts": 1795944006467
-      },
-      {
-        "id": "LA2_1640697857",
-        "win": true,
-        "remake": false,
-        "ts": 1795941481877
-      },
-      {
-        "id": "LA2_1640699161",
-        "win": true,
-        "remake": false,
-        "ts": 1795938616545
       }
     ]
   },
@@ -1336,7 +1345,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1641004825",
@@ -1730,7 +1739,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1641819166",
@@ -2004,7 +2013,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2215,7 +2224,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2333,7 +2342,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2406,8 +2415,8 @@
     "tier": "DIAMOND",
     "division": "I",
     "lp": 63,
-    "wins": 476,
-    "losses": 466,
+    "wins": 478,
+    "losses": 468,
     "champions": [
       "Sylas",
       "Briar",
@@ -3452,6 +3461,15 @@
         "elo": 2763,
         "wins": 476,
         "losses": 466
+      },
+      {
+        "run": "2026-12-05T01:11:00Z",
+        "tier": "DIAMOND",
+        "division": "I",
+        "lp": 63,
+        "elo": 2763,
+        "wins": 478,
+        "losses": 468
       }
     ],
     "baseline": {
@@ -3462,8 +3480,32 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
+      {
+        "id": "LA2_1641867037",
+        "win": false,
+        "remake": false,
+        "ts": 1796420089841
+      },
+      {
+        "id": "LA2_1641857041",
+        "win": true,
+        "remake": false,
+        "ts": 1796417812629
+      },
+      {
+        "id": "LA2_1641834847",
+        "win": true,
+        "remake": false,
+        "ts": 1796411447343
+      },
+      {
+        "id": "LA2_1641830631",
+        "win": false,
+        "remake": false,
+        "ts": 1796408225310
+      },
       {
         "id": "LA2_1641792191",
         "win": false,
@@ -3493,24 +3535,6 @@
         "win": true,
         "remake": false,
         "ts": 1796363896088
-      },
-      {
-        "id": "LA2_1641507455",
-        "win": true,
-        "remake": false,
-        "ts": 1796268445927
-      },
-      {
-        "id": "LA2_1641460154",
-        "win": false,
-        "remake": false,
-        "ts": 1796259442925
-      },
-      {
-        "id": "LA2_1641451541",
-        "win": true,
-        "remake": false,
-        "ts": 1796256928726
       }
     ]
   },
@@ -4084,7 +4108,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1641037309",
@@ -4376,7 +4400,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-04T18:14:00Z",
+    "lastSync": "2026-12-05T01:11:00Z",
     "recent": [
       {
         "id": "LA2_1640425528",
