@@ -353,7 +353,7 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1637574858",
@@ -1068,7 +1068,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1642008761",
@@ -1134,16 +1134,16 @@
     "role": "MID",
     "tier": "MASTER",
     "division": "I",
-    "lp": 120,
+    "lp": 60,
     "wins": 148,
-    "losses": 132,
+    "losses": 135,
     "champions": [
       "Kled",
       "Talon",
       "Jax"
     ],
     "profileIconId": 7037,
-    "streak": 3,
+    "streak": -3,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Rekito+sad-ptm",
     "opgg": "https://www.op.gg/summoners/las/Rekito%20sad-ptm",
     "history": [
@@ -1344,6 +1344,15 @@
         "elo": 2920,
         "wins": 148,
         "losses": 132
+      },
+      {
+        "run": "2026-12-05T18:36:46Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 60,
+        "elo": 2860,
+        "wins": 148,
+        "losses": 135
       }
     ],
     "baseline": {
@@ -1354,8 +1363,26 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
+      {
+        "id": "LA2_1642051792",
+        "win": false,
+        "remake": false,
+        "ts": 1796494447491
+      },
+      {
+        "id": "LA2_1642045697",
+        "win": false,
+        "remake": false,
+        "ts": 1796492290347
+      },
+      {
+        "id": "LA2_1642040763",
+        "win": false,
+        "remake": false,
+        "ts": 1796489431544
+      },
       {
         "id": "LA2_1641004825",
         "win": true,
@@ -1397,18 +1424,6 @@
         "win": true,
         "remake": false,
         "ts": 1795944835151
-      },
-      {
-        "id": "LA2_1640702185",
-        "win": false,
-        "remake": false,
-        "ts": 1795942127216
-      },
-      {
-        "id": "LA2_1640701027",
-        "win": false,
-        "remake": false,
-        "ts": 1795940075940
       }
     ]
   },
@@ -1748,7 +1763,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1641819166",
@@ -2022,7 +2037,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2233,7 +2248,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2351,7 +2366,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -3498,7 +3513,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1642013077",
@@ -4132,7 +4147,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1641037309",
@@ -4433,7 +4448,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-05T09:31:00Z",
+    "lastSync": "2026-12-05T18:36:46Z",
     "recent": [
       {
         "id": "LA2_1641926665",
