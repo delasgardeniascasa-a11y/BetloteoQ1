@@ -1077,7 +1077,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1642253085",
@@ -1396,7 +1396,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1642253935",
@@ -1468,16 +1468,16 @@
     "role": "ADC",
     "tier": "MASTER",
     "division": "I",
-    "lp": 549,
-    "wins": 243,
-    "losses": 234,
+    "lp": 547,
+    "wins": 244,
+    "losses": 235,
     "champions": [
       "Fiddlesticks",
       "Pyke",
       "Mordekaiser"
     ],
     "profileIconId": 7144,
-    "streak": 2,
+    "streak": 1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Brynden+Rivers-Rave",
     "opgg": "https://www.op.gg/summoners/las/Brynden%20Rivers-Rave",
     "history": [
@@ -1804,6 +1804,15 @@
         "elo": 3349,
         "wins": 243,
         "losses": 234
+      },
+      {
+        "run": "2026-12-07T20:01:15Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 547,
+        "elo": 3347,
+        "wins": 244,
+        "losses": 235
       }
     ],
     "baseline": {
@@ -1814,8 +1823,20 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
+      {
+        "id": "LA2_1642529940",
+        "win": true,
+        "remake": false,
+        "ts": 1796655606829
+      },
+      {
+        "id": "LA2_1642531251",
+        "win": false,
+        "remake": false,
+        "ts": 1796653319196
+      },
       {
         "id": "LA2_1642256020",
         "win": true,
@@ -1863,18 +1884,6 @@
         "win": false,
         "remake": false,
         "ts": 1795293811912
-      },
-      {
-        "id": "LA2_1637664294",
-        "win": false,
-        "remake": false,
-        "ts": 1794726683081
-      },
-      {
-        "id": "LA2_1637658288",
-        "win": false,
-        "remake": false,
-        "ts": 1794724600230
       }
     ]
   },
@@ -2088,7 +2097,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2299,7 +2308,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2417,7 +2426,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -3573,7 +3582,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1642498031",
@@ -4207,7 +4216,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1641037309",
@@ -4517,7 +4526,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-07T06:07:23Z",
+    "lastSync": "2026-12-07T20:01:15Z",
     "recent": [
       {
         "id": "LA2_1642168404",
