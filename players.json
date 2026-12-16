@@ -424,17 +424,17 @@
     "region": "las",
     "role": "JGL",
     "tier": "SILVER",
-    "division": "II",
-    "lp": 82,
-    "wins": 498,
-    "losses": 498,
+    "division": "I",
+    "lp": 27,
+    "wins": 502,
+    "losses": 500,
     "champions": [
       "Warwick",
       "Sylas",
       "Viego"
     ],
     "profileIconId": 5992,
-    "streak": -1,
+    "streak": 1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/BlackMarvel-paint",
     "opgg": "https://www.op.gg/summoners/las/BlackMarvel-paint",
     "history": [
@@ -1121,6 +1121,15 @@
         "elo": 1082,
         "wins": 498,
         "losses": 498
+      },
+      {
+        "run": "2026-12-16T07:51:21Z",
+        "tier": "SILVER",
+        "division": "I",
+        "lp": 27,
+        "elo": 1127,
+        "wins": 502,
+        "losses": 500
       }
     ],
     "baseline": {
@@ -1131,8 +1140,44 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
+      {
+        "id": "LA2_1644814460",
+        "win": true,
+        "remake": false,
+        "ts": 1797394127719
+      },
+      {
+        "id": "LA2_1644792986",
+        "win": false,
+        "remake": false,
+        "ts": 1797391304725
+      },
+      {
+        "id": "LA2_1644761649",
+        "win": false,
+        "remake": false,
+        "ts": 1797385843647
+      },
+      {
+        "id": "LA2_1644758477",
+        "win": true,
+        "remake": false,
+        "ts": 1797383723507
+      },
+      {
+        "id": "LA2_1644747424",
+        "win": true,
+        "remake": false,
+        "ts": 1797382420617
+      },
+      {
+        "id": "LA2_1644685360",
+        "win": true,
+        "remake": false,
+        "ts": 1797367226153
+      },
       {
         "id": "LA2_1644610937",
         "win": false,
@@ -1150,42 +1195,6 @@
         "win": true,
         "remake": false,
         "ts": 1797312742715
-      },
-      {
-        "id": "LA2_1644489006",
-        "win": true,
-        "remake": false,
-        "ts": 1797292132698
-      },
-      {
-        "id": "LA2_1644473787",
-        "win": false,
-        "remake": false,
-        "ts": 1797290463352
-      },
-      {
-        "id": "LA2_1644470230",
-        "win": false,
-        "remake": false,
-        "ts": 1797288308090
-      },
-      {
-        "id": "LA2_1644372243",
-        "win": true,
-        "remake": false,
-        "ts": 1797233989827
-      },
-      {
-        "id": "LA2_1644362951",
-        "win": true,
-        "remake": false,
-        "ts": 1797230940336
-      },
-      {
-        "id": "LA2_1644362337",
-        "win": true,
-        "remake": false,
-        "ts": 1797228441254
       }
     ]
   },
@@ -1480,7 +1489,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
       {
         "id": "LA2_1643710509",
@@ -1937,7 +1946,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
       {
         "id": "LA2_1644151060",
@@ -2211,7 +2220,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2422,7 +2431,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2540,7 +2549,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2612,9 +2621,9 @@
     "role": "JGL",
     "tier": "DIAMOND",
     "division": "II",
-    "lp": 47,
-    "wins": 500,
-    "losses": 496,
+    "lp": 82,
+    "wins": 504,
+    "losses": 500,
     "champions": [
       "Sylas",
       "Briar",
@@ -3776,6 +3785,15 @@
         "elo": 2647,
         "wins": 500,
         "losses": 496
+      },
+      {
+        "run": "2026-12-16T07:51:21Z",
+        "tier": "DIAMOND",
+        "division": "II",
+        "lp": 82,
+        "elo": 2682,
+        "wins": 504,
+        "losses": 500
       }
     ],
     "baseline": {
@@ -3786,8 +3804,56 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
+      {
+        "id": "LA2_1644825414",
+        "win": true,
+        "remake": false,
+        "ts": 1797395311297
+      },
+      {
+        "id": "LA2_1644791588",
+        "win": false,
+        "remake": false,
+        "ts": 1797390242571
+      },
+      {
+        "id": "LA2_1644718412",
+        "win": false,
+        "remake": false,
+        "ts": 1797375831298
+      },
+      {
+        "id": "LA2_1644707194",
+        "win": false,
+        "remake": false,
+        "ts": 1797373653712
+      },
+      {
+        "id": "LA2_1644699686",
+        "win": true,
+        "remake": false,
+        "ts": 1797371193917
+      },
+      {
+        "id": "LA2_1644693314",
+        "win": true,
+        "remake": false,
+        "ts": 1797369230731
+      },
+      {
+        "id": "LA2_1644679364",
+        "win": false,
+        "remake": false,
+        "ts": 1797365426472
+      },
+      {
+        "id": "LA2_1644674125",
+        "win": true,
+        "remake": false,
+        "ts": 1797363119893
+      },
       {
         "id": "LA2_1644614090",
         "win": true,
@@ -3799,54 +3865,6 @@
         "win": false,
         "remake": false,
         "ts": 1797313616475
-      },
-      {
-        "id": "LA2_1644590624",
-        "win": true,
-        "remake": false,
-        "ts": 1797311364827
-      },
-      {
-        "id": "LA2_1644577389",
-        "win": false,
-        "remake": false,
-        "ts": 1797308843123
-      },
-      {
-        "id": "LA2_1644454266",
-        "win": true,
-        "remake": false,
-        "ts": 1797284928980
-      },
-      {
-        "id": "LA2_1644438770",
-        "win": true,
-        "remake": false,
-        "ts": 1797281111855
-      },
-      {
-        "id": "LA2_1644432653",
-        "win": true,
-        "remake": false,
-        "ts": 1797279125668
-      },
-      {
-        "id": "LA2_1644406507",
-        "win": false,
-        "remake": false,
-        "ts": 1797269882924
-      },
-      {
-        "id": "LA2_1644373458",
-        "win": true,
-        "remake": false,
-        "ts": 1797236607271
-      },
-      {
-        "id": "LA2_1644372125",
-        "win": true,
-        "remake": false,
-        "ts": 1797233630083
       }
     ]
   },
@@ -4420,7 +4438,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
       {
         "id": "LA2_1641037309",
@@ -4757,7 +4775,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-15T16:55:16Z",
+    "lastSync": "2026-12-16T07:51:21Z",
     "recent": [
       {
         "id": "LA2_1643737994",
