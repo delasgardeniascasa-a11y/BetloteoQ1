@@ -423,10 +423,10 @@
     "tag": "paint",
     "region": "las",
     "role": "JGL",
-    "tier": "SILVER",
-    "division": "I",
-    "lp": 27,
-    "wins": 502,
+    "tier": "GOLD",
+    "division": "IV",
+    "lp": 56,
+    "wins": 507,
     "losses": 500,
     "champions": [
       "Warwick",
@@ -434,7 +434,7 @@
       "Viego"
     ],
     "profileIconId": 5992,
-    "streak": 1,
+    "streak": 6,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/BlackMarvel-paint",
     "opgg": "https://www.op.gg/summoners/las/BlackMarvel-paint",
     "history": [
@@ -1130,6 +1130,15 @@
         "elo": 1127,
         "wins": 502,
         "losses": 500
+      },
+      {
+        "run": "2026-12-17T06:51:36Z",
+        "tier": "GOLD",
+        "division": "IV",
+        "lp": 56,
+        "elo": 1256,
+        "wins": 507,
+        "losses": 500
       }
     ],
     "baseline": {
@@ -1140,8 +1149,38 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
+      {
+        "id": "LA2_1645087297",
+        "win": true,
+        "remake": false,
+        "ts": 1797489076623
+      },
+      {
+        "id": "LA2_1645082194",
+        "win": true,
+        "remake": false,
+        "ts": 1797486715942
+      },
+      {
+        "id": "LA2_1645062325",
+        "win": true,
+        "remake": false,
+        "ts": 1797483359934
+      },
+      {
+        "id": "LA2_1645010874",
+        "win": true,
+        "remake": false,
+        "ts": 1797473804574
+      },
+      {
+        "id": "LA2_1644998126",
+        "win": true,
+        "remake": false,
+        "ts": 1797471501765
+      },
       {
         "id": "LA2_1644814460",
         "win": true,
@@ -1165,36 +1204,6 @@
         "win": true,
         "remake": false,
         "ts": 1797383723507
-      },
-      {
-        "id": "LA2_1644747424",
-        "win": true,
-        "remake": false,
-        "ts": 1797382420617
-      },
-      {
-        "id": "LA2_1644685360",
-        "win": true,
-        "remake": false,
-        "ts": 1797367226153
-      },
-      {
-        "id": "LA2_1644610937",
-        "win": false,
-        "remake": false,
-        "ts": 1797318586904
-      },
-      {
-        "id": "LA2_1644601928",
-        "win": true,
-        "remake": false,
-        "ts": 1797314924537
-      },
-      {
-        "id": "LA2_1644597329",
-        "win": true,
-        "remake": false,
-        "ts": 1797312742715
       }
     ]
   },
@@ -1498,7 +1507,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
       {
         "id": "LA2_1644864286",
@@ -1964,7 +1973,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
       {
         "id": "LA2_1644861370",
@@ -2238,7 +2247,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2449,7 +2458,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2567,7 +2576,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2638,17 +2647,17 @@
     "region": "las",
     "role": "JGL",
     "tier": "DIAMOND",
-    "division": "I",
-    "lp": 13,
-    "wins": 507,
-    "losses": 503,
+    "division": "II",
+    "lp": 96,
+    "wins": 510,
+    "losses": 506,
     "champions": [
       "Sylas",
       "Briar",
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": 2,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -3830,6 +3839,15 @@
         "elo": 2713,
         "wins": 507,
         "losses": 503
+      },
+      {
+        "run": "2026-12-17T06:51:36Z",
+        "tier": "DIAMOND",
+        "division": "II",
+        "lp": 96,
+        "elo": 2696,
+        "wins": 510,
+        "losses": 506
       }
     ],
     "baseline": {
@@ -3840,8 +3858,44 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
+      {
+        "id": "LA2_1645088270",
+        "win": false,
+        "remake": false,
+        "ts": 1797488365914
+      },
+      {
+        "id": "LA2_1645063964",
+        "win": true,
+        "remake": false,
+        "ts": 1797483099381
+      },
+      {
+        "id": "LA2_1645060149",
+        "win": false,
+        "remake": false,
+        "ts": 1797480742910
+      },
+      {
+        "id": "LA2_1645042639",
+        "win": true,
+        "remake": false,
+        "ts": 1797478641741
+      },
+      {
+        "id": "LA2_1645028216",
+        "win": true,
+        "remake": false,
+        "ts": 1797476322398
+      },
+      {
+        "id": "LA2_1645013250",
+        "win": false,
+        "remake": false,
+        "ts": 1797473757037
+      },
       {
         "id": "LA2_1644931974",
         "win": true,
@@ -3865,42 +3919,6 @@
         "win": false,
         "remake": false,
         "ts": 1797444559168
-      },
-      {
-        "id": "LA2_1644863537",
-        "win": false,
-        "remake": false,
-        "ts": 1797411986751
-      },
-      {
-        "id": "LA2_1644861350",
-        "win": true,
-        "remake": false,
-        "ts": 1797408628646
-      },
-      {
-        "id": "LA2_1644825414",
-        "win": true,
-        "remake": false,
-        "ts": 1797395311297
-      },
-      {
-        "id": "LA2_1644791588",
-        "win": false,
-        "remake": false,
-        "ts": 1797390242571
-      },
-      {
-        "id": "LA2_1644718412",
-        "win": false,
-        "remake": false,
-        "ts": 1797375831298
-      },
-      {
-        "id": "LA2_1644707194",
-        "win": false,
-        "remake": false,
-        "ts": 1797373653712
       }
     ]
   },
@@ -4474,7 +4492,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
       {
         "id": "LA2_1641037309",
@@ -4545,9 +4563,9 @@
     "region": "las",
     "role": "SUP",
     "tier": "DIAMOND",
-    "division": "IV",
-    "lp": 94,
-    "wins": 176,
+    "division": "III",
+    "lp": 14,
+    "wins": 177,
     "losses": 158,
     "champions": [
       "Sett",
@@ -4555,7 +4573,7 @@
       "Akali"
     ],
     "profileIconId": 3166,
-    "streak": 1,
+    "streak": 2,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Lanoni-2403",
     "opgg": "https://www.op.gg/summoners/las/Lanoni-2403",
     "history": [
@@ -4810,6 +4828,15 @@
         "elo": 2494,
         "wins": 176,
         "losses": 158
+      },
+      {
+        "run": "2026-12-17T06:51:36Z",
+        "tier": "DIAMOND",
+        "division": "III",
+        "lp": 14,
+        "elo": 2514,
+        "wins": 177,
+        "losses": 158
       }
     ],
     "baseline": {
@@ -4820,8 +4847,14 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-17T00:43:28Z",
+    "lastSync": "2026-12-17T06:51:36Z",
     "recent": [
+      {
+        "id": "LA2_1645041048",
+        "win": true,
+        "remake": false,
+        "ts": 1797477854149
+      },
       {
         "id": "LA2_1644941077",
         "win": true,
@@ -4875,12 +4908,6 @@
         "win": true,
         "remake": false,
         "ts": 1796436929321
-      },
-      {
-        "id": "LA2_1640425528",
-        "win": false,
-        "remake": false,
-        "ts": 1795837435451
       }
     ]
   }
