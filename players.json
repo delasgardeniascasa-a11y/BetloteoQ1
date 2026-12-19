@@ -1185,7 +1185,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1645495911",
@@ -1543,7 +1543,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1644864286",
@@ -2027,7 +2027,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1645115641",
@@ -2301,7 +2301,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2512,7 +2512,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2630,7 +2630,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -3984,7 +3984,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1645548704",
@@ -4618,7 +4618,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
       {
         "id": "LA2_1641037309",
@@ -4690,16 +4690,16 @@
     "role": "SUP",
     "tier": "DIAMOND",
     "division": "IV",
-    "lp": 94,
+    "lp": 54,
     "wins": 177,
-    "losses": 159,
+    "losses": 161,
     "champions": [
       "Sett",
       "Malphite",
       "Akali"
     ],
     "profileIconId": 3166,
-    "streak": -1,
+    "streak": -3,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Lanoni-2403",
     "opgg": "https://www.op.gg/summoners/las/Lanoni-2403",
     "history": [
@@ -4972,6 +4972,15 @@
         "elo": 2494,
         "wins": 177,
         "losses": 159
+      },
+      {
+        "run": "2026-12-19T21:33:57Z",
+        "tier": "DIAMOND",
+        "division": "IV",
+        "lp": 54,
+        "elo": 2454,
+        "wins": 177,
+        "losses": 161
       }
     ],
     "baseline": {
@@ -4982,8 +4991,20 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-19T18:04:28Z",
+    "lastSync": "2026-12-19T21:33:57Z",
     "recent": [
+      {
+        "id": "LA2_1645601466",
+        "win": false,
+        "remake": false,
+        "ts": 1797709212542
+      },
+      {
+        "id": "LA2_1645599089",
+        "win": false,
+        "remake": false,
+        "ts": 1797706864488
+      },
       {
         "id": "LA2_1645499215",
         "win": false,
@@ -5031,18 +5052,6 @@
         "win": false,
         "remake": false,
         "ts": 1796744344951
-      },
-      {
-        "id": "LA2_1642800728",
-        "win": false,
-        "remake": false,
-        "ts": 1796741743789
-      },
-      {
-        "id": "LA2_1642168404",
-        "win": true,
-        "remake": false,
-        "ts": 1796523766968
       }
     ]
   }
