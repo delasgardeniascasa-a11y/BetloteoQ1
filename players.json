@@ -1203,7 +1203,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
       {
         "id": "LA2_1645775057",
@@ -1561,7 +1561,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
       {
         "id": "LA2_1644864286",
@@ -2054,7 +2054,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
       {
         "id": "LA2_1645654215",
@@ -2328,7 +2328,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2539,7 +2539,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2657,7 +2657,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -4029,7 +4029,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
       {
         "id": "LA2_1645836482",
@@ -4099,18 +4099,18 @@
     "tag": "LAS",
     "region": "las",
     "role": "ADC",
-    "tier": "DIAMOND",
-    "division": "IV",
-    "lp": 1,
+    "tier": "EMERALD",
+    "division": "I",
+    "lp": 75,
     "wins": 414,
-    "losses": 390,
+    "losses": 392,
     "champions": [
       "Jhin",
       "Ekko",
       "Lucian"
     ],
     "profileIconId": 1388,
-    "streak": -3,
+    "streak": -5,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/L3CKER-LAS",
     "opgg": "https://www.op.gg/summoners/las/L3CKER-LAS",
     "history": [
@@ -4653,6 +4653,15 @@
         "elo": 2401,
         "wins": 414,
         "losses": 390
+      },
+      {
+        "run": "2026-12-21T03:54:19Z",
+        "tier": "EMERALD",
+        "division": "I",
+        "lp": 75,
+        "elo": 2375,
+        "wins": 414,
+        "losses": 392
       }
     ],
     "baseline": {
@@ -4663,8 +4672,20 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
+      {
+        "id": "LA2_1645967679",
+        "win": false,
+        "remake": false,
+        "ts": 1797823616490
+      },
+      {
+        "id": "LA2_1645958504",
+        "win": false,
+        "remake": false,
+        "ts": 1797821576645
+      },
       {
         "id": "LA2_1641037309",
         "win": false,
@@ -4712,18 +4733,6 @@
         "win": false,
         "remake": false,
         "ts": 1794787297806
-      },
-      {
-        "id": "LA2_1637796528",
-        "win": false,
-        "remake": false,
-        "ts": 1794785948523
-      },
-      {
-        "id": "LA2_1637767746",
-        "win": true,
-        "remake": false,
-        "ts": 1794780062354
       }
     ]
   },
@@ -4735,8 +4744,8 @@
     "role": "SUP",
     "tier": "DIAMOND",
     "division": "IV",
-    "lp": 54,
-    "wins": 177,
+    "lp": 94,
+    "wins": 179,
     "losses": 161,
     "champions": [
       "Sett",
@@ -4744,7 +4753,7 @@
       "Akali"
     ],
     "profileIconId": 3166,
-    "streak": -3,
+    "streak": 2,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Lanoni-2403",
     "opgg": "https://www.op.gg/summoners/las/Lanoni-2403",
     "history": [
@@ -5026,6 +5035,15 @@
         "elo": 2454,
         "wins": 177,
         "losses": 161
+      },
+      {
+        "run": "2026-12-21T03:54:19Z",
+        "tier": "DIAMOND",
+        "division": "IV",
+        "lp": 94,
+        "elo": 2494,
+        "wins": 179,
+        "losses": 161
       }
     ],
     "baseline": {
@@ -5036,8 +5054,20 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-20T23:45:04Z",
+    "lastSync": "2026-12-21T03:54:19Z",
     "recent": [
+      {
+        "id": "LA2_1645976779",
+        "win": true,
+        "remake": false,
+        "ts": 1797824827547
+      },
+      {
+        "id": "LA2_1645967897",
+        "win": true,
+        "remake": false,
+        "ts": 1797823137701
+      },
       {
         "id": "LA2_1645601466",
         "win": false,
@@ -5085,18 +5115,6 @@
         "win": false,
         "remake": false,
         "ts": 1796957860008
-      },
-      {
-        "id": "LA2_1642810875",
-        "win": false,
-        "remake": false,
-        "ts": 1796746293273
-      },
-      {
-        "id": "LA2_1642808418",
-        "win": false,
-        "remake": false,
-        "ts": 1796744344951
       }
     ]
   }
