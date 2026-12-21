@@ -1203,7 +1203,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1645775057",
@@ -1561,7 +1561,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1644864286",
@@ -2054,7 +2054,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1645654215",
@@ -2328,7 +2328,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2539,7 +2539,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2657,7 +2657,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2729,16 +2729,16 @@
     "role": "JGL",
     "tier": "DIAMOND",
     "division": "II",
-    "lp": 59,
-    "wins": 519,
-    "losses": 516,
+    "lp": 86,
+    "wins": 522,
+    "losses": 518,
     "champions": [
       "Sylas",
       "Briar",
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": 1,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -4019,6 +4019,15 @@
         "elo": 2659,
         "wins": 519,
         "losses": 516
+      },
+      {
+        "run": "2026-12-21T11:29:59Z",
+        "tier": "DIAMOND",
+        "division": "II",
+        "lp": 86,
+        "elo": 2686,
+        "wins": 522,
+        "losses": 518
       }
     ],
     "baseline": {
@@ -4029,8 +4038,38 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
+      {
+        "id": "LA2_1646021813",
+        "win": false,
+        "remake": false,
+        "ts": 1797843530683
+      },
+      {
+        "id": "LA2_1646022246",
+        "win": true,
+        "remake": false,
+        "ts": 1797840290787
+      },
+      {
+        "id": "LA2_1646015765",
+        "win": false,
+        "remake": false,
+        "ts": 1797837684309
+      },
+      {
+        "id": "LA2_1646012610",
+        "win": true,
+        "remake": false,
+        "ts": 1797834709166
+      },
+      {
+        "id": "LA2_1646000538",
+        "win": true,
+        "remake": false,
+        "ts": 1797830500551
+      },
       {
         "id": "LA2_1645836482",
         "win": true,
@@ -4060,36 +4099,6 @@
         "win": true,
         "remake": false,
         "ts": 1797660829502
-      },
-      {
-        "id": "LA2_1645401357",
-        "win": false,
-        "remake": false,
-        "ts": 1797627563616
-      },
-      {
-        "id": "LA2_1645390182",
-        "win": false,
-        "remake": false,
-        "ts": 1797624231149
-      },
-      {
-        "id": "LA2_1645376871",
-        "win": true,
-        "remake": false,
-        "ts": 1797621087762
-      },
-      {
-        "id": "LA2_1645325641",
-        "win": false,
-        "remake": false,
-        "ts": 1797578254376
-      },
-      {
-        "id": "LA2_1645327109",
-        "win": true,
-        "remake": false,
-        "ts": 1797575911609
       }
     ]
   },
@@ -4672,7 +4681,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1645967679",
@@ -5054,7 +5063,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-21T03:54:19Z",
+    "lastSync": "2026-12-21T11:29:59Z",
     "recent": [
       {
         "id": "LA2_1645976779",
