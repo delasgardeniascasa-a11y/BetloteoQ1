@@ -1203,7 +1203,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1645775057",
@@ -1561,7 +1561,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1644864286",
@@ -2063,7 +2063,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1646124110",
@@ -2337,7 +2337,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2417,7 +2417,7 @@
       "Ekko",
       "Ezreal"
     ],
-    "profileIconId": 4652,
+    "profileIconId": 5910,
     "streak": -6,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/dachito34-LCP",
     "opgg": "https://www.op.gg/summoners/las/dachito34-LCP",
@@ -2548,7 +2548,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2666,7 +2666,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2738,8 +2738,8 @@
     "role": "JGL",
     "tier": "DIAMOND",
     "division": "I",
-    "lp": 9,
-    "wins": 527,
+    "lp": 27,
+    "wins": 528,
     "losses": 521,
     "champions": [
       "Sylas",
@@ -2747,7 +2747,7 @@
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": -1,
+    "streak": 1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -4055,6 +4055,15 @@
         "elo": 2709,
         "wins": 527,
         "losses": 521
+      },
+      {
+        "run": "2026-12-22T09:20:35Z",
+        "tier": "DIAMOND",
+        "division": "I",
+        "lp": 27,
+        "elo": 2727,
+        "wins": 528,
+        "losses": 521
       }
     ],
     "baseline": {
@@ -4065,8 +4074,14 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
+      {
+        "id": "LA2_1646177337",
+        "win": true,
+        "remake": false,
+        "ts": 1797908288297
+      },
       {
         "id": "LA2_1646154826",
         "win": false,
@@ -4114,12 +4129,6 @@
         "win": false,
         "remake": false,
         "ts": 1797874772127
-      },
-      {
-        "id": "LA2_1646021813",
-        "win": false,
-        "remake": false,
-        "ts": 1797843530683
       }
     ]
   },
@@ -4131,8 +4140,8 @@
     "role": "ADC",
     "tier": "EMERALD",
     "division": "I",
-    "lp": 25,
-    "wins": 416,
+    "lp": 44,
+    "wins": 417,
     "losses": 395,
     "champions": [
       "Jhin",
@@ -4710,6 +4719,15 @@
         "elo": 2325,
         "wins": 416,
         "losses": 395
+      },
+      {
+        "run": "2026-12-22T09:20:35Z",
+        "tier": "EMERALD",
+        "division": "I",
+        "lp": 44,
+        "elo": 2344,
+        "wins": 417,
+        "losses": 395
       }
     ],
     "baseline": {
@@ -4720,7 +4738,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1646162833",
@@ -5102,7 +5120,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-22T02:17:28Z",
+    "lastSync": "2026-12-22T09:20:35Z",
     "recent": [
       {
         "id": "LA2_1645976779",
