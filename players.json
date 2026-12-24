@@ -425,9 +425,9 @@
     "role": "JGL",
     "tier": "GOLD",
     "division": "IV",
-    "lp": 96,
-    "wins": 514,
-    "losses": 506,
+    "lp": 98,
+    "wins": 515,
+    "losses": 507,
     "champions": [
       "Warwick",
       "Sylas",
@@ -1211,6 +1211,15 @@
         "elo": 1296,
         "wins": 514,
         "losses": 506
+      },
+      {
+        "run": "2026-12-24T02:13:01Z",
+        "tier": "GOLD",
+        "division": "IV",
+        "lp": 98,
+        "elo": 1298,
+        "wins": 515,
+        "losses": 507
       }
     ],
     "baseline": {
@@ -1221,8 +1230,20 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
+      {
+        "id": "LA2_1646587354",
+        "win": false,
+        "remake": false,
+        "ts": 1798076544852
+      },
+      {
+        "id": "LA2_1646579372",
+        "win": true,
+        "remake": false,
+        "ts": 1798074246683
+      },
       {
         "id": "LA2_1646532446",
         "win": false,
@@ -1264,12 +1285,6 @@
         "win": true,
         "remake": false,
         "ts": 1797739641142
-      },
-      {
-        "id": "LA2_1645495911",
-        "win": false,
-        "remake": false,
-        "ts": 1797652875591
       }
     ]
   },
@@ -1582,7 +1597,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
       {
         "id": "LA2_1646283684",
@@ -2108,7 +2123,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
       {
         "id": "LA2_1646506228",
@@ -2382,7 +2397,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2593,7 +2608,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2711,7 +2726,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2783,16 +2798,16 @@
     "role": "JGL",
     "tier": "MASTER",
     "division": "I",
-    "lp": 40,
+    "lp": 20,
     "wins": 538,
-    "losses": 525,
+    "losses": 526,
     "champions": [
       "Sylas",
       "Briar",
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": 2,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -4145,6 +4160,15 @@
         "elo": 2840,
         "wins": 538,
         "losses": 525
+      },
+      {
+        "run": "2026-12-24T02:13:01Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 20,
+        "elo": 2820,
+        "wins": 538,
+        "losses": 526
       }
     ],
     "baseline": {
@@ -4155,8 +4179,14 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
+      {
+        "id": "LA2_1646581454",
+        "win": false,
+        "remake": false,
+        "ts": 1798075027027
+      },
       {
         "id": "LA2_1646516325",
         "win": true,
@@ -4210,12 +4240,6 @@
         "win": true,
         "remake": false,
         "ts": 1797995082678
-      },
-      {
-        "id": "LA2_1646367928",
-        "win": true,
-        "remake": false,
-        "ts": 1797989159035
       }
     ]
   },
@@ -4227,8 +4251,8 @@
     "role": "ADC",
     "tier": "EMERALD",
     "division": "I",
-    "lp": 44,
-    "wins": 417,
+    "lp": 82,
+    "wins": 419,
     "losses": 395,
     "champions": [
       "Jhin",
@@ -4236,7 +4260,7 @@
       "Lucian"
     ],
     "profileIconId": 1388,
-    "streak": 1,
+    "streak": 3,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/L3CKER-LAS",
     "opgg": "https://www.op.gg/summoners/las/L3CKER-LAS",
     "history": [
@@ -4815,6 +4839,15 @@
         "elo": 2344,
         "wins": 417,
         "losses": 395
+      },
+      {
+        "run": "2026-12-24T02:13:01Z",
+        "tier": "EMERALD",
+        "division": "I",
+        "lp": 82,
+        "elo": 2382,
+        "wins": 419,
+        "losses": 395
       }
     ],
     "baseline": {
@@ -4825,8 +4858,20 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
+      {
+        "id": "LA2_1646582783",
+        "win": true,
+        "remake": false,
+        "ts": 1798075645711
+      },
+      {
+        "id": "LA2_1646568474",
+        "win": true,
+        "remake": false,
+        "ts": 1798072112529
+      },
       {
         "id": "LA2_1646162833",
         "win": true,
@@ -4874,18 +4919,6 @@
         "win": false,
         "remake": false,
         "ts": 1797821576645
-      },
-      {
-        "id": "LA2_1641037309",
-        "win": false,
-        "remake": false,
-        "ts": 1796087375629
-      },
-      {
-        "id": "LA2_1641029654",
-        "win": false,
-        "remake": false,
-        "ts": 1796084662863
       }
     ]
   },
@@ -5207,7 +5240,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-23T21:53:02Z",
+    "lastSync": "2026-12-24T02:13:01Z",
     "recent": [
       {
         "id": "LA2_1645976779",
