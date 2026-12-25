@@ -425,16 +425,16 @@
     "role": "JGL",
     "tier": "GOLD",
     "division": "IV",
-    "lp": 82,
-    "wins": 517,
-    "losses": 510,
+    "lp": 84,
+    "wins": 519,
+    "losses": 512,
     "champions": [
       "Warwick",
       "Sylas",
       "Viego"
     ],
     "profileIconId": 7210,
-    "streak": 1,
+    "streak": -2,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/BlackMarvel-paint",
     "opgg": "https://www.op.gg/summoners/las/BlackMarvel-paint",
     "history": [
@@ -1229,6 +1229,15 @@
         "elo": 1282,
         "wins": 517,
         "losses": 510
+      },
+      {
+        "run": "2026-12-25T09:18:47Z",
+        "tier": "GOLD",
+        "division": "IV",
+        "lp": 84,
+        "elo": 1284,
+        "wins": 519,
+        "losses": 512
       }
     ],
     "baseline": {
@@ -1239,8 +1248,32 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
+      {
+        "id": "LA2_1646863325",
+        "win": false,
+        "remake": false,
+        "ts": 1798187490341
+      },
+      {
+        "id": "LA2_1646859320",
+        "win": false,
+        "remake": false,
+        "ts": 1798185326677
+      },
+      {
+        "id": "LA2_1646855327",
+        "win": true,
+        "remake": false,
+        "ts": 1798183173914
+      },
+      {
+        "id": "LA2_1646811803",
+        "win": true,
+        "remake": false,
+        "ts": 1798164567805
+      },
       {
         "id": "LA2_1646683465",
         "win": true,
@@ -1270,30 +1303,6 @@
         "win": false,
         "remake": false,
         "ts": 1798083012949
-      },
-      {
-        "id": "LA2_1646587354",
-        "win": false,
-        "remake": false,
-        "ts": 1798076544852
-      },
-      {
-        "id": "LA2_1646579372",
-        "win": true,
-        "remake": false,
-        "ts": 1798074246683
-      },
-      {
-        "id": "LA2_1646532446",
-        "win": false,
-        "remake": false,
-        "ts": 1798062053351
-      },
-      {
-        "id": "LA2_1646461419",
-        "win": true,
-        "remake": false,
-        "ts": 1798011295741
       }
     ]
   },
@@ -1606,7 +1615,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
       {
         "id": "LA2_1646283684",
@@ -1678,16 +1687,16 @@
     "role": "ADC",
     "tier": "MASTER",
     "division": "I",
-    "lp": 414,
-    "wins": 252,
-    "losses": 242,
+    "lp": 417,
+    "wins": 253,
+    "losses": 243,
     "champions": [
       "Fiddlesticks",
       "Pyke",
       "Mordekaiser"
     ],
     "profileIconId": 7144,
-    "streak": 1,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Brynden+Rivers-Rave",
     "opgg": "https://www.op.gg/summoners/las/Brynden%20Rivers-Rave",
     "history": [
@@ -2131,6 +2140,15 @@
         "elo": 3214,
         "wins": 252,
         "losses": 242
+      },
+      {
+        "run": "2026-12-25T09:18:47Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 417,
+        "elo": 3217,
+        "wins": 253,
+        "losses": 243
       }
     ],
     "baseline": {
@@ -2141,8 +2159,20 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
+      {
+        "id": "LA2_1646845542",
+        "win": false,
+        "remake": false,
+        "ts": 1798180213113
+      },
+      {
+        "id": "LA2_1646839425",
+        "win": true,
+        "remake": false,
+        "ts": 1798177930148
+      },
       {
         "id": "LA2_1646801712",
         "win": true,
@@ -2190,18 +2220,6 @@
         "win": false,
         "remake": false,
         "ts": 1797408231591
-      },
-      {
-        "id": "LA2_1644151060",
-        "win": true,
-        "remake": false,
-        "ts": 1797187961417
-      },
-      {
-        "id": "LA2_1644138979",
-        "win": true,
-        "remake": false,
-        "ts": 1797186085525
       }
     ]
   },
@@ -2415,7 +2433,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2626,7 +2644,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2744,7 +2762,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -4224,7 +4242,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
       {
         "id": "LA2_1646788289",
@@ -4930,7 +4948,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
       {
         "id": "LA2_1646793816",
@@ -5321,7 +5339,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-25T02:09:06Z",
+    "lastSync": "2026-12-25T09:18:47Z",
     "recent": [
       {
         "id": "LA2_1646749804",
