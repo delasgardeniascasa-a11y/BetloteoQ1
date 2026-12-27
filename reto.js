@@ -155,6 +155,7 @@ function renderHistorial(semanas){
   ver();
 }
 function renderPuntos(){
+  renderPers();
   const {total:bonos, semanas} = bonosSemanales();
   renderHistorial(semanas);
   const filas = players.map(p => ({p, b:bonos.get(p.id), pts:puntosReto(p) + bonos.get(p.id)})).sort((a, b) => b.pts - a.pts);
@@ -410,7 +411,7 @@ function renderCampeones(){
   const lp = f => `<span class="${f.lp >= 0 ? 'up' : 'down'}">${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)}</span>`;
   const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 45%,#000),${fondos(f.n)}">
     <i class="m m${i + 1}">${i + 1}</i><h3>${esc(f.n)}</h3><span>${esc(f.p.name)}</span>${movimiento(antes, f, i + 1)}<div class="pts">${f.score.toFixed(1)}</div><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
-  const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th class="hide-m">LP</th><th>Puntos</th></tr></thead><tbody>${l.map((f, i) =>
+  const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th>K / D / A por partida</th><th>Oro medio</th></tr></thead><tbody>${l.map((f, i) =>
     `<tr onclick="openPlayer(${f.p.id})"><td class="pos">${todos.indexOf(f) + 1}${movimiento(antes, f, todos.indexOf(f) + 1)}</td><td><div class="pl"><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div></div></td><td>${eloChip(f.elo)}</td><td class="hide-m">${eloChip(f.riv)}</td><td><b>${wr(f.s)}</b> <small>${f.s.g} PJ</small></td><td>${num(f.s.kda, 2)}</td><td class="hide-m">${lp(f)}</td><td><b>${f.score.toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div>`;
   renderPorCampeon(todos);
   $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>${desglose(top.slice(0, 10))}${top.length > 3 ? tabla(top.slice(3), 4) : ''}
@@ -570,6 +571,74 @@ openPlayer = function(id){ abrirConEmblema(id); emblemas(); };
 const pintarTodo = renderAll;
 renderAll = function(){ pintarTodo(); emblemas(); };
 /* ============ Pestañas: cada apartado es una hoja ============ */
+/* ============ Partidas personalizadas (no cuentan para el reto) ============ */
+let PERS = [], equipos = null;
+document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card" id="pers"><h2>Partidas personalizadas</h2>
+  <style>#pers button{font:inherit;cursor:pointer;margin:4px;padding:6px 12px;border-radius:8px;border:1px solid #888;background:#fff;color:#111}#pers label{display:inline-block;margin:4px 12px 4px 0}</style>
+  <p class="note">Marca hasta 10 jugadores. Toca un nombre ya sorteado para cambiarlo de equipo.</p>
+  <div id="presentes"></div>
+  <button id="azar">Sortear al azar</button><button id="parejo">Equilibrar por elo</button>
+  <div id="equipos"></div>
+  <h3>Tabla de personalizadas</h3><div class="tw"><table><thead><tr><th>Jugador</th><th>PJ</th><th>Ganadas</th><th>Perdidas</th><th>Winrate</th><th>KDA</th></tr></thead><tbody id="persTabla"></tbody></table></div>
+  <h3>Partidas jugadas</h3><p class="note">Toca una partida para ver su marcador.</p><div id="persHist"></div></section>`);
+const eloDe = n => players.find(p => p.name === n)?._elo || 0;
+const media = l => l.length ? l.reduce((s, n) => s + eloDe(n), 0) / l.length : 0;
+function pintarEquipos(){
+  if (!equipos) return;
+  $('#equipos').innerHTML = ['azul', 'rojo'].map(c => `<p><b>Equipo ${c}</b> · ${equipos[c].length ? eloTexto(media(equipos[c])) : '—'}<br>${equipos[c].map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</p>`).join('')
+    + `<button data-g="azul">Ganó azul</button><button data-g="rojo">Ganó rojo</button><div id="salida"></div>`;
+}
+function armar(parejo){
+  const l = [...document.querySelectorAll('#presentes input:checked')].map(i => i.value);
+  if (l.length < 2 || l.length > 10) { equipos = null; $('#equipos').innerHTML = '<p class="note">Marca entre 2 y 10 jugadores.</p>'; return; }
+  for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  const mitad = Math.floor(l.length / 2);
+  let azul = l.slice(0, mitad);
+  if (parejo) {
+    const op = [];
+    for (let m = 0; m < 1 << l.length; m++) {
+      const a = l.filter((_, i) => m >> i & 1);
+      if (a.length === mitad) op.push({a, d:Math.abs(media(a) - media(l.filter(n => !a.includes(n))))});
+    }
+    op.sort((x, y) => x.d - y.d);
+    azul = op[Math.floor(Math.random() * Math.min(6, op.length))].a;   // varía entre las más parejas
+  }
+  equipos = {azul, rojo:l.filter(n => !azul.includes(n))};
+  pintarEquipos();
+}
+$('#azar').onclick = () => armar(false);
+$('#parejo').onclick = () => armar(true);
+$('#equipos').onclick = e => {
+  const {n, g} = e.target.dataset;
+  if (n) {
+    const de = equipos.azul.includes(n) ? 'azul' : 'rojo', a = de === 'azul' ? 'rojo' : 'azul';
+    equipos[de] = equipos[de].filter(x => x !== n); equipos[a].push(n); pintarEquipos();
+  }
+  if (g) {
+    const reg = {fecha:new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), modo:'caos', ganador:g, ...equipos};
+    $('#salida').innerHTML = `<p class="note">Copia esta línea y pégala en personalizadas.json, dentro de los corchetes (separa las partidas con comas).</p><textarea readonly rows="4" style="width:100%" onclick="this.select()">${esc(JSON.stringify(reg))}</textarea>`;
+  }
+};
+function renderPers(){
+  if (!$('#presentes').children.length) $('#presentes').innerHTML = players.map(p => `<label><input type="checkbox" value="${esc(p.name)}"> ${esc(p.name)} <small>${eloTexto(p._elo)}</small></label>`).join('');
+  const t = {};
+  PERS.forEach(m => ['azul', 'rojo'].forEach(c => (m[c] || []).forEach(n => {
+    const x = t[n] = t[n] || {g:0, w:0, k:0, d:0, a:0, n:0, oro:0, no:0};
+    x.g++; if (m.ganador === c) x.w++;
+    const v = m.kda?.[n]; if (v) { x.k += v[0]; x.d += v[1]; x.a += v[2]; x.n++; }
+    if (m.oro?.[n]) { x.oro += m.oro[n]; x.no++; }
+  })));
+  const vacio = 'Aún no hay partidas registradas.';
+  $('#persTabla').innerHTML = Object.entries(t).sort((a, b) => b[1].w / b[1].g - a[1].w / a[1].g || b[1].g - a[1].g).map(([n, x]) => `<tr><td>${esc(n)}</td><td>${x.g}</td><td>${x.w}</td><td>${x.g - x.w}</td><td>${Math.round(x.w / x.g * 100)}%</td><td>${x.n ? ((x.k + x.a) / Math.max(1, x.d)).toFixed(2) : '—'}</td><td>${x.n ? [x.k, x.d, x.a].map(v => (v / x.n).toFixed(1)).join(' / ') : '—'}</td><td>${x.no ? Math.round(x.oro / x.no).toLocaleString('es-PE') : '—'}</td></tr>`).join('') || `<tr><td colspan="8">${vacio}</td></tr>`;
+  $('#persHist').innerHTML = [...PERS].reverse().map(m => {
+    const gana = m[m.ganador] || [], pierde = m[m.ganador === 'azul' ? 'rojo' : 'azul'] || [];
+    const lista = l => l.map(n => `${esc(n)}${m.kda?.[n] ? ` (${m.kda[n].join('/')})` : ''}`).join(', ');
+    return `<details style="margin:8px 0"><summary style="cursor:pointer">${esc(m.fecha)}${m.duracion ? ' · ' + esc(m.duracion) : ''} · Ganaron: ${gana.map(esc).join(', ')}</summary>
+      <p><b>Ganadores:</b> ${lista(gana)}<br><b>Perdedores:</b> ${lista(pierde)}</p>${m.img ? `<img src="${esc(m.img)}" alt="Marcador de la partida" loading="lazy" style="max-width:100%" onerror="this.remove()">` : ''}</details>`;
+  }).join('') || `<p class="note">${vacio}</p>`;
+}
+fetch('personalizadas.json?' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : []).then(d => { PERS = d; if (players.length) renderPers(); }).catch(() => {});
+
 const pestanas = (function(){
   const main = document.querySelector('main');
   const titulo = t => [...main.querySelectorAll(':scope > section h2')].find(h => h.textContent.trim() === t)?.closest('main > section');
@@ -577,6 +646,7 @@ const pestanas = (function(){
     ['inicio', 'Inicio', [main.querySelector('.portada'), $('#podium'), main.querySelector('.grid-a')]],
     ['clasificacion', 'Clasificación', [titulo('Clasificación')]],
     ['puntos', 'Puntos', [titulo('Tabla por puntos'), titulo('Premio semanal')]],
+    ['personalizadas', 'Personalizadas', [titulo('Partidas personalizadas')]],
     ['logros', 'Logros', [main.querySelector('.grid-b')]],
     ['campeones', 'Mejores campeones', [titulo('Mejores campeones')]],
     ['por-campeon', 'Por campeón', [titulo('Mejores por campeón')]],
