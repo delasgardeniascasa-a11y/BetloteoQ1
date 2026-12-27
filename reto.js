@@ -572,25 +572,44 @@ const pintarTodo = renderAll;
 renderAll = function(){ pintarTodo(); emblemas(); };
 /* ============ Pestañas: cada apartado es una hoja ============ */
 /* ============ Partidas personalizadas (no cuentan para el reto) ============ */
-let PERS = [], equipos = null;
+let PERS = [];
+const fuera = new Set();   // jugadores que no entran al sorteo
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card" id="pers"><h2>Partidas personalizadas</h2>
-  <style>#pers button{font:inherit;cursor:pointer;margin:4px;padding:6px 12px;border-radius:8px;border:1px solid #888;background:#fff;color:#111}#pers label{display:inline-block;margin:4px 12px 4px 0}</style>
-  <p class="note">Marca hasta 10 jugadores. Toca un nombre ya sorteado para cambiarlo de equipo.</p>
-  <div id="presentes"></div>
-  <button id="azar">Sortear al azar</button><button id="parejo">Equilibrar por elo</button>
-  <div id="equipos"></div>
-  <h3>Tabla de personalizadas</h3><div class="tw"><table><thead><tr><th>Jugador</th><th>PJ</th><th>Ganadas</th><th>Perdidas</th><th>Winrate</th><th>KDA</th></tr></thead><tbody id="persTabla"></tbody></table></div>
-  <h3>Partidas jugadas</h3><p class="note">Toca una partida para ver su marcador.</p><div id="persHist"></div></section>`);
-const eloDe = n => players.find(p => p.name === n)?._elo || 0;
-const media = l => l.length ? l.reduce((s, n) => s + eloDe(n), 0) / l.length : 0;
-function pintarEquipos(){
-  if (!equipos) return;
-  $('#equipos').innerHTML = ['azul', 'rojo'].map(c => `<p><b>Equipo ${c}</b> · ${equipos[c].length ? eloTexto(media(equipos[c])) : '—'}<br>${equipos[c].map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</p>`).join('')
-    + `<button data-g="azul">Ganó azul</button><button data-g="rojo">Ganó rojo</button><div id="salida"></div>`;
-}
+<style>
+#pers h3{margin:32px 0 12px}
+.pm{border:1px solid var(--line-2);border-radius:3px;background:var(--panel);margin-bottom:10px}
+.pm summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:12px 16px}
+.pm summary small,.pf small,.sj small{color:var(--muted);display:block}
+.caras{display:flex;gap:4px;align-items:center}.caras img{width:34px;height:34px;border-radius:50%;border:2px solid var(--up)}
+.caras img.l{border-color:var(--down);opacity:.75}.caras span{color:var(--dim);margin:0 6px}
+.eq{border-top:1px solid var(--line);padding:10px 16px;border-left:3px solid var(--up)}.eq.l{border-left-color:var(--down)}
+.eq>b{color:var(--up)}.eq.l>b{color:var(--down)}
+.pf{display:grid;grid-template-columns:44px minmax(110px,1fr) 90px 188px 60px;gap:12px;align-items:center;padding:6px 0;min-width:540px}
+.pf>img:first-child{width:44px;height:44px;border-radius:50%}.pf .obj{width:188px}
+.scroll{overflow-x:auto}
+.grid-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.sj{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid var(--line-2);border-radius:3px;background:var(--panel-2);cursor:pointer}
+.sj img{width:46px;height:46px;border-radius:8px}.sj[aria-pressed="true"]{border-color:var(--gold)}.sj[aria-pressed="false"]{opacity:.35}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.acc button{padding:10px 20px;font-weight:700;cursor:pointer;border-radius:3px;border:1px solid var(--gold);background:none}
+.acc button:first-child{background:var(--gold);color:#111}
+.versus{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.bando{border:1px solid var(--line-2);border-top:3px solid var(--blue);padding:12px;border-radius:3px}.bando+.bando{border-top-color:var(--down)}
+.bando .sj{margin-top:8px;cursor:default;animation:entra .4s both}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+</style>
+<h3>Tabla general</h3><div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>PJ</th><th>V / D</th><th>Winrate</th><th>KDA</th><th>K / D / A</th><th>Oro medio</th></tr></thead><tbody id="persTabla"></tbody></table></div>
+<h3>Historial de partidas</h3><div id="persHist"></div>
+<h3>Sorteo de equipos</h3><p class="note">Toca a quien no juegue para dejarlo fuera.</p>
+<div class="grid-s" id="presentes"></div>
+<div class="acc"><button id="azar">Sortear al azar</button><button id="parejo">Equilibrar por elo</button></div>
+<div id="equipos" aria-live="polite"></div></section>`);
+const jug = n => players.find(p => p.name === n);
+const media = l => l.reduce((s, n) => s + (jug(n)?._elo || 0), 0) / (l.length || 1);
+const ficha = (p, extra = '') => `<img src="${icon(p.profileIconId)}" alt=""><span><b>${esc(p.name)}</b><small>${esc(rankText(p.tier, p.division, p.lp))}</small></span>${extra}`;
 function armar(parejo){
-  const l = [...document.querySelectorAll('#presentes input:checked')].map(i => i.value);
-  if (l.length < 2 || l.length > 10) { equipos = null; $('#equipos').innerHTML = '<p class="note">Marca entre 2 y 10 jugadores.</p>'; return; }
+  const l = players.map(p => p.name).filter(n => !fuera.has(n));
+  if (l.length < 2) { $('#equipos').innerHTML = '<p class="note">Deja al menos 2 jugadores.</p>'; return; }
   for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
   const mitad = Math.floor(l.length / 2);
   let azul = l.slice(0, mitad);
@@ -601,41 +620,39 @@ function armar(parejo){
       if (a.length === mitad) op.push({a, d:Math.abs(media(a) - media(l.filter(n => !a.includes(n))))});
     }
     op.sort((x, y) => x.d - y.d);
-    azul = op[Math.floor(Math.random() * Math.min(6, op.length))].a;   // varía entre las más parejas
+    azul = op[Math.floor(Math.random() * Math.min(6, op.length))].a;
   }
-  equipos = {azul, rojo:l.filter(n => !azul.includes(n))};
-  pintarEquipos();
+  $('#equipos').innerHTML = '<div class="versus">' + [['Equipo azul', azul], ['Equipo rojo', l.filter(n => !azul.includes(n))]].map(([t, eq], c) =>
+    `<div class="bando"><b>${t}</b> <small class="muted">Elo medio: ${eloTexto(media(eq))}</small>${eq.map((n, i) => `<div class="sj" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</div>`).join('')}</div>`).join('') + '</div>';
 }
 $('#azar').onclick = () => armar(false);
 $('#parejo').onclick = () => armar(true);
-$('#equipos').onclick = e => {
-  const {n, g} = e.target.dataset;
-  if (n) {
-    const de = equipos.azul.includes(n) ? 'azul' : 'rojo', a = de === 'azul' ? 'rojo' : 'azul';
-    equipos[de] = equipos[de].filter(x => x !== n); equipos[a].push(n); pintarEquipos();
-  }
-  if (g) {
-    const reg = {fecha:new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), modo:'caos', ganador:g, ...equipos};
-    $('#salida').innerHTML = `<p class="note">Copia esta línea y pégala en personalizadas.json, dentro de los corchetes (separa las partidas con comas).</p><textarea readonly rows="4" style="width:100%" onclick="this.select()">${esc(JSON.stringify(reg))}</textarea>`;
-  }
+$('#presentes').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const n = b.dataset.n;
+  fuera.has(n) ? fuera.delete(n) : fuera.add(n);
+  b.setAttribute('aria-pressed', !fuera.has(n));
 };
 function renderPers(){
-  if (!$('#presentes').children.length) $('#presentes').innerHTML = players.map(p => `<label><input type="checkbox" value="${esc(p.name)}"> ${esc(p.name)} <small>${eloTexto(p._elo)}</small></label>`).join('');
+  $('#presentes').innerHTML = players.map(p => `<button class="sj" data-n="${esc(p.name)}" aria-pressed="${!fuera.has(p.name)}">${ficha(p)}</button>`).join('');
   const t = {};
-  PERS.forEach(m => ['azul', 'rojo'].forEach(c => (m[c] || []).forEach(n => {
-    const x = t[n] = t[n] || {g:0, w:0, k:0, d:0, a:0, n:0, oro:0, no:0};
+  PERS.forEach(m => ['azul', 'rojo'].forEach(c => m[c].forEach(n => {
+    const x = t[n] = t[n] || {g:0, w:0, k:0, d:0, a:0, oro:0};
     x.g++; if (m.ganador === c) x.w++;
-    const v = m.kda?.[n]; if (v) { x.k += v[0]; x.d += v[1]; x.a += v[2]; x.n++; }
-    if (m.oro?.[n]) { x.oro += m.oro[n]; x.no++; }
+    const [k, d, a] = m.kda[n]; x.k += k; x.d += d; x.a += a; x.oro += m.oro[n];
   })));
-  const vacio = 'Aún no hay partidas registradas.';
-  $('#persTabla').innerHTML = Object.entries(t).sort((a, b) => b[1].w / b[1].g - a[1].w / a[1].g || b[1].g - a[1].g).map(([n, x]) => `<tr><td>${esc(n)}</td><td>${x.g}</td><td>${x.w}</td><td>${x.g - x.w}</td><td>${Math.round(x.w / x.g * 100)}%</td><td>${x.n ? ((x.k + x.a) / Math.max(1, x.d)).toFixed(2) : '—'}</td><td>${x.n ? [x.k, x.d, x.a].map(v => (v / x.n).toFixed(1)).join(' / ') : '—'}</td><td>${x.no ? Math.round(x.oro / x.no).toLocaleString('es-PE') : '—'}</td></tr>`).join('') || `<tr><td colspan="8">${vacio}</td></tr>`;
+  $('#persTabla').innerHTML = Object.entries(t).sort((a, b) => b[1].w / b[1].g - a[1].w / a[1].g || b[1].g - a[1].g).map(([n, x], i) => {
+    const pc = Math.round(x.w / x.g * 100);
+    return `<tr><td class="num">${i + 1}</td><td>${jug(n) ? quien(jug(n)) : esc(n)}</td><td>${x.g}</td><td>${x.w} / ${x.g - x.w}</td><td><em class="pill ${pc >= 50 ? 'bien' : 'mal'}">${pc}%</em></td><td class="num">${((x.k + x.a) / Math.max(1, x.d)).toFixed(2)}</td><td>${[x.k, x.d, x.a].map(v => (v / x.g).toFixed(1)).join(' / ')}</td><td class="num">${Math.round(x.oro / x.g).toLocaleString('es-PE')}</td></tr>`;
+  }).join('');
   $('#persHist').innerHTML = [...PERS].reverse().map(m => {
-    const gana = m[m.ganador] || [], pierde = m[m.ganador === 'azul' ? 'rojo' : 'azul'] || [];
-    const lista = l => l.map(n => `${esc(n)}${m.kda?.[n] ? ` (${m.kda[n].join('/')})` : ''}`).join(', ');
-    return `<details style="margin:8px 0"><summary style="cursor:pointer">${esc(m.fecha)}${m.duracion ? ' · ' + esc(m.duracion) : ''} · Ganaron: ${gana.map(esc).join(', ')}</summary>
-      <p><b>Ganadores:</b> ${lista(gana)}<br><b>Perdedores:</b> ${lista(pierde)}</p>${m.img ? `<img src="${esc(m.img)}" alt="Marcador de la partida" loading="lazy" style="max-width:100%" onerror="this.remove()">` : ''}</details>`;
-  }).join('') || `<p class="note">${vacio}</p>`;
+    const g = m[m.ganador], p = m[m.ganador === 'azul' ? 'rojo' : 'azul'];
+    const caras = (l, c) => l.map(n => `<img class="${c}" src="${m.champ[n]}" alt="${esc(n)}" title="${esc(n)}">`).join('');
+    const equipo = (l, c, titulo) => `<div class="eq ${c}"><b>${titulo}</b><div class="scroll">${l.map(n => `<div class="pf"><img src="${m.champ[n]}" alt=""><span><b>${esc(n)}</b><small>Nivel ${m.nivel[n]}</small></span><b class="num">${m.kda[n].join(' / ')}</b><img class="obj" src="${m.items[n]}" alt="Objetos"><span class="num">${(m.oro[n] / 1000).toFixed(1)}k</span></div>`).join('')}</div></div>`;
+    const kills = l => l.reduce((s, n) => s + m.kda[n][0], 0);
+    return `<details class="pm"><summary><span><b>ARAM Caos</b><small>${m.fecha.split('-').reverse().join('/')} · ${m.duracion}</small></span><span class="caras">${caras(g, '')}<span>vs</span>${caras(p, 'l')}</span><b class="num"><span class="up">${kills(g)}</span> - <span class="down">${kills(p)}</span></b></summary>${equipo(g, '', 'Victoria')}${equipo(p, 'l', 'Derrota')}</details>`;
+  }).join('') || '<p class="note">Aún no hay partidas registradas.</p>';
 }
 fetch('personalizadas.json?' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : []).then(d => { PERS = d; if (players.length) renderPers(); }).catch(() => {});
 
