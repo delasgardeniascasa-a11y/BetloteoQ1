@@ -943,19 +943,16 @@ function renderTable(){
   const q = $('#q').value.trim().toLowerCase(), tf = $('#tierSel').value, sort = $('#sortSel').value;
   let list = players.filter(p =>
     (!q || p.name.toLowerCase().includes(q) || String(p.tag).toLowerCase().includes(q)) &&
-    (roleFilter === 'ALL' || statsRol(p.id, roleFilter).g > 0) &&
+    (roleFilter === 'ALL' || p._main === roleFilter) &&
     (tf === 'ALL' || tierGroup(p.tier) === tf));
   const key = {pos:p => p._pos, gain:p => -p._gain, wr:p => -(p._cwr ?? -1), games:p => -(p._cg ?? -1), streak:p => -(p._streak ?? -99)}[sort];
   list.sort((a, b) => key(a) - key(b) || a._pos - b._pos);
-  if (roleFilter !== 'ALL') list = list.map(p => { const s = statsRol(p.id, roleFilter);
-    return {...p, _cg:s.g, _cw:s.w, _cl:s.g - s.w, _cwr:s.w / s.g * 100}; });
-  if (sort === 'wr' || sort === 'games') list.sort((a, b) => key(a) - key(b));
   if (!list.length) { $('#tbody').innerHTML = `<tr><td colspan="10" class="empty">Ningún jugador coincide con los filtros.</td></tr>`; return; }
   $('#tbody').innerHTML = list.map((p, ix) => `
     <tr style="--i:${ix}" onclick="openPlayer(${p.id})" tabindex="0" onkeydown="if(event.key==='Enter')openPlayer(${p.id})">
       <td class="pos num ${p._pos === 1 ? 't1' : ''}">${p._pos}</td>
       <td><div class="pl"><img src="${icon(p.profileIconId)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_ICON()">
-        <div><b>${esc(p.name)}</b><small>#${esc(p.tag)}</small>${rolesHtml(p.id)}</div></div></td>
+        <div><b>${esc(p.name)}</b><small>#${esc(p.tag)}<span class="role">${esc(p.role)}</span></small></div></div></td>
       <td>${rankBadge(p.tier, p.division, p.lp)}</td>
       <td class="num ${signClass(p._gain)}"><b>${fmtSigned(p._gain)}</b> <span class="muted" style="font-size:13.2px">LP</span></td>
       <td>${spark(p)}</td>

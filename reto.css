@@ -32,12 +32,5 @@ td.pts{font-size:26px;font-weight:700}
 .wr-mini{height:5px;background:#c4524f}
 .wr-mini i{display:block;height:100%;background:#3b82c4}
 @media(max-width:600px){.vs-champs{grid-template-columns:1fr}.vs-lado{min-height:220px;padding:10px}.vs-lado h3{font-size:19px}}
-.roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-width:330px}
-.roles span{min-width:72px;padding:4px 8px;font-size:12px;line-height:1.5;background:#8881;border-top:3px solid #c4524f;text-align:left;white-space:nowrap}
-.roles span.pos-wr{border-top-color:#3b82c4}
-.roles b{font:700 15px 'Saira Condensed'}
-.vs-lado .roles{max-width:100%}
-.vs-lado .roles span{background:#000a}
-.vs-lado.der .roles{justify-content:flex-end}
 table.stats{font-size:14px}
 table.stats td,table.stats th{padding:6px 8px;white-space:nowrap}

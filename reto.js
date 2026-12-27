@@ -30,15 +30,8 @@ function resumen(l){
     k:n ? suma(4) / n : null, d:n ? suma(5) / n : null, a:n ? suma(6) / n : null,
     cs:n ? suma(7) / min : null, dmg:n ? suma(8) / min : null, vis:n ? suma(9) / n : null, penta:suma(11)};
 }
-const statsRol = (id, rol) => resumen(juegos(id).filter(x => ROL[x[1]] === rol));
 const num = (v, dec = 1) => v == null ? '—' : v.toFixed(dec);
 const wr = s => Math.round(s.w / s.g * 100) + '%';
-function rolesHtml(id){
-  const l = rolesDe(id).lista;
-  if (!l.length) return '<small>roles por cargar</small>';
-  return `<div class="roles">${l.map(([r]) => { const s = statsRol(id, r);
-    return `<span class="${s.w * 2 >= s.g ? 'pos-wr' : 'neg-wr'}"><b>${r}</b> ${s.g} PJ<br>${wr(s)} WR<br>${num(s.kda, 2)} KDA</span>`; }).join('')}</div>`;
-}
 function aplicarRoles(){
   players.forEach(p => {
     const r = rolesDe(p.id), c = champsDe(p.id);
@@ -55,8 +48,7 @@ const abrirBase = openPlayer;
 openPlayer = function(id){
   abrirBase(id);
   if (!juegos(id).length) return;
-  $('#playerBody').insertAdjacentHTML('beforeend', `<h3>Por rol (temporada)</h3>${tablaStats(rolesDe(id).lista.map(([r]) => [r, statsRol(id, r)]))}
-    <h3>Campeones más jugados</h3>${tablaStats(champsDe(id).slice(0, 10).map(c => [c.n, resumen(juegos(id).filter(x => x[0] === c.n))]))}`);
+  $('#playerBody').insertAdjacentHTML('beforeend', `<h3>Campeones más jugados</h3>${tablaStats(champsDe(id).slice(0, 10).map(c => [c.n, resumen(juegos(id).filter(x => x[0] === c.n))]))}`);
 };
 function destacados(){
   const l = players.map(p => ({p, s:resumen(juegos(p.id))})).filter(x => x.s.n >= 20);
@@ -71,9 +63,20 @@ function destacados(){
   players.forEach((a, i) => players.slice(i + 1).forEach(b => { const c = cruces(a.id, b.id);
     if (c.juntos >= 10 && (!duo || c.gj / c.juntos > duo.r)) duo = {a, b, r:c.gj / c.juntos, n:c.juntos}; }));
   if (duo) html += fila(`Mejor dúo, con ${esc(duo.b.name)} (${duo.n} partidas)`, duo.a, Math.round(duo.r * 100) + '%');
+  let racha;
+  players.forEach(p => {
+    const l = Object.keys(SEASON.matches).sort().reverse().map(id => SEASON.matches[id][p.id]).filter(Boolean);
+    let n = 0; while (n < l.length && l[n][2]) n++;
+    if (n >= 3 && (!racha || n > racha.n)) racha = {p, n};
+  });
+  if (racha) html += fila('En racha ahora', racha.p, `${racha.n} victorias seguidas`);
+  const hace7 = Date.now() - 7 * 864e5;
+  const semana = players.map(p => { const antes = realHistory(p).filter(e => e.t <= hace7).pop();
+    return {p, v:antes ? p._elo - antes.elo : 0}; }).sort((a, b) => b.v - a.v)[0];
+  if (semana && semana.v > 0) html += fila('Jugador de la semana', semana.p, `+${semana.v} LP`);
   $('#highlights').insertAdjacentHTML('beforeend', html);
 }
-const quien = p => `<div class="pl"><img src="${icon(p.profileIconId)}" alt=""><div><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(rankText(p.tier, p.division, p.lp))}</small></div></div>`;
+const quien = p => `<div class="pl"><img src="${icon(p.profileIconId)}" alt=""><div><b>${esc(p.name)}</b><small>${esc(rankText(p.tier, p.division, p.lp))}</small></div></div>`;
 /* Saldo desde el inicio: si subiste, valor completo de cada liga; si bajaste, solo un tercio. */
 function puntosDe(p){
   if (!p._base) return 0;
@@ -102,7 +105,7 @@ function renderVs(){
   if (a === b) { $('#vsBody').innerHTML = '<p class="note">Elige dos jugadores distintos.</p>'; return; }
   const c = cruces(a.id, b.id), pct = v => v.toFixed(0) + '%';
   const lado = (p, cls) => `<div class="vs-lado ${cls}" style="background-image:linear-gradient(transparent 30%,#000d),url('${arte(p)}')">
-    <img src="${icon(p.profileIconId)}" alt=""><h3>${esc(p.name)}</h3><span>${esc(rankText(p.tier, p.division, p.lp))}</span>${rolesHtml(p.id)}</div>`;
+    <img src="${icon(p.profileIconId)}" alt=""><h3>${esc(p.name)}</h3><span>${esc(rankText(p.tier, p.division, p.lp))}</span></div>`;
   /* barra enfrentada: el largo de cada lado es su parte del total */
   const barra = (nombre, x, y, fx = v => v) => { const min = Math.min(x, y, 0), X = x - min, Y = y - min, t = X + Y || 1;
     return `<div class="vs-stat"><div><b class="${x > y ? 'gana' : ''}">${fx(x)}</b><span>${nombre}</span><b class="${y > x ? 'gana' : ''}">${fx(y)}</b></div>
