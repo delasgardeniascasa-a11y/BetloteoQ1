@@ -42,6 +42,3 @@ jobs:
             git pull --rebase -X theirs
             git push
           fi
-            git pull --rebase -X theirs
-            git push
-          fi
