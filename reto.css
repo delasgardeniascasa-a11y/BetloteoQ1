@@ -150,3 +150,43 @@ table.tc small{color:#9a9a9a}
 .partida.perdio{border-left-color:#ff3b57;background:linear-gradient(90deg,#ff3b5722,#111 45%)}
 @media(max-width:600px){.vs-lado{min-height:260px;padding:14px}.vs-lado h3{font-size:22px}.vs-marcador b{font-size:52px}}
 @media(prefers-reduced-motion:reduce){#tbody tr{transition:none}}
+
+/* ---- El estilo de la clasificación en toda la página ---- */
+main section.card,main article.card{padding:24px 0;border-top:1px solid #222!important;border-radius:0!important}
+main .card h2{font:800 26px 'Schibsted Grotesk',sans-serif;letter-spacing:-.02em;margin-bottom:4px}
+main .card h2::before{content:'';display:inline-block;width:5px;height:22px;background:#e8ff1f;margin-right:12px;vertical-align:-2px;transform:skewX(-10deg)}
+.note{color:#8a8a8a;max-width:75ch}
+/* filas sueltas en las demás tablas */
+.card .tw table:not(.stats){border-collapse:separate;border-spacing:0 8px;width:100%}
+.card .tw table:not(.stats) tbody td{background:#131313;border:0!important;padding:14px 12px}
+.card .tw table:not(.stats) tbody td:first-child{border-left:4px solid #3a3a3a!important;border-radius:12px 0 0 12px}
+.card .tw table:not(.stats) tbody td:last-child{border-radius:0 12px 12px 0}
+.card .tw table:not(.stats) tbody tr:nth-child(-n+3) td{background:#17180d}
+.card .tw table:not(.stats) tbody tr:nth-child(-n+3) td:first-child{border-left-color:#e8ff1f!important}
+.card .tw table:not(.stats) tbody tr:hover td{background:#1b1c12}
+/* destacados en rejilla, no en una columna interminable */
+.grid-b{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+.hl{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.hl button{background:#131313!important;border:0!important;border-left:4px solid #3a3a3a!important;border-radius:12px;padding:12px 14px!important}
+.hl button:hover{border-left-color:#e8ff1f!important}
+.grid-a{gap:20px!important}
+.campeon p b{color:#e8ff1f}
+.campeon .pts{font:800 italic 40px 'Schibsted Grotesk';line-height:1;margin-top:8px}
+.mov{display:block;font-size:12px;font-weight:700;white-space:nowrap}
+/* gráfico de puntos */
+.desglose{margin:20px 0}
+.desglose h3{font:800 19px 'Schibsted Grotesk';margin-bottom:8px}
+.leyenda{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#9a9a9a;margin-bottom:12px}
+.leyenda i,.apilada i{display:block}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.fila-pts{display:grid;grid-template-columns:minmax(110px,220px) 1fr 56px;gap:12px;align-items:center;padding:6px 0;cursor:pointer;font-size:14px}
+.fila-pts small{display:block;color:#9a9a9a}
+.fila-pts>b{text-align:right;font:800 17px 'Schibsted Grotesk'}
+.apilada{display:flex;gap:2px;height:14px}
+.c1{background:#e8ff1f}.c2{background:#2fbf8f}.c3{background:#2e8bff}.c4{background:#c9ced6}
+#campBody>.tw tbody tr:nth-child(-n+3) td{background:#131313!important}
+#campBody>.tw tbody td:first-child{border-left-color:#3a3a3a!important}
+@media(max-width:600px){.fila-pts{grid-template-columns:100px 1fr 44px;gap:8px}}
+.tw{overflow-x:auto;max-width:100%}
+main>*,.grid-a>*,.grid-b>*{min-width:0}
+@media(max-width:600px){main .card h2::before{margin-right:8px}.hl{grid-template-columns:minmax(0,1fr)}}
