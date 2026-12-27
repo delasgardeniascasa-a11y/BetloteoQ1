@@ -667,11 +667,11 @@ const pestanas = (function(){
     ['inicio', 'Inicio', [main.querySelector('.portada'), $('#podium'), main.querySelector('.grid-a')]],
     ['clasificacion', 'Clasificación', [titulo('Clasificación')]],
     ['puntos', 'Puntos', [titulo('Tabla por puntos'), titulo('Premio semanal')]],
-    ['personalizadas', 'Personalizadas', [titulo('Partidas personalizadas')]],
     ['logros', 'Logros', [main.querySelector('.grid-b')]],
     ['campeones', 'Mejores campeones', [titulo('Mejores campeones')]],
     ['por-campeon', 'Por campeón', [titulo('Mejores por campeón')]],
     ['cara', 'Cara a cara', [titulo('Cara a cara')]],
+    ['personalizadas', 'Personalizadas', [titulo('Partidas personalizadas')]],
   ];
   const usadas = new Set(hojas.flatMap(h => h[2]));
   hojas[0][2].push(...[...main.children].filter(x => !usadas.has(x)));   // lo que no tenga hoja queda en Inicio
