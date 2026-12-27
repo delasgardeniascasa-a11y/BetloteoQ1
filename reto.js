@@ -54,8 +54,10 @@ function aplicarRoles(){
   });
 }
 function tablaStats(filas){
-  return `<div class="tw"><table class="stats"><thead><tr><th></th><th>PJ</th><th>WR</th><th>KDA</th><th>K / D / A</th><th>CS/min</th><th>Daño/min</th><th>Visión</th></tr></thead><tbody>${filas.map(([n, s]) =>
-    `<tr><td>${esc(n)}</td><td>${s.g}</td><td>${wr(s)}</td><td>${num(s.kda, 2)}</td><td>${num(s.k)} / ${num(s.d)} / ${num(s.a)}</td><td>${num(s.cs)}</td><td>${num(s.dmg, 0)}</td><td>${num(s.vis)}</td></tr>`).join('')}</tbody></table></div>`;
+  const max = Math.max(1, ...filas.map(([, x]) => x.dmg || 0));
+  return `<div class="tw marco"><table class="stats"><thead><tr><th>Campeón</th><th>PJ</th><th>WR</th><th>KDA</th><th>K / D / A</th><th>CS/min</th><th>Daño/min</th><th>Visión</th></tr></thead><tbody>${filas.map(([n, x]) => {
+    const pc = Math.round(x.w / x.g * 100);
+    return `<tr><td><span class="cn"><img src="${champImg(n)}" alt="">${esc(n)}</span></td><td>${x.g}</td><td><em class="pill ${pc >= 50 ? 'bien' : 'mal'}">${pc}%</em></td><td class="${x.kda >= 3 ? 'oro' : x.kda >= 2 ? 'up' : 'down'}">${num(x.kda, 2)}</td><td><span class="up">${num(x.k)}</span> / <span class="down">${num(x.d)}</span> / <span class="azul">${num(x.a)}</span></td><td>${num(x.cs)}</td><td>${num(x.dmg, 0)}<span class="mini"><i style="width:${(x.dmg || 0) / max * 100}%"></i></span></td><td>${num(x.vis)}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 const abrirBase = openPlayer;
 openPlayer = function(id){
@@ -330,7 +332,7 @@ function renderCampeones(){
   const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 45%,#000),url('${splash(f.n)}')">
     <i class="m m${i + 1}">${i + 1}</i><h3>${esc(f.n)}</h3><span>${esc(f.p.name)}</span>${movimiento(antes, f, i + 1)}<div class="pts">${f.score.toFixed(1)}</div><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
   const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th class="hide-m">LP</th><th>Puntos</th></tr></thead><tbody>${l.map((f, i) =>
-    `<tr onclick="openPlayer(${f.p.id})"><td class="pos">${todos.indexOf(f) + 1}${movimiento(antes, f, todos.indexOf(f) + 1)}</td><td><div class="pl"><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div></div></td><td>${eloTexto(f.elo)}</td><td class="hide-m">${eloTexto(f.riv)}</td><td><b>${wr(f.s)}</b> <small>${f.s.g} PJ</small></td><td>${num(f.s.kda, 2)}</td><td class="hide-m">${lp(f)}</td><td><b>${f.score.toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div>`;
+    `<tr onclick="openPlayer(${f.p.id})"><td class="pos">${todos.indexOf(f) + 1}${movimiento(antes, f, todos.indexOf(f) + 1)}</td><td><div class="pl"><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div></div></td><td>${eloChip(f.elo)}</td><td class="hide-m">${eloChip(f.riv)}</td><td><b>${wr(f.s)}</b> <small>${f.s.g} PJ</small></td><td>${num(f.s.kda, 2)}</td><td class="hide-m">${lp(f)}</td><td><b>${f.score.toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div>`;
   $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>${desglose(top.slice(0, 10))}${top.length > 3 ? tabla(top.slice(3), 4) : ''}
     <details class="mas"><summary>Ver el mejor campeón de cada jugador</summary>${tabla(players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean).sort((a, b) => b.score - a.score), 0)}</details>`
     : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
@@ -360,7 +362,8 @@ function buildDe(l){
   const g = conExtra(l);
   if (!g.length) return '';
   const items = masUsado(g.flatMap(x => x[13][8].filter(Boolean))).slice(0, 6);
-  const [s1, s2] = masUsado(g.map(x => [x[13][9], x[13][10]].sort().join('-')))[0].split('-');
+  let [s1, s2] = masUsado(g.map(x => [x[13][9], x[13][10]].sort().join('-')))[0].split('-');
+  if (s1 === '4') [s1, s2] = [s2, s1];   // Destello siempre en la segunda casilla
   return `<span class="build">${img(SPELLS[s1])}${img(SPELLS[s2])}${img(RUNAS[masUsado(g.map(x => x[13][11]))[0]])}${img(RUNAS[masUsado(g.map(x => x[13][12]))[0]])}<i></i>${items.map(i => img(`${dd()}/img/item/${i}.png`)).join('')}</span>`;
 }
 /* hábitos: hora y día de Lima, mejor racha y winrate tras perder dos seguidas */
@@ -383,7 +386,8 @@ openPlayer = function(id){
   if (e) html += `<h3>Impacto y visión</h3><p class="datos">${[['Oro/min', num(e.oro, 0)], ['Daño recibido/min', num(e.tanque, 0)], ['Daño a objetivos', num(e.obj, 0)], ['Solo kills', num(e.solo)], ['Primera sangre', num(e.fb, 0) + '%'], ['Dobles', e.dobles], ['Triples', e.triples], ['Cuádruples', e.quadras], ['Wards puestos', num(e.wp)], ['Wards destruidos', num(e.wk)]].map(([t, v]) => `<span>${t}<b>${v}</b></span>`).join('')}</p>`;
   const builds = champsDe(id).filter(c => c.g >= 10).slice(0, 8).map(c => [c.n, buildDe(juegos(id).filter(x => x[0] === c.n))]).filter(x => x[1]);
   if (builds.length) html += `<h3>Builds más usadas</h3>${builds.map(([n, b]) => `<p class="fila-build"><img src="${champImg(n)}" alt=""> <b>${esc(n)}</b> ${b}</p>`).join('')}`;
-  const h = habitos(id), tabla = c => Object.entries(c).filter(([, v]) => v[0] >= 10).map(([k, v]) => `<span>${k}<b>${Math.round(v[1] / v[0] * 100)}%</b>${v[0]} PJ</span>`).join('');
+  const h = habitos(id), ORDEN = ['Madrugada (0-6)', 'Mañana (6-12)', 'Tarde (12-18)', 'Noche (18-24)', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  const tabla = c => Object.entries(c).filter(([, v]) => v[0] >= 10).sort((x, y) => ORDEN.indexOf(x[0]) - ORDEN.indexOf(y[0])).map(([k, v]) => { const pc = Math.round(v[1] / v[0] * 100); return `<span>${k}<b class="${pc >= 50 ? 'up' : 'down'}">${pc}%</b>${v[0]} PJ</span>`; }).join('');
   if (h.n >= 10) html += `<h3>Cuándo rinde más</h3><p class="datos">${tabla(h.horas)}</p><p class="datos">${tabla(h.dias)}</p>
     <p class="datos"><span>Mejor racha<b>${h.mejor}V</b></span>${h.tilt[0] >= 10 ? `<span>¿Tiltea? WR tras 2 derrotas<b>${Math.round(h.tilt[1] / h.tilt[0] * 100)}%</b>${h.tilt[0]} PJ</span>` : ''}</p>`;
   $('#playerBody').insertAdjacentHTML('beforeend', html);
@@ -413,3 +417,39 @@ renderPodium = function(){
     <span class="pie"><span><b>${p._cw ?? 0}V ${p._cl ?? 0}D</b><small>${p._cg ?? 0} partidas</small></span><span><b>${p._cg ? p._cwr.toFixed(0) + '%' : '—'}</b><small>Winrate</small></span></span>
     <span class="linea"><i style="width:${p._cg ? p._cwr : 0}%"></i></span></button>`).join('');
 };
+
+/* ============ Elo con emblema ============ */
+function eloChip(e){
+  if (e == null) return '—';
+  const k = e >= 2800 ? 7 : Math.max(0, Math.floor(e / 400));
+  const t = ['iron','bronze','silver','gold','platinum','emerald','diamond','master'][k];
+  return `<span class="chapa ${t}">${cresta(t)}${eloTexto(e)}</span>`;
+}
+
+/* ============ Sin distribución por liga ============ */
+renderTiers = () => {};
+document.querySelector('#dist')?.closest('article').remove();
+
+/* ============ Destacados con podio ============ */
+destacados = () => {};
+destacadosExtra = function(){
+  const d = new Map(players.map(p => { const j = juegos(p.id); return [p, {s:resumen(j), e:extraDe(j), h:habitos(p.id)}]; }));
+  const S = k => p => d.get(p).s.n >= 10 ? d.get(p).s[k] : null;
+  const E = k => p => d.get(p).e?.n >= 10 ? d.get(p).e[k] : null;
+  const actual = p => { const l = Object.keys(SEASON.matches).sort().reverse().map(i => SEASON.matches[i][p.id]).filter(Boolean); let n = 0; while (n < l.length && l[n][2]) n++; return n >= 3 ? n : null; };
+  const semana = p => { const a = realHistory(p).filter(e => e.t <= Date.now() - 7 * 864e5).pop(); return a && p._elo > a.elo ? p._elo - a.elo : null; };
+  const ent = v => Math.round(v), dec = v => v.toFixed(1);
+  const grupos = [
+    ['#35c788', [['Mejor winrate (mín. 5)', p => p._cg >= 5 ? p._cwr : null, v => dec(v) + '%'], ['Mejor diferencia de victorias', p => p._cg ? p._cw - p._cl : null, fmtSigned], ['Jugador de la semana', semana, v => `+${v} LP`], ['En racha ahora', actual, v => v + ' seguidas'], ['Racha histórica', p => d.get(p).h.mejor || null, ent]]],
+    ['#e8ff1f', [['Elo más alto del reto', p => p._pts.length > 1 ? p._peak.y : null, eloShort], ['Más cerca de subir', p => p.lp < 100 && p._elo < 2800 ? 100 - p.lp : null, v => v + ' LP', true], ['Mayor caída de LP', p => p._gain < 0 ? p._gain : null, fmtSigned, true], ['Más partidas', p => p._cg || null, ent]]],
+    ['#ff5d6c', [['Mejor KDA', S('kda'), v => v.toFixed(2)], ['Más asesinatos', S('k'), dec], ['Menos muertes', S('d'), dec, true], ['Más daño por minuto', S('dmg'), ent], ['Más solo kills', E('solo'), dec], ['Más primeras sangres', E('fb'), v => ent(v) + '%'], ['Más dobles', E('dobles'), ent], ['Más triples', E('triples'), ent], ['Más cuádruples', E('quadras'), ent], ['Más pentakills', S('penta'), ent]]],
+    ['#ff9f43', [['Más CS por minuto', S('cs'), dec], ['Más oro por minuto', E('oro'), ent], ['Más daño recibido', E('tanque'), ent], ['Más daño a objetivos', E('obj'), ent]]],
+    ['#4aa8ff', [['Más asistencias', S('a'), dec], ['Mejor visión', S('vis'), dec], ['Más wards puestos', E('wp'), dec], ['Más wards destruidos', E('wk'), dec]]]];
+  const foto = p => `<img src="${icon(p.profileIconId)}" alt="">`;
+  $('#highlights').innerHTML = grupos.flatMap(([color, lista]) => lista.map(([t, f, fx, menor]) => {
+    const r = players.map(p => [p, f(p)]).filter(x => x[1] != null && Number.isFinite(x[1])).sort((a, b) => menor ? a[1] - b[1] : b[1] - a[1]);
+    if (!r.length) return '';
+    return `<details class="logro" name="logro" style="--c:${color}"><summary><small>${t}</small>${foto(r[0][0])}<b>${esc(r[0][0].name)}</b><strong>${fx(r[0][1])}</strong><u>Ver podio</u></summary><ol>${r.slice(0, 4).map(([p, v], i) => `<li onclick="openPlayer(${p.id})"><em>${i + 1}</em>${foto(p)}<span>${esc(p.name)}</span><b>${fx(v)}</b></li>`).join('')}</ol></details>`;
+  })).join('');
+};
+renderAll();

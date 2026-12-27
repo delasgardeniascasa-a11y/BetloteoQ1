@@ -84,7 +84,7 @@ th{font-family:'Schibsted Grotesk'!important;text-transform:none!important;lette
 .pie{display:flex;gap:32px;align-self:flex-start;text-align:left;margin-top:14px}
 .linea{display:block;width:100%;height:4px;background:#222}
 .linea i{display:block;height:100%;background:#e8ff1f}
-.m{display:inline-grid;place-items:center;width:30px;height:30px;font:800 italic 18px 'Schibsted Grotesk';color:#e8ff1f}
+i.m{display:inline-grid;place-items:center;width:30px;height:30px;font:800 italic 18px 'Schibsted Grotesk';color:#e8ff1f}
 .m1,.m2,.m3{border-radius:50%;color:#111;background:#e8ff1f;font-style:normal;font-size:15px}
 .m2{background:#c9ced6}.m3{background:#cd8a52}
 #tbody td.pos{border-left:3px solid #e8ff1f}
@@ -190,3 +190,45 @@ main .card h2::before{content:'';display:inline-block;width:5px;height:22px;back
 .tw{overflow-x:auto;max-width:100%}
 main>*,.grid-a>*,.grid-b>*{min-width:0}
 @media(max-width:600px){main .card h2::before{margin-right:8px}.hl{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- Emblemas de liga ---- */
+.chapa{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;border:1px solid var(--t);background:color-mix(in srgb,var(--t) 16%,transparent);font-weight:700;white-space:nowrap}
+.chapa .cresta{width:24px;height:24px}
+.iron{--t:#8d8580}.bronze{--t:#c0825a}.silver{--t:#a9bccb}.gold{--t:#e3b94f}.platinum{--t:#3fc1c9}.emerald{--t:#2fd08a}.diamond{--t:#7c9cff}.master{--t:#c47bff}
+/* ---- Tabla de campeones del perfil ---- */
+.marco{border:1px solid #2a2a2a;border-radius:14px;overflow-x:auto}
+table.stats{width:100%;border-collapse:collapse}
+table.stats th{background:#e8ff1f;color:#111!important;text-align:left;padding:11px 10px}
+table.stats td{padding:8px 10px;border-bottom:1px solid #1f1f1f}
+table.stats tbody tr:nth-child(even){background:#141414}
+.cn{display:flex;align-items:center;gap:9px;font-weight:700}.cn img{width:32px;height:32px;border-radius:8px}
+.pill{font-style:normal;font-weight:800;padding:2px 9px;border-radius:999px}.bien{background:#35c78826;color:#4ee0a0}.mal{background:#ef5b6626;color:#ff7d86}
+.oro{color:#e8ff1f;font-weight:700}.azul{color:#6db6ff}
+.mini{display:block;width:80px;height:4px;background:#262626;margin-top:3px}.mini i{display:block;height:100%;background:#ff9f43}
+/* ---- Selectores de cara a cara sin recorte ---- */
+#vsA,#vsB{height:auto!important;min-height:56px;padding:10px 16px!important;line-height:1.5!important;border-radius:10px}
+/* ---- Destacados ---- */
+.hl{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;align-items:start;gap:12px}
+.logro{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,#111),#111 70%);border-top:3px solid var(--c);border-radius:12px}
+.logro summary{list-style:none;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;align-items:center;padding:14px;cursor:pointer}
+.logro summary::-webkit-details-marker{display:none}
+.logro small{grid-column:1/-1;color:#bbb;font-size:13px;font-weight:600}
+.logro summary img{grid-row:span 2;width:40px;height:40px;border-radius:50%;border:2px solid var(--c)}
+.logro strong{color:var(--c);font:800 24px 'Schibsted Grotesk'}
+.logro u{grid-column:1/-1;text-decoration:none;font-size:12px;color:#777}
+.logro[open] u{visibility:hidden}
+.logro ol{list-style:none;padding:0 10px 10px}
+.logro li{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid #ffffff14;cursor:pointer;font-size:14px}
+.logro li img{width:24px;height:24px;border-radius:50%}.logro li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logro li em{width:18px;font-style:normal;color:var(--c);font-weight:800}
+/* ---- Perfil del jugador ---- */
+#playerBody h3{margin:26px 0 12px;padding-left:10px;border-left:4px solid #e8ff1f;font:800 19px 'Schibsted Grotesk'}
+.datos{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:8px}
+.datos span{border:1px solid #262626;border-radius:10px;background:#121212;min-width:0}
+.fila-build{display:grid;grid-template-columns:32px 130px 1fr;align-items:center;gap:10px;padding:7px 12px;border:1px solid #222;border-radius:10px;margin-bottom:6px;overflow-x:auto}
+.fila-build>img{width:32px;height:32px;border-radius:7px}
+.build{display:grid!important;grid-template-columns:repeat(4,28px) 14px repeat(6,28px);gap:4px}
+.build img,.build i{width:28px!important;height:28px!important;margin:0}
+@media(max-width:600px){.fila-build{grid-template-columns:32px 1fr}.fila-build .build{grid-column:1/-1}}
+.logro summary>b,.logro summary>strong{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logro small{text-transform:none;letter-spacing:0}
