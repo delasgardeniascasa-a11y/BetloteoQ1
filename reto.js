@@ -124,10 +124,42 @@ function vistaRol(){
   caja.innerHTML = filas.length ? `<p class="note">Partidas de ${roleFilter} del reto (mínimo 10), ordenado por winrate.</p><div class="tw"><table><thead><tr><th>Jugador</th><th>PJ</th><th>V / D</th><th>Winrate</th><th>Derrotas</th><th>KDA</th><th>Campeones</th></tr></thead><tbody>${filas.map(({p, l, s}) =>
     `<tr onclick="openPlayer(${p.id})"><td>${quien(p)}</td><td>${s.g}</td><td>${s.w} / ${s.g - s.w}</td><td class="num pts">${wr(s)}</td><td>${100 - Math.round(s.w / s.g * 100)}%</td><td>${num(s.kda, 2)}</td><td>${champs(l)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nadie llega a 10 partidas en este rol.</p>';
 }
+/* Bono semanal: los 4 que más puntos ganaron en cada semana ya cerrada (lunes a domingo, hora de Lima) */
+const BONOS = [500, 300, 200, 100];
+function bonosSemanales(){
+  const total = new Map(players.map(p => [p.id, 0])), semana = 7 * 864e5, semanas = [];
+  const primer = Date.UTC(2026, 9, 5, 5);   // lunes 5 de octubre, 00:00 en Lima
+  for (let ini = primer; ini + semana <= Date.now(); ini += semana) {
+    const ganadores = players.map(p => {
+      const h = realHistory(p), a = h.filter(e => e.t <= ini).pop() || h[0], b = h.filter(e => e.t <= ini + semana).pop();
+      const t = a && b ? acumulado(b.elo) - acumulado(a.elo) : 0;
+      return {p, pts:Math.round(t < 0 ? t / 3 : t)};
+    }).filter(x => x.pts > 0).sort((x, y) => y.pts - x.pts).slice(0, BONOS.length);
+    ganadores.forEach((x, i) => total.set(x.p.id, total.get(x.p.id) + BONOS[i]));
+    semanas.push({ini, ganadores});
+  }
+  return {total, semanas};
+}
+function renderHistorial(semanas){
+  const dia = t => new Date(t).toLocaleDateString('es-PE', {day:'numeric', month:'short', timeZone:'America/Lima'});
+  const sel = $('#selSem');
+  const ver = () => {
+    const g = semanas[sel.value]?.ganadores || [];
+    $('#histSem').innerHTML = g.length ? g.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${quien(x.p)}</td><td class="num">${x.pts.toLocaleString('es-PE')}</td><td class="num pts">+${BONOS[i]}</td></tr>`).join('')
+      : '<tr><td colspan="4">Nadie sumó puntos esta semana.</td></tr>';
+  };
+  const previa = sel.value;
+  sel.innerHTML = semanas.map(({ini}, i) => `<option value="${i}">Semana ${i + 1}: ${dia(ini)} – ${dia(ini + 6 * 864e5)}</option>`).reverse().join('');
+  sel.value = previa || String(semanas.length - 1);
+  sel.onchange = ver;
+  ver();
+}
 function renderPuntos(){
-  const filas = players.map(p => ({p, pts:puntosReto(p)})).sort((a, b) => b.pts - a.pts);
-  $('#ptsBody').innerHTML = filas.map(({p, pts}, i) => `<tr><td class="num">${i + 1}</td><td>${quien(p)}</td>
-    <td class="num ${signClass(p._gain)}">${fmtSigned(p._gain)}</td><td class="num pts ${signClass(pts)}">${pts.toLocaleString('es-PE')}</td></tr>`).join('');
+  const {total:bonos, semanas} = bonosSemanales();
+  renderHistorial(semanas);
+  const filas = players.map(p => ({p, b:bonos.get(p.id), pts:puntosReto(p) + bonos.get(p.id)})).sort((a, b) => b.pts - a.pts);
+  $('#ptsBody').innerHTML = filas.map(({p, b, pts}, i) => `<tr><td class="num">${i + 1}</td><td>${quien(p)}</td>
+    <td class="num ${signClass(p._gain)}">${fmtSigned(p._gain)}</td><td class="num">+${b.toLocaleString('es-PE')}</td><td class="num pts ${signClass(pts)}">${pts.toLocaleString('es-PE')}</td></tr>`).join('');
 }
 
 function cruces(a, b, desde = 0){
@@ -189,7 +221,10 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `
   <div class="tools"><select id="vsA" class="field" aria-label="Primer jugador"></select><select id="vsB" class="field" aria-label="Segundo jugador"></select></div>
   <div id="vsBody"></div></section>
 <section class="card"><h2>Tabla por puntos</h2>
-  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>LP</th><th>Puntos</th></tr></thead><tbody id="ptsBody"></tbody></table></div></section>`);
+  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>LP</th><th>Bono semanal</th><th>Total</th></tr></thead><tbody id="ptsBody"></tbody></table></div>
+  <h3>Historial semanal</h3>
+  <p><select id="selSem" aria-label="Elegir semana" style="font:inherit;color:#111;background:#fff;border:1px solid #888;padding:6px 10px;border-radius:8px;max-width:100%"></select></p>
+  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>Puntos de la semana</th><th>Bono</th></tr></thead><tbody id="histSem"></tbody></table></div></section>`);
 
 const renderBase = renderAll;
 function extras(){
