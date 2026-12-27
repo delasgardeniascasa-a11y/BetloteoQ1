@@ -26,6 +26,7 @@ jobs:
       - name: Consultar la API de Riot
         env:
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: python update_ranks.py --no-html
 
       - name: Guardar cambios
@@ -38,6 +39,9 @@ jobs:
             git config user.name "soloq-bot"
             git config user.email "soloq-bot@users.noreply.github.com"
             git commit -m "Actualizar ranking"
+            git pull --rebase -X theirs
+            git push
+          fi
             git pull --rebase -X theirs
             git push
           fi
