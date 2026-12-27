@@ -1293,7 +1293,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1647370364",
@@ -1670,7 +1670,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1647302773",
@@ -2224,7 +2224,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1647107146",
@@ -2499,7 +2499,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2711,7 +2711,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2830,7 +2830,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2903,16 +2903,16 @@
     "role": "JGL",
     "tier": "MASTER",
     "division": "I",
-    "lp": 43,
+    "lp": 5,
     "wins": 546,
-    "losses": 533,
+    "losses": 535,
     "champions": [
       "Sylas",
       "Briar",
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": 3,
+    "streak": -2,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -4337,6 +4337,15 @@
         "elo": 2843,
         "wins": 546,
         "losses": 533
+      },
+      {
+        "run": "2026-12-27T18:15:10Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 5,
+        "elo": 2805,
+        "wins": 546,
+        "losses": 535
       }
     ],
     "baseline": {
@@ -4347,8 +4356,20 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
+      {
+        "id": "LA2_1647409520",
+        "win": false,
+        "remake": false,
+        "ts": 1798394043601
+      },
+      {
+        "id": "LA2_1647401616",
+        "win": false,
+        "remake": false,
+        "ts": 1798391311490
+      },
       {
         "id": "LA2_1647371656",
         "win": true,
@@ -4396,18 +4417,6 @@
         "win": true,
         "remake": false,
         "ts": 1798151169916
-      },
-      {
-        "id": "LA2_1646769196",
-        "win": true,
-        "remake": false,
-        "ts": 1798148574538
-      },
-      {
-        "id": "LA2_1646758676",
-        "win": false,
-        "remake": false,
-        "ts": 1798145728532
       }
     ],
     "puuid": "a_9W_Kq5wN1eHr3jIobFl-s-YQOAlRqSVhsItAGd4jzTUmfPbO7cysGmfxxo8so74_PDb8l9EFbgOA"
@@ -5072,7 +5081,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1647200881",
@@ -5464,7 +5473,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-27T17:07:34Z",
+    "lastSync": "2026-12-27T18:15:10Z",
     "recent": [
       {
         "id": "LA2_1646749804",
