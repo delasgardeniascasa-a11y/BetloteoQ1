@@ -532,7 +532,7 @@ destacadosExtra = function(){
   const ent = v => Math.round(v), dec = v => v.toFixed(1);
   const grupos = [
     ['#35c788', [['Mejor winrate (mín. 5)', p => p._cg >= 5 ? p._cwr : null, v => dec(v) + '%'], ['Mejor diferencia de victorias', p => p._cg ? p._cw - p._cl : null, fmtSigned], ['Jugador de la semana', semana, v => `+${v} LP`], ['En racha ahora', actual, v => v + ' seguidas'], ['Racha histórica', p => d.get(p).h.mejor || null, ent]]],
-    ['#e8ff1f', [['Elo más alto del reto', p => p._pts.length > 1 ? p._peak.y : null, eloShort], ['Más cerca de subir', p => p.lp < 100 && p._elo < 2800 ? 100 - p.lp : null, v => v + ' LP', true], ['Mayor caída de LP', p => p._gain < 0 ? p._gain : null, fmtSigned, true], ['Más partidas', p => p._cg || null, ent]]],
+    ['#ffa366', [['Elo más alto del reto', p => p._pts.length > 1 ? p._peak.y : null, eloShort], ['Más cerca de subir', p => p.lp < 100 && p._elo < 2800 ? 100 - p.lp : null, v => v + ' LP', true], ['Mayor caída de LP', p => p._gain < 0 ? p._gain : null, fmtSigned, true], ['Más partidas', p => p._cg || null, ent]]],
     ['#ff5d6c', [['Mejor KDA', S('kda'), v => v.toFixed(2)], ['Más asesinatos', S('k'), dec], ['Menos muertes', S('d'), dec, true], ['Más daño por minuto', S('dmg'), ent], ['Más solo kills', E('solo'), dec], ['Más primeras sangres', E('fb'), v => ent(v) + '%'], ['Más dobles', E('dobles'), ent], ['Más triples', E('triples'), ent], ['Más cuádruples', E('quadras'), ent], ['Más pentakills', S('penta'), ent]]],
     ['#ff9f43', [['Más CS por minuto', S('cs'), dec], ['Más oro por minuto', E('oro'), ent], ['Más daño recibido', E('tanque'), ent], ['Más daño a objetivos', E('obj'), ent]]],
     ['#4aa8ff', [['Más asistencias', S('a'), dec], ['Mejor visión', S('vis'), dec], ['Más wards puestos', E('wp'), dec], ['Más wards destruidos', E('wk'), dec]]]];
@@ -576,7 +576,11 @@ let PERS = [];
 const fuera = new Set();   // jugadores que no entran al sorteo
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card" id="pers"><h2>Partidas personalizadas</h2>
 <style>
-#pers h3{margin:32px 0 12px}
+#pers h3{margin:32px 0 12px;color:#ffa366}
+#persTabla tr:nth-child(-n+3) td{background:#1c140f!important}
+#persTabla tr:nth-child(1){--m:#ffc14d}#persTabla tr:nth-child(2){--m:#b9d4ea}#persTabla tr:nth-child(3){--m:#e0915f}
+.med{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;color:var(--m,var(--muted));border:2px solid var(--m,var(--line-2))}
+.ck{color:#ffa366;font-weight:800;font-size:18px}.ck2{color:#ffc14d}.ck3{color:#c9a3ff}
 .pm{border:1px solid var(--line-2);border-radius:3px;background:var(--panel);margin-bottom:10px}
 .pm summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:12px 16px}
 .pm summary small,.pf small,.sj small{color:var(--muted);display:block}
@@ -644,7 +648,7 @@ function renderPers(){
   })));
   $('#persTabla').innerHTML = Object.entries(t).sort((a, b) => b[1].w / b[1].g - a[1].w / a[1].g || b[1].g - a[1].g).map(([n, x], i) => {
     const pc = Math.round(x.w / x.g * 100);
-    return `<tr><td class="num">${i + 1}</td><td>${jug(n) ? quien(jug(n)) : esc(n)}</td><td>${x.g}</td><td>${x.w} / ${x.g - x.w}</td><td><em class="pill ${pc >= 50 ? 'bien' : 'mal'}">${pc}%</em></td><td class="num">${((x.k + x.a) / Math.max(1, x.d)).toFixed(2)}</td><td>${[x.k, x.d, x.a].map(v => (v / x.g).toFixed(1)).join(' / ')}</td><td class="num">${Math.round(x.oro / x.g).toLocaleString('es-PE')}</td></tr>`;
+    return `<tr><td><span class="med">${i + 1}</span></td><td>${jug(n) ? quien(jug(n)) : esc(n)}</td><td>${x.g}</td><td>${x.w} / ${x.g - x.w}</td><td><em class="pill ${pc >= 50 ? 'bien' : 'mal'}">${pc}%</em></td><td class="num ck">${((x.k + x.a) / Math.max(1, x.d)).toFixed(2)}</td><td><span class="up">${(x.k / x.g).toFixed(1)}</span> / <span class="down">${(x.d / x.g).toFixed(1)}</span> / <span class="ck3">${(x.a / x.g).toFixed(1)}</span></td><td class="num ck2">${Math.round(x.oro / x.g).toLocaleString('es-PE')}</td></tr>`;
   }).join('');
   $('#persHist').innerHTML = [...PERS].reverse().map(m => {
     const g = m[m.ganador], p = m[m.ganador === 'azul' ? 'rojo' : 'azul'];

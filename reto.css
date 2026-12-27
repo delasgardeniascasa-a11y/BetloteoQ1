@@ -68,12 +68,12 @@ table.stats td,table.stats th{padding:6px 8px;white-space:nowrap}
 .build img{width:26px;height:26px}
 .build i{width:10px}
 
-:root,:root[data-theme]{--bg:#080808!important;--panel:#0d0d0d!important;--panel-2:#121212!important;--line:#222!important;--line-2:#2f2f2f!important;--text:#f4f4f4!important;--muted:#9a9a9a!important;--gold:#e8ff1f!important;--gold-soft:#e8ff1f18!important;--font:'Schibsted Grotesk',sans-serif!important;--mono:'Schibsted Grotesk',sans-serif!important}
+:root,:root[data-theme]{--bg:#080808!important;--panel:#0d0d0d!important;--panel-2:#121212!important;--line:#222!important;--line-2:#2f2f2f!important;--text:#f4f4f4!important;--muted:#9a9a9a!important;--gold:#ffa366!important;--gold-soft:#ffa36618!important;--font:'Schibsted Grotesk',sans-serif!important;--mono:'Schibsted Grotesk',sans-serif!important}
 body{background:#080808!important;font-variant-numeric:tabular-nums}
 .card{border:0!important;background:transparent!important}
 th{font-family:'Schibsted Grotesk'!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important}
 .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-.top3{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 30px 24px;background:#0a0a0a;border:1px solid #e8ff1f40;border-radius:16px;color:#f4f4f4;font:inherit;cursor:pointer}
+.top3{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 30px 24px;background:#0a0a0a;border:1px solid #ffa36640;border-radius:16px;color:#f4f4f4;font:inherit;cursor:pointer}
 .top3 small{display:block;color:#9a9a9a}
 .top3>.m{position:absolute;left:20px;top:20px}
 .quien{display:flex;gap:14px;align-items:center;text-align:left;font-size:18px}
@@ -83,11 +83,11 @@ th{font-family:'Schibsted Grotesk'!important;text-transform:none!important;lette
 .grande .cresta{width:72px;height:72px}
 .pie{display:flex;gap:32px;align-self:flex-start;text-align:left;margin-top:14px}
 .linea{display:block;width:100%;height:4px;background:#222}
-.linea i{display:block;height:100%;background:#e8ff1f}
-i.m{display:inline-grid;place-items:center;width:30px;height:30px;font:800 italic 18px 'Schibsted Grotesk';color:#e8ff1f}
-.m1,.m2,.m3{border-radius:50%;color:#111;background:#e8ff1f;font-style:normal;font-size:15px}
+.linea i{display:block;height:100%;background:#ffa366}
+i.m{display:inline-grid;place-items:center;width:30px;height:30px;font:800 italic 18px 'Schibsted Grotesk';color:#ffa366}
+.m1,.m2,.m3{border-radius:50%;color:#111;background:#ffa366;font-style:normal;font-size:15px}
 .m2{background:#c9ced6}.m3{background:#cd8a52}
-#tbody td.pos{border-left:3px solid #e8ff1f}
+#tbody td.pos{border-left:3px solid #ffa366}
 #tbody td{padding-top:16px;padding-bottom:16px;white-space:nowrap}
 .cresta{width:30px;height:30px}
 .elo{display:inline-flex;align-items:center;gap:8px;font-weight:600}
@@ -100,7 +100,7 @@ i.m{display:inline-grid;place-items:center;width:30px;height:30px;font:800 itali
 .campeon{border-radius:14px;min-height:320px}
 .campeon>.m{position:absolute;left:12px;top:12px}
 .campeon p{margin:6px 0 0;opacity:.8}
-.campeon p b{font-size:28px;color:#e8ff1f}
+.campeon p b{font-size:28px;color:#ffa366}
 table.tc td{padding:14px 10px}
 table.tc tr{cursor:pointer}
 table.tc small{color:#9a9a9a}
@@ -113,10 +113,10 @@ table.tc small{color:#9a9a9a}
 #tbody tr{transition:transform .15s}
 #tbody tr:hover{transform:translateX(6px)}
 #tbody td{background:#131313;border:0!important;padding-top:20px;padding-bottom:20px}
-#tbody tr:hover td{background:#1b1c12}
-#tbody td:first-child{border-left:4px solid #e8ff1f!important;border-radius:14px 0 0 14px}
+#tbody tr:hover td{background:#1c140f}
+#tbody td:first-child{border-left:4px solid #ffa366!important;border-radius:14px 0 0 14px}
 #tbody td:last-child{border-radius:0 14px 14px 0}
-#tbody tr:nth-child(-n+3) td{background:#17180d}
+#tbody tr:nth-child(-n+3) td{background:#1c140f}
 #tbody .pl img{width:52px;height:52px;border-radius:12px}
 #tbody .pl b{font-size:17px}
 
@@ -128,8 +128,8 @@ table.tc small{color:#9a9a9a}
 .vs-lado.izq{clip-path:polygon(0 0,100% 0,88% 100%,0 100%);border-bottom:8px solid #2e8bff;margin-right:-6%}
 .vs-lado.der{clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);border-bottom:8px solid #ff3b57;margin-left:-6%}
 .vs-lado h3{font-size:40px;font-weight:800;font-style:italic;line-height:1.05;text-shadow:0 3px 12px #000}
-.vs-lado span{font-weight:800;color:#e8ff1f}
-.vs-duelo>strong{font:800 italic 46px 'Schibsted Grotesk';background:#e8ff1f;padding:8px 24px 8px 18px;transform:translate(-50%,-50%) skewX(-10deg);box-shadow:6px 6px 0 #000}
+.vs-lado span{font-weight:800;color:#ffa366}
+.vs-duelo>strong{font:800 italic 46px 'Schibsted Grotesk';background:#ffa366;padding:8px 24px 8px 18px;transform:translate(-50%,-50%) skewX(-10deg);box-shadow:6px 6px 0 #000}
 .vs-marcador{background:#111;border-radius:18px;margin:14px 0 26px;padding:18px}
 .vs-marcador b{font:800 italic 84px 'Schibsted Grotesk';color:#2e8bff;line-height:1}
 .vs-marcador b:last-child{color:#ff3b57}
@@ -154,23 +154,23 @@ table.tc small{color:#9a9a9a}
 /* ---- El estilo de la clasificación en toda la página ---- */
 main section.card,main article.card{padding:24px 0;border-top:1px solid #222!important;border-radius:0!important}
 main .card h2{font:800 26px 'Schibsted Grotesk',sans-serif;letter-spacing:-.02em;margin-bottom:4px}
-main .card h2::before{content:'';display:inline-block;width:5px;height:22px;background:#e8ff1f;margin-right:12px;vertical-align:-2px;transform:skewX(-10deg)}
+main .card h2::before{content:'';display:inline-block;width:5px;height:22px;background:#ffa366;margin-right:12px;vertical-align:-2px;transform:skewX(-10deg)}
 .note{color:#8a8a8a;max-width:75ch}
 /* filas sueltas en las demás tablas */
 .card .tw table:not(.stats){border-collapse:separate;border-spacing:0 8px;width:100%}
 .card .tw table:not(.stats) tbody td{background:#131313;border:0!important;padding:14px 12px}
 .card .tw table:not(.stats) tbody td:first-child{border-left:4px solid #3a3a3a!important;border-radius:12px 0 0 12px}
 .card .tw table:not(.stats) tbody td:last-child{border-radius:0 12px 12px 0}
-.card .tw table:not(.stats) tbody tr:nth-child(-n+3) td{background:#17180d}
-.card .tw table:not(.stats) tbody tr:nth-child(-n+3) td:first-child{border-left-color:#e8ff1f!important}
-.card .tw table:not(.stats) tbody tr:hover td{background:#1b1c12}
+.card .tw table:not(.stats) tbody tr:nth-child(-n+3) td{background:#1c140f}
+.card .tw table:not(.stats) tbody tr:nth-child(-n+3) td:first-child{border-left-color:#ffa366!important}
+.card .tw table:not(.stats) tbody tr:hover td{background:#1c140f}
 /* destacados en rejilla, no en una columna interminable */
 .grid-b{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
 .hl{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .hl button{background:#131313!important;border:0!important;border-left:4px solid #3a3a3a!important;border-radius:12px;padding:12px 14px!important}
-.hl button:hover{border-left-color:#e8ff1f!important}
+.hl button:hover{border-left-color:#ffa366!important}
 .grid-a{gap:20px!important}
-.campeon p b{color:#e8ff1f}
+.campeon p b{color:#ffa366}
 .campeon .pts{font:800 italic 40px 'Schibsted Grotesk';line-height:1;margin-top:8px}
 .mov{display:block;font-size:12px;font-weight:700;white-space:nowrap}
 /* gráfico de puntos */
@@ -183,7 +183,7 @@ main .card h2::before{content:'';display:inline-block;width:5px;height:22px;back
 .fila-pts small{display:block;color:#9a9a9a}
 .fila-pts>b{text-align:right;font:800 17px 'Schibsted Grotesk'}
 .apilada{display:flex;gap:2px;height:14px}
-.c1{background:#e8ff1f}.c2{background:#2fbf8f}.c3{background:#2e8bff}.c4{background:#c9ced6}
+.c1{background:#ffa366}.c2{background:#2fbf8f}.c3{background:#2e8bff}.c4{background:#c9ced6}
 #campBody>.tw tbody tr:nth-child(-n+3) td{background:#131313!important}
 #campBody>.tw tbody td:first-child{border-left-color:#3a3a3a!important}
 @media(max-width:600px){.fila-pts{grid-template-columns:100px 1fr 44px;gap:8px}}
@@ -198,12 +198,12 @@ main>*,.grid-a>*,.grid-b>*{min-width:0}
 /* ---- Tabla de campeones del perfil ---- */
 .marco{border:1px solid #2a2a2a;border-radius:14px;overflow-x:auto}
 table.stats{width:100%;border-collapse:collapse}
-table.stats th{background:#e8ff1f;color:#111!important;text-align:left;padding:11px 10px}
+table.stats th{background:#ffa366;color:#111!important;text-align:left;padding:11px 10px}
 table.stats td{padding:8px 10px;border-bottom:1px solid #1f1f1f}
 table.stats tbody tr:nth-child(even){background:#141414}
 .cn{display:flex;align-items:center;gap:9px;font-weight:700}.cn img{width:32px;height:32px;border-radius:8px}
 .pill{font-style:normal;font-weight:800;padding:2px 9px;border-radius:999px}.bien{background:#35c78826;color:#4ee0a0}.mal{background:#ef5b6626;color:#ff7d86}
-.oro{color:#e8ff1f;font-weight:700}.azul{color:#6db6ff}
+.oro{color:#ffa366;font-weight:700}.azul{color:#6db6ff}
 .mini{display:block;width:80px;height:4px;background:#262626;margin-top:3px}.mini i{display:block;height:100%;background:#ff9f43}
 /* ---- Selectores de cara a cara sin recorte ---- */
 #vsA,#vsB{height:auto!important;min-height:56px;padding:10px 16px!important;line-height:1.5!important;border-radius:10px}
@@ -222,7 +222,7 @@ table.stats tbody tr:nth-child(even){background:#141414}
 .logro li img{width:24px;height:24px;border-radius:50%}.logro li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .logro li em{width:18px;font-style:normal;color:var(--c);font-weight:800}
 /* ---- Perfil del jugador ---- */
-#playerBody h3{margin:26px 0 12px;padding-left:10px;border-left:4px solid #e8ff1f;font:800 19px 'Schibsted Grotesk'}
+#playerBody h3{margin:26px 0 12px;padding-left:10px;border-left:4px solid #ffa366;font:800 19px 'Schibsted Grotesk'}
 .datos{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:8px}
 .datos span{border:1px solid #262626;border-radius:10px;background:#121212;min-width:0}
 .fila-build{display:grid;grid-template-columns:32px 130px 1fr;align-items:center;gap:10px;padding:7px 12px;border:1px solid #222;border-radius:10px;margin-bottom:6px;overflow-x:auto}
@@ -238,19 +238,19 @@ table.stats tbody tr:nth-child(even){background:#141414}
 .cresta img{position:absolute;width:385%;max-width:none;left:-142%;top:-86%}
 .grande .cresta{width:96px;height:73px}.chapa .cresta{width:32px;height:24px}
 /* ---- Portada ---- */
-.portada{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center;padding:32px;border:1px solid #262626;border-radius:18px;background:linear-gradient(115deg,#1b1d0b,#0f0f0f 45%,#0d1420)}
+.portada{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center;padding:32px;border:1px solid #262626;border-radius:18px;background:linear-gradient(115deg,#1c140f,#0f0f0f 45%,#0d1420)}
 .portada h1{font:800 italic clamp(34px,5vw,60px)/1.02 'Schibsted Grotesk';margin:0 0 10px}
-.reloj{border-left:4px solid #e8ff1f;background:#0a0a0acc;border-radius:12px;padding:16px 24px;min-width:240px}
+.reloj{border-left:4px solid #ffa366;background:#0a0a0acc;border-radius:12px;padding:16px 24px;min-width:240px}
 .reloj small{color:#9a9a9a;font-weight:600}
 .reloj div{display:flex;align-items:baseline;gap:6px}
-.reloj b{font:800 italic 52px 'Schibsted Grotesk';color:#e8ff1f;line-height:1.1}
+.reloj b{font:800 italic 52px 'Schibsted Grotesk';color:#ffa366;line-height:1.1}
 .reloj span{margin-right:12px;color:#bbb}
 .reloj p{border-top:1px solid #262626;padding-top:8px;color:#9a9a9a}.reloj strong{float:right;color:#fff}
 .atajos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .atajos button{background:#161616;border:1px solid #303030;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600;font-size:14px}
-.atajos button:hover{border-color:#e8ff1f;color:#e8ff1f}
+.atajos button:hover{border-color:#ffa366;color:#ffa366}
 .portada .kpis{grid-column:1/-1;margin:0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.kpi{--k:#e8ff1f;background:#101010cc!important;border:0!important;border-top:3px solid var(--k)!important;border-radius:12px!important;padding:16px!important}
+.kpi{--k:#ffa366;background:#101010cc!important;border:0!important;border-top:3px solid var(--k)!important;border-radius:12px!important;padding:16px!important}
 .kpi:nth-child(2){--k:#35c788}.kpi:nth-child(3){--k:#ff5d6c}.kpi:nth-child(4){--k:#4aa8ff}.kpi:nth-child(5){--k:#ff9f43}.kpi:nth-child(6){--k:#c47bff}
 .kpi-v{font-family:'Schibsted Grotesk';color:var(--k)}
 .kpi-l{text-transform:none!important;letter-spacing:0!important}
@@ -258,15 +258,15 @@ table.stats tbody tr:nth-child(even){background:#141414}
 .portada h1{background:none!important;-webkit-text-fill-color:#fff;color:#fff}
 .portada .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){.portada .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.brand-mark{background:#e8ff1f!important;color:#111!important;box-shadow:none!important}
+.brand-mark{background:#ffa366!important;color:#111!important;box-shadow:none!important}
 i.m1,i.m2,i.m3{color:#111;font-style:normal;font-size:15px}
 
 /* pestañas centradas y apartados tipo hoja */
 main > [hidden]{display:none!important}
 .pestanas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 12px}
 .pestanas a{background:#161616;border:1px solid #303030;border-radius:999px;padding:9px 20px;font-weight:700;font-size:14px;color:#fff;text-decoration:none}
-.pestanas a:hover{border-color:#e8ff1f;color:#e8ff1f}
-.pestanas a.activa{background:#e8ff1f;border-color:#e8ff1f;color:#111}
+.pestanas a:hover{border-color:#ffa366;color:#ffa366}
+.pestanas a.activa{background:#ffa366;border-color:#ffa366;color:#111}
 .por-camp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;margin-top:12px}
 .por-camp article{background:#121212;border:1px solid #262626;border-radius:14px;overflow:hidden}
 .por-camp header{height:140px;background-size:cover;background-position:center 20%;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;color:#fff}
@@ -275,5 +275,7 @@ main > [hidden]{display:none!important}
 .por-camp li{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
 .por-camp li div{flex:1;min-width:0}
 .por-camp small{display:block;color:#9a9a9a}
-.por-camp em{font-style:normal;font-weight:800;color:#e8ff1f}
+.por-camp em{font-style:normal;font-weight:800;color:#ffa366}
 .por-camp strong{font:800 italic 20px 'Schibsted Grotesk',sans-serif}
+
+.brand-mark{background:transparent!important;padding:0!important;width:48px!important;height:48px!important}
