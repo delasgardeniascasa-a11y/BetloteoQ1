@@ -59,3 +59,11 @@ table.stats td,table.stats th{padding:6px 8px;white-space:nowrap}
 .lista-champs li>span{margin-left:auto;font-size:14px}
 .sube{color:#4cc38a;font-weight:700}
 .baja{color:#e5646a;font-weight:700}
+.datos{display:flex;flex-wrap:wrap;gap:6px}
+.datos span{background:#8881;padding:6px 10px;font-size:12px;min-width:96px}
+.datos b{display:block;font:700 22px 'Saira Condensed'}
+.fila-build{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fila-build img{width:30px;height:30px}
+.build{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center}
+.build img{width:26px;height:26px}
+.build i{width:10px}

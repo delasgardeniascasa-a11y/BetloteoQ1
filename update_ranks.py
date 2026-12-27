@@ -210,8 +210,19 @@ def update_player_via_riot_api(player, api_key, champ_map):
     return player
 
 SEASON_FILE = BASE_DIR / "season.json"
-SEASON_START = 1767830400   # 8-ene-2026 (inicio de temporada; cámbialo en la siguiente)
+SEASON_START = 1767830400   # 8-ene-2026: se conserva para los enfrentamientos
+INICIO_RETO = 1791360780    # 7-oct-2026: rangos de rivales solo desde aquí
+MAX_RIVALES = 1500          # consultas de rango de rivales por corrida
 MAX_NUEVAS = 1800           # tope de partidas nuevas por corrida (límite de la API)
+
+def extras(x):
+    r = x.get("perks", {}).get("styles", [])
+    return [x.get("goldEarned", 0), x.get("totalDamageTaken", 0), x.get("damageDealtToObjectives", 0),
+            x.get("challenges", {}).get("soloKills", 0), int(x.get("firstBloodKill", False)),
+            x.get("doubleKills", 0), x.get("tripleKills", 0), x.get("quadraKills", 0),
+            [x.get(f"item{i}", 0) for i in range(6)], x.get("summoner1Id", 0), x.get("summoner2Id", 0),
+            r[0]["selections"][0]["perk"] if r else 0, r[1]["style"] if len(r) > 1 else 0,
+            x.get("wardsPlaced", 0), x.get("wardsKilled", 0)]
 
 def update_season(players, api_key):
     """Acumula las SoloQ de la temporada: campeón, rol, resultado y equipo de cada participante."""
@@ -228,7 +239,7 @@ def update_season(players, api_key):
             while True:
                 ids = fetch_json(f"https://{host}/lol/match/v5/matches/by-puuid/{puuid}/ids?queue=420&startTime={SEASON_START}&start={start}&count=100", api_key)
                 pid = by_puuid[puuid]
-                pending.update(i for i in ids if i not in matches or (matches[i] and len(matches[i].get(pid, [])) < 13))
+                pending.update(i for i in ids if i not in matches or (matches[i] and len(matches[i].get(pid, [])) < 15))
                 if len(ids) < 100:
                     break
                 start += 100
@@ -250,7 +261,11 @@ def update_season(players, api_key):
                                     x.get("totalMinionsKilled", 0) + x.get("neutralMinionsKilled", 0),
                                     x.get("totalDamageDealtToChampions", 0), x.get("visionScore", 0),
                                     info["gameDuration"], x.get("pentaKills", 0),
-                                    info["gameCreation"] // 1000]
+                                    info["gameCreation"] // 1000, extras(x),
+                                    [y["puuid"][:16] for y in info["participants"] if y["teamId"] != x["teamId"]]]
+                        for y in info["participants"]:
+                            if info["gameCreation"] >= INICIO_RETO * 1000 and y["teamId"] != x["teamId"] and y["puuid"][:16] not in data.setdefault("rivales", {}):
+                                data.setdefault("cola", {})[y["puuid"][:16]] = y["puuid"]
             matches[mid] = row
             hechas += 1
     except Exception as e:
@@ -272,6 +287,23 @@ def update_season(players, api_key):
     except Exception as e:
         print(f"[!] Detalle de enfrentamientos incompleto, sigue en la próxima corrida: {e}")
     print(f"[i] Enfrentamientos con detalle: {len(duelos)}")
+    # rango de SoloQ de los rivales (el de hoy: Riot no guarda el que tenían al jugar)
+    rivales, cola = data.setdefault("rivales", {}), data.setdefault("cola", {})
+    ligas = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND"]
+    try:
+        for clave, puuid in list(cola.items())[:MAX_RIVALES]:
+            entradas = fetch_json(f"https://la2.api.riotgames.com/lol/league/v4/entries/by-puuid/{puuid}", api_key)
+            e = next((q for q in entradas if q["queueType"] == "RANKED_SOLO_5x5"), None)
+            if not e:
+                rivales[clave] = -1
+            elif e["tier"] in ligas:
+                rivales[clave] = ligas.index(e["tier"]) * 400 + {"IV": 0, "III": 100, "II": 200, "I": 300}[e["rank"]] + e["leaguePoints"]
+            else:
+                rivales[clave] = 2800 + e["leaguePoints"]
+            del cola[clave]
+    except Exception as e:
+        print(f"[!] Rangos de rivales incompletos, sigue en la próxima corrida: {e}")
+    print(f"[i] Rivales con rango: {len(rivales)}, por consultar: {len(cola)}")
     SEASON_FILE.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 def sync_with_html():
