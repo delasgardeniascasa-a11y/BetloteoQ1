@@ -371,18 +371,30 @@ const splash = n => `https://ddragon.leagueoflegends.com/cdn/img/champion/splash
 /* Data Dragon trae un arte antiguo de Fiddlesticks: se usa el de CommunityDragon y, si falla, el anterior */
 const fondos = n => (champId(n) === 'Fiddlesticks' ? "url('https://cdn.communitydragon.org/latest/champion/9/splash-art')," : "") + `url('${splash(n)}')`;
 function renderCampeones(){
-  const todos = rankingCampeones(), top = todos.slice(0, 20), antes = puestosAntes();
+  const todos = rankingCampeones(), top = todos, antes = puestosAntes();
   const lp = f => `<span class="${f.lp >= 0 ? 'up' : 'down'}">${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)}</span>`;
   const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 45%,#000),${fondos(f.n)}">
     <i class="m m${i + 1}">${i + 1}</i><h3>${esc(f.n)}</h3><span>${esc(f.p.name)}</span>${movimiento(antes, f, i + 1)}<div class="pts">${f.score.toFixed(1)}</div><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
   const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th class="hide-m">LP</th><th>Puntos</th></tr></thead><tbody>${l.map((f, i) =>
     `<tr onclick="openPlayer(${f.p.id})"><td class="pos">${todos.indexOf(f) + 1}${movimiento(antes, f, todos.indexOf(f) + 1)}</td><td><div class="pl"><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div></div></td><td>${eloChip(f.elo)}</td><td class="hide-m">${eloChip(f.riv)}</td><td><b>${wr(f.s)}</b> <small>${f.s.g} PJ</small></td><td>${num(f.s.kda, 2)}</td><td class="hide-m">${lp(f)}</td><td><b>${f.score.toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  renderPorCampeon(todos);
   $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>${desglose(top.slice(0, 10))}${top.length > 3 ? tabla(top.slice(3), 4) : ''}
     <details class="mas"><summary>Ver el mejor campeón de cada jugador</summary>${tabla(players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean).sort((a, b) => b.score - a.score), 0)}</details>`
     : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
 }
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores campeones</h2>
   <div id="campBody"></div></section>`);
+
+/* ============ Mejores por campeón: solo los que juegan 2 o más del reto ============ */
+function renderPorCampeon(todos){
+  const g = new Map();
+  todos.forEach(f => g.set(f.n, [...(g.get(f.n) || []), f]));   // ya vienen ordenados por puntaje
+  const l = [...g].filter(([, v]) => v.length >= 2).sort((a, b) => b[1].length - a[1].length || b[1][0].score - a[1][0].score);
+  $('#porCampBody').innerHTML = l.length ? `<div class="por-camp">${l.map(([n, v]) => `<article><header style="background-image:linear-gradient(transparent 20%,#000e),${fondos(n)}"><h3>${esc(n)}</h3><span>${v.length} jugadores</span></header><ol>${v.map((f, i) =>
+    `<li onclick="openPlayer(${f.p.id})"><em>${i + 1}</em><div><b>${esc(f.p.name)}</b><small>${wr(f.s)} winrate · ${f.s.g} partidas</small></div><strong>${f.score.toFixed(1)}</strong></li>`).join('')}</ol></article>`).join('')}</div>`
+    : '<p class="note">Todavía no hay campeones que 2 jugadores hayan usado 10 veces o más.</p>';
+}
+document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores por campeón</h2><div id="porCampBody"></div></section>`);
 
 /* ============ Detalle extra: récords, builds y hábitos ============ */
 const conExtra = l => l.filter(x => x.length >= 14);
@@ -507,14 +519,7 @@ destacadosExtra = function(){
   titular.append(hero.querySelector('h1'), hero.querySelector('.sub'));
   titular.insertAdjacentHTML('afterend', `<aside class="reloj"><small>${falta ? 'El reto termina en' : 'Reto terminado'}</small>
     <div><b>${Math.floor(falta / 864e5)}</b><span>días</span><b>${Math.floor(falta / 36e5) % 24}</b><span>horas</span></div>
-    <p>Premio<strong>${esc(PREMIO)}</strong></p></aside><nav class="atajos"></nav>`);
-  ['Clasificación', 'Destacados', 'Cara a cara', 'Mejores campeones'].forEach(t => {
-    const h = [...document.querySelectorAll('main h2')].find(x => x.textContent.trim() === t);
-    if (!h) return;
-    const b = document.createElement('button');
-    b.textContent = t; b.onclick = () => h.scrollIntoView({block:'center'});
-    hero.querySelector('.atajos').append(b);
-  });
+    <p>Premio<strong>${esc(PREMIO)}</strong></p></aside>`);
 })();
 
 /* emblema real en lugar del rombo de cada liga */
@@ -529,4 +534,32 @@ const abrirConEmblema = openPlayer;
 openPlayer = function(id){ abrirConEmblema(id); emblemas(); };
 const pintarTodo = renderAll;
 renderAll = function(){ pintarTodo(); emblemas(); };
+/* ============ Pestañas: cada apartado es una hoja ============ */
+const pestanas = (function(){
+  const main = document.querySelector('main');
+  const titulo = t => [...main.querySelectorAll(':scope > section h2')].find(h => h.textContent.trim() === t)?.closest('main > section');
+  const hojas = [
+    ['inicio', 'Inicio', [main.querySelector('.portada'), $('#podium'), main.querySelector('.grid-a')]],
+    ['clasificacion', 'Clasificación', [titulo('Clasificación')]],
+    ['puntos', 'Puntos', [titulo('Tabla por puntos'), titulo('Premio semanal')]],
+    ['logros', 'Logros', [main.querySelector('.grid-b')]],
+    ['campeones', 'Mejores campeones', [titulo('Mejores campeones')]],
+    ['por-campeon', 'Por campeón', [titulo('Mejores por campeón')]],
+    ['cara', 'Cara a cara', [titulo('Cara a cara')]],
+  ];
+  const usadas = new Set(hojas.flatMap(h => h[2]));
+  hojas[0][2].push(...[...main.children].filter(x => !usadas.has(x)));   // lo que no tenga hoja queda en Inicio
+  main.insertAdjacentHTML('beforebegin', `<nav class="pestanas" aria-label="Apartados">${hojas.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>`);
+  const nav = document.querySelector('.pestanas');
+  return function mostrar(){
+    const actual = hojas.find(h => '#' + h[0] === location.hash) || hojas[0];
+    hojas.forEach(h => h[2].forEach(el => el && (el.hidden = h !== actual)));
+    nav.querySelectorAll('a').forEach(a => a.classList.toggle('activa', a.hash === '#' + actual[0]));
+    actual[2].forEach(el => el?.classList.add('in'));
+    if (actual === hojas[0] && players.length) drawEvolution();   // el gráfico necesita estar visible para medirse
+  };
+})();
+window.addEventListener('hashchange', () => { pestanas(); window.scrollTo(0, 0); });
+
 renderAll();
+pestanas();

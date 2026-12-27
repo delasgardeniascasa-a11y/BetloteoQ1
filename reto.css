@@ -260,3 +260,20 @@ table.stats tbody tr:nth-child(even){background:#141414}
 @media(max-width:700px){.portada .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .brand-mark{background:#e8ff1f!important;color:#111!important;box-shadow:none!important}
 i.m1,i.m2,i.m3{color:#111;font-style:normal;font-size:15px}
+
+/* pestañas centradas y apartados tipo hoja */
+main > [hidden]{display:none!important}
+.pestanas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 12px}
+.pestanas a{background:#161616;border:1px solid #303030;border-radius:999px;padding:9px 20px;font-weight:700;font-size:14px;color:#fff;text-decoration:none}
+.pestanas a:hover{border-color:#e8ff1f;color:#e8ff1f}
+.pestanas a.activa{background:#e8ff1f;border-color:#e8ff1f;color:#111}
+.por-camp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;margin-top:12px}
+.por-camp article{background:#121212;border:1px solid #262626;border-radius:14px;overflow:hidden}
+.por-camp header{height:140px;background-size:cover;background-position:center 20%;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;color:#fff}
+.por-camp header h3{margin:0;font-size:22px}
+.por-camp ol{list-style:none;margin:0;padding:6px 12px}
+.por-camp li{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
+.por-camp li div{flex:1;min-width:0}
+.por-camp small{display:block;color:#9a9a9a}
+.por-camp em{font-style:normal;font-weight:800;color:#e8ff1f}
+.por-camp strong{font:800 italic 20px 'Schibsted Grotesk',sans-serif}

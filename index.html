@@ -801,18 +801,13 @@ function lineChart(el, series, opts = {}){
   vis.forEach((s, k) => {
     const P = s.points;
     let d = `M${x(P[0].t).toFixed(1)} ${y(P[0].y).toFixed(1)}`;
-    for (let i = 1; i < P.length; i++) d += ` L${x(P[i].t).toFixed(1)} ${y(P[i - 1].y).toFixed(1)} L${x(P[i].t).toFixed(1)} ${y(P[i].y).toFixed(1)}`;
+    for (let i = 1; i < P.length; i++) d += ` L${x(P[i].t).toFixed(1)} ${y(P[i].y).toFixed(1)}`;
     const op = dim(s.id) ? .15 : 1, sw = hoverId === s.id ? 3.2 : 2.2;
     if (opts.single && P.length > 1) {
       defs += `<linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".28"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`;
       paths += `<path class="ar" d="${d} L${x(P[P.length-1].t)} ${m.t + ih} L${x(P[0].t)} ${m.t + ih}Z" fill="url(#ag)"/>`;
     }
     paths += `<path class="ln" pathLength="1" style="--k:${k}" d="${d}" fill="none" stroke="${s.color}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" opacity="${op}"/>`;
-    P.forEach((p, i) => {
-      const last = i === P.length - 1;
-      if (p.ext && !last) return;
-      paths += `<circle class="pt" style="--k:${k}" cx="${x(p.t)}" cy="${y(p.y)}" r="${last ? 4.5 : 3}" fill="${last ? s.color : '#10151e'}" stroke="${s.color}" stroke-width="2" opacity="${op}"/>`;
-    });
   });
 
   const animate = animChart; animChart = false;
