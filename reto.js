@@ -22,20 +22,57 @@ function rolesDe(id){
   juegos(id).forEach(([, x]) => { if (ROL[x]) { r[ROL[x]] = (r[ROL[x]] || 0) + 1; t++; } });
   return {t, lista:Object.entries(r).sort((a, b) => b[1] - a[1])};
 }
-function statsRol(id, rol){
-  const l = juegos(id).filter(([, x]) => ROL[x] === rol);
-  return {g:l.length, w:l.reduce((s, x) => s + x[2], 0)};
+/* promedios de una lista de partidas; el KDA solo cuenta las que ya tienen detalle */
+function resumen(l){
+  const d = l.filter(x => x.length >= 12), suma = i => d.reduce((s, x) => s + x[i], 0), n = d.length, min = suma(10) / 60;
+  return {g:l.length, w:l.reduce((s, x) => s + x[2], 0), n,
+    kda:n ? (suma(4) + suma(6)) / Math.max(1, suma(5)) : null,
+    k:n ? suma(4) / n : null, d:n ? suma(5) / n : null, a:n ? suma(6) / n : null,
+    cs:n ? suma(7) / min : null, dmg:n ? suma(8) / min : null, vis:n ? suma(9) / n : null, penta:suma(11)};
+}
+const statsRol = (id, rol) => resumen(juegos(id).filter(x => ROL[x[1]] === rol));
+const num = (v, dec = 1) => v == null ? '—' : v.toFixed(dec);
+const wr = s => Math.round(s.w / s.g * 100) + '%';
+function rolesHtml(id){
+  const l = rolesDe(id).lista;
+  if (!l.length) return '<small>roles por cargar</small>';
+  return `<div class="roles">${l.map(([r]) => { const s = statsRol(id, r);
+    return `<span class="${s.w * 2 >= s.g ? 'pos-wr' : 'neg-wr'}"><b>${r}</b> ${s.g} PJ<br>${wr(s)} WR<br>${num(s.kda, 2)} KDA</span>`; }).join('')}</div>`;
 }
 function aplicarRoles(){
   players.forEach(p => {
-    const r = rolesDe(p.id);
+    const r = rolesDe(p.id), c = champsDe(p.id);
     p._main = r.t ? r.lista[0][0] : '';
-    p.role = r.t ? r.lista.map(([n]) => { const s = statsRol(p.id, n); return `${n} ${s.g} (${s.w}V ${s.g - s.w}D, ${Math.round(s.w / s.g * 100)}%)`; }).join(' | ') : 'roles por cargar';
-    const c = champsDe(p.id);
+    p.role = p._main || 'sin datos';
     if (c.length) p.champions = c.slice(0, 3).map(x => x.n);
   });
 }
-
+function tablaStats(filas){
+  return `<div class="tw"><table class="stats"><thead><tr><th></th><th>PJ</th><th>WR</th><th>KDA</th><th>K / D / A</th><th>CS/min</th><th>Daño/min</th><th>Visión</th></tr></thead><tbody>${filas.map(([n, s]) =>
+    `<tr><td>${esc(n)}</td><td>${s.g}</td><td>${wr(s)}</td><td>${num(s.kda, 2)}</td><td>${num(s.k)} / ${num(s.d)} / ${num(s.a)}</td><td>${num(s.cs)}</td><td>${num(s.dmg, 0)}</td><td>${num(s.vis)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const abrirBase = openPlayer;
+openPlayer = function(id){
+  abrirBase(id);
+  if (!juegos(id).length) return;
+  $('#playerBody').insertAdjacentHTML('beforeend', `<h3>Por rol (temporada)</h3>${tablaStats(rolesDe(id).lista.map(([r]) => [r, statsRol(id, r)]))}
+    <h3>Campeones más jugados</h3>${tablaStats(champsDe(id).slice(0, 10).map(c => [c.n, resumen(juegos(id).filter(x => x[0] === c.n))]))}`);
+};
+function destacados(){
+  const l = players.map(p => ({p, s:resumen(juegos(p.id))})).filter(x => x.s.n >= 20);
+  const fila = (t, p, v) => `<button onclick="openPlayer(${p.id})"><small>${t}</small><b>${esc(p.name)}</b><span class="hv num">${v}</span></button>`;
+  const top = (t, f, fx, menor) => { const x = [...l].sort((a, b) => menor ? f(a.s) - f(b.s) : f(b.s) - f(a.s))[0];
+    return x ? fila(t, x.p, fx(f(x.s))) : ''; };
+  let html = top('Mejor KDA', s => s.kda, v => v.toFixed(2)) + top('Más asesinatos por partida', s => s.k, num)
+    + top('Menos muertes por partida', s => s.d, num, true) + top('Más asistencias por partida', s => s.a, num)
+    + top('Más CS por minuto', s => s.cs, num) + top('Más daño por minuto', s => s.dmg, v => num(v, 0))
+    + top('Mejor visión por partida', s => s.vis, num) + top('Más pentakills', s => s.penta, v => v);
+  let duo;
+  players.forEach((a, i) => players.slice(i + 1).forEach(b => { const c = cruces(a.id, b.id);
+    if (c.juntos >= 10 && (!duo || c.gj / c.juntos > duo.r)) duo = {a, b, r:c.gj / c.juntos, n:c.juntos}; }));
+  if (duo) html += fila(`Mejor dúo, con ${esc(duo.b.name)} (${duo.n} partidas)`, duo.a, Math.round(duo.r * 100) + '%');
+  $('#highlights').insertAdjacentHTML('beforeend', html);
+}
 const quien = p => `<div class="pl"><img src="${icon(p.profileIconId)}" alt=""><div><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(rankText(p.tier, p.division, p.lp))}</small></div></div>`;
 /* Saldo desde el inicio: si subiste, valor completo de cada liga; si bajaste, solo un tercio. */
 function puntosDe(p){
@@ -65,7 +102,7 @@ function renderVs(){
   if (a === b) { $('#vsBody').innerHTML = '<p class="note">Elige dos jugadores distintos.</p>'; return; }
   const c = cruces(a.id, b.id), pct = v => v.toFixed(0) + '%';
   const lado = (p, cls) => `<div class="vs-lado ${cls}" style="background-image:linear-gradient(transparent 30%,#000d),url('${arte(p)}')">
-    <img src="${icon(p.profileIconId)}" alt=""><h3>${esc(p.name)}</h3><span>${esc(rankText(p.tier, p.division, p.lp))}</span><small>${esc(p.role)}</small></div>`;
+    <img src="${icon(p.profileIconId)}" alt=""><h3>${esc(p.name)}</h3><span>${esc(rankText(p.tier, p.division, p.lp))}</span>${rolesHtml(p.id)}</div>`;
   /* barra enfrentada: el largo de cada lado es su parte del total */
   const barra = (nombre, x, y, fx = v => v) => { const min = Math.min(x, y, 0), X = x - min, Y = y - min, t = X + Y || 1;
     return `<div class="vs-stat"><div><b class="${x > y ? 'gana' : ''}">${fx(x)}</b><span>${nombre}</span><b class="${y > x ? 'gana' : ''}">${fx(y)}</b></div>
@@ -74,6 +111,7 @@ function renderVs(){
   $('#vsBody').innerHTML = `<div class="vs-duelo">${lado(a, 'izq')}<strong>VS</strong>${lado(b, 'der')}</div>
     <div class="vs-marcador"><b>${c.ga}</b><p>${c.contra ? `${c.contra} enfrentamientos en SoloQ` : 'Sin enfrentamientos registrados'}<small>${c.juntos ? `Juntos: ${c.juntos} partidas, ${pct(c.gj / c.juntos * 100)} ganadas` : 'No han jugado en el mismo equipo'}</small></p><b>${c.contra - c.ga}</b></div>
     ${barra('Elo', a._elo, b._elo, eloShort)}${barra('Puntos del reto', puntosDe(a), puntosDe(b))}${barra('LP en el reto', a._gain, b._gain, fmtSigned)}
+    ${[['KDA', 'kda', 2], ['CS por minuto', 'cs', 1], ['Daño por minuto', 'dmg', 0]].map(([t, key, dec]) => { const x = resumen(juegos(a.id))[key], y = resumen(juegos(b.id))[key]; return x != null && y != null ? barra(t, x, y, v => v.toFixed(dec)) : ''; }).join('')}
     ${barra('Winrate temporada', a._wr, b._wr, pct)}${barra('Partidas', a._games, b._games)}
     <div class="vs-champs"><ul>${champs(a)}</ul><ul>${champs(b)}</ul></div>`;
 }
@@ -88,7 +126,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `
 
 const renderBase = renderAll;
 function extras(){
-  renderPuntos();
+  renderPuntos(); destacados();
   const op = players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   $('#vsA').innerHTML = $('#vsB').innerHTML = op;
   if (players[1]) $('#vsB').value = players[1].id;

@@ -211,7 +211,7 @@ def update_player_via_riot_api(player, api_key, champ_map):
 
 SEASON_FILE = BASE_DIR / "season.json"
 SEASON_START = 1767830400   # 8-ene-2026 (inicio de temporada; cámbialo en la siguiente)
-MAX_NUEVAS = 1200           # tope de partidas nuevas por corrida (límite de la API)
+MAX_NUEVAS = 1800           # tope de partidas nuevas por corrida (límite de la API)
 
 def update_season(players, api_key):
     """Acumula las SoloQ de la temporada: campeón, rol, resultado y equipo de cada participante."""
@@ -228,7 +228,7 @@ def update_season(players, api_key):
             while True:
                 ids = fetch_json(f"https://{host}/lol/match/v5/matches/by-puuid/{puuid}/ids?queue=420&startTime={SEASON_START}&start={start}&count=100", api_key)
                 pid = by_puuid[puuid]
-                pending.update(i for i in ids if i not in matches or (matches[i] and pid not in matches[i]))
+                pending.update(i for i in ids if i not in matches or (matches[i] and len(matches[i].get(pid, [])) < 12))
                 if len(ids) < 100:
                     break
                 start += 100
@@ -245,7 +245,11 @@ def update_season(players, api_key):
                 for x in info["participants"]:
                     pid = by_puuid.get(x["puuid"])
                     if pid and not x.get("gameEndedInEarlySurrender"):
-                        row[pid] = [x["championName"], x.get("teamPosition", ""), int(x["win"]), x["teamId"]]
+                        row[pid] = [x["championName"], x.get("teamPosition", ""), int(x["win"]), x["teamId"],
+                                    x.get("kills", 0), x.get("deaths", 0), x.get("assists", 0),
+                                    x.get("totalMinionsKilled", 0) + x.get("neutralMinionsKilled", 0),
+                                    x.get("totalDamageDealtToChampions", 0), x.get("visionScore", 0),
+                                    info["gameDuration"], x.get("pentaKills", 0)]
             matches[mid] = row
             hechas += 1
     except Exception as e:

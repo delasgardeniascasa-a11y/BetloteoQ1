@@ -955,7 +955,7 @@ function renderTable(){
     <tr style="--i:${ix}" onclick="openPlayer(${p.id})" tabindex="0" onkeydown="if(event.key==='Enter')openPlayer(${p.id})">
       <td class="pos num ${p._pos === 1 ? 't1' : ''}">${p._pos}</td>
       <td><div class="pl"><img src="${icon(p.profileIconId)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_ICON()">
-        <div><b>${esc(p.name)}</b><small>#${esc(p.tag)} · <span class="role">${esc(p.role)}</span></small></div></div></td>
+        <div><b>${esc(p.name)}</b><small>#${esc(p.tag)}</small>${rolesHtml(p.id)}</div></div></td>
       <td>${rankBadge(p.tier, p.division, p.lp)}</td>
       <td class="num ${signClass(p._gain)}"><b>${fmtSigned(p._gain)}</b> <span class="muted" style="font-size:13.2px">LP</span></td>
       <td>${spark(p)}</td>
