@@ -6,17 +6,17 @@
     "region": "las",
     "role": "TOP",
     "tier": "GOLD",
-    "division": "IV",
-    "lp": 0,
-    "wins": 441,
-    "losses": 448,
+    "division": "II",
+    "lp": 57,
+    "wins": 465,
+    "losses": 461,
     "champions": [
       "Sett",
       "Garen",
       "Pantheon"
     ],
-    "profileIconId": 7094,
-    "streak": -1,
+    "profileIconId": 6923,
+    "streak": 4,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Lobo-HMBLE",
     "opgg": "https://www.op.gg/summoners/las/Lobo-HMBLE",
     "history": [
@@ -343,6 +343,15 @@
         "elo": 1200,
         "wins": 441,
         "losses": 448
+      },
+      {
+        "run": "2026-12-27T20:06:00Z",
+        "tier": "GOLD",
+        "division": "II",
+        "lp": 57,
+        "elo": 1457,
+        "wins": 465,
+        "losses": 461
       }
     ],
     "baseline": {
@@ -353,69 +362,70 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-12-06T00:45:26Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
-        "id": "LA2_1637574858",
-        "win": false,
-        "remake": false,
-        "ts": 1794707242922
-      },
-      {
-        "id": "LA2_1637503490",
+        "id": "LA2_1647310786",
         "win": true,
         "remake": false,
-        "ts": 1794685741790
+        "ts": 1798343591441
       },
       {
-        "id": "LA2_1637479962",
+        "id": "LA2_1645751480",
         "win": true,
         "remake": false,
-        "ts": 1794678034993
+        "ts": 1797745630954
       },
       {
-        "id": "LA2_1637429540",
+        "id": "LA2_1645525353",
         "win": true,
         "remake": false,
-        "ts": 1794636640411
+        "ts": 1797658418787
       },
       {
-        "id": "LA2_1637416632",
-        "win": false,
-        "remake": false,
-        "ts": 1794633607247
-      },
-      {
-        "id": "LA2_1637403556",
-        "win": false,
-        "remake": false,
-        "ts": 1794630720104
-      },
-      {
-        "id": "LA2_1637388396",
+        "id": "LA2_1645512786",
         "win": true,
         "remake": false,
-        "ts": 1794627698200
+        "ts": 1797656110052
       },
       {
-        "id": "LA2_1637376162",
+        "id": "LA2_1645437945",
         "win": false,
         "remake": false,
-        "ts": 1794625028525
+        "ts": 1797638655168
       },
       {
-        "id": "LA2_1637365110",
-        "win": false,
+        "id": "LA2_1645433063",
+        "win": true,
         "remake": false,
-        "ts": 1794622625865
+        "ts": 1797636918093
       },
       {
-        "id": "LA2_1637356216",
+        "id": "LA2_1645425800",
         "win": false,
         "remake": false,
-        "ts": 1794620709795
+        "ts": 1797634881763
+      },
+      {
+        "id": "LA2_1645362201",
+        "win": true,
+        "remake": false,
+        "ts": 1797613665258
+      },
+      {
+        "id": "LA2_1645332345",
+        "win": true,
+        "remake": false,
+        "ts": 1797581524761
+      },
+      {
+        "id": "LA2_1645327664",
+        "win": false,
+        "remake": false,
+        "ts": 1797579729294
       }
-    ]
+    ],
+    "puuid": "zhG2-2OeP5cuuj23crfMkxaBPqAngvMwwQa_6WqNE0Yx0tDMQKHYVGYA6wxiV0R5EryTQWj05KMP2g"
   },
   {
     "id": 2,
@@ -1293,7 +1303,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1647370364",
@@ -1670,7 +1680,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1647302773",
@@ -2224,7 +2234,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1647107146",
@@ -2499,7 +2509,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2711,7 +2721,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2830,7 +2840,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -2903,8 +2913,8 @@
     "role": "JGL",
     "tier": "MASTER",
     "division": "I",
-    "lp": 5,
-    "wins": 546,
+    "lp": 26,
+    "wins": 547,
     "losses": 535,
     "champions": [
       "Sylas",
@@ -2912,7 +2922,7 @@
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": -2,
+    "streak": 2,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -4346,6 +4356,15 @@
         "elo": 2805,
         "wins": 546,
         "losses": 535
+      },
+      {
+        "run": "2026-12-27T20:06:00Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 26,
+        "elo": 2826,
+        "wins": 547,
+        "losses": 535
       }
     ],
     "baseline": {
@@ -4356,8 +4375,20 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
+      {
+        "id": "LA2_1647440882",
+        "win": true,
+        "remake": false,
+        "ts": 1798402011850
+      },
+      {
+        "id": "LA2_1647429962",
+        "win": true,
+        "remake": false,
+        "ts": 1798400531246
+      },
       {
         "id": "LA2_1647409520",
         "win": false,
@@ -4399,18 +4430,6 @@
         "win": false,
         "remake": false,
         "ts": 1798335353908
-      },
-      {
-        "id": "LA2_1647097757",
-        "win": true,
-        "remake": false,
-        "ts": 1798263346462
-      },
-      {
-        "id": "LA2_1646788289",
-        "win": true,
-        "remake": false,
-        "ts": 1798152796866
       }
     ],
     "puuid": "a_9W_Kq5wN1eHr3jIobFl-s-YQOAlRqSVhsItAGd4jzTUmfPbO7cysGmfxxo8so74_PDb8l9EFbgOA"
@@ -5075,7 +5094,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1647200881",
@@ -5467,7 +5486,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-27T19:26:03Z",
+    "lastSync": "2026-12-27T20:06:00Z",
     "recent": [
       {
         "id": "LA2_1646749804",
