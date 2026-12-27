@@ -1293,7 +1293,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1647370364",
@@ -1670,7 +1670,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1647302773",
@@ -2224,7 +2224,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1647107146",
@@ -2499,7 +2499,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2711,7 +2711,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -2830,7 +2830,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -4356,7 +4356,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1647409520",
@@ -4411,12 +4411,6 @@
         "win": true,
         "remake": false,
         "ts": 1798152796866
-      },
-      {
-        "id": "LA2_1646774980",
-        "win": true,
-        "remake": false,
-        "ts": 1798151169916
       }
     ],
     "puuid": "a_9W_Kq5wN1eHr3jIobFl-s-YQOAlRqSVhsItAGd4jzTUmfPbO7cysGmfxxo8so74_PDb8l9EFbgOA"
@@ -5081,7 +5075,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1647200881",
@@ -5473,7 +5467,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-27T18:54:04Z",
+    "lastSync": "2026-12-27T19:26:03Z",
     "recent": [
       {
         "id": "LA2_1646749804",
