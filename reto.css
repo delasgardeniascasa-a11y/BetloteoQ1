@@ -1,24 +1,24 @@
 /* Estilo de tabla de torneo: plano, denso, sin brillos */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Saira+Condensed:wght@600;700&display=swap');
-:root{--font:'IBM Plex Sans',sans-serif!important;--mono:'Saira Condensed',sans-serif!important}
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap');
+:root{--font:'IBM Plex Sans',sans-serif!important;--mono:'Schibsted Grotesk',sans-serif!important}
 body::before,body::after,.card::before,.card::after,.kpi::before,.kpi::after,.pod::before,.pod::after,.eyebrow{display:none!important}
 .card,.kpi,.pod{border-radius:3px!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important}
 .rv{opacity:1!important;transform:none!important}
-h1,h2,h3,.num,th{font-family:'Saira Condensed',sans-serif}
+h1,h2,h3,.num,th{font-family:'Schibsted Grotesk',sans-serif}
 section.card{margin-bottom:20px}
 td.pts{font-size:26px;font-weight:700}
 .vs-duelo{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:relative;margin:12px 0}
-.vs-duelo>strong{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 34px 'Saira Condensed';background:#d9a441;color:#111;padding:2px 14px}
+.vs-duelo>strong{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 34px 'Schibsted Grotesk';background:#d9a441;color:#111;padding:2px 14px}
 .vs-lado{min-height:300px;background-size:cover;background-position:center top;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;min-width:0}
 .vs-lado.der{align-items:flex-end;text-align:right}
 .vs-lado img{width:52px;height:52px;border:2px solid #fff}
 .vs-lado h3{font-size:28px;margin:6px 0 0;overflow-wrap:anywhere}
 .vs-marcador{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:10px 0}
-.vs-marcador b{font:700 56px 'Saira Condensed'}
+.vs-marcador b{font:700 56px 'Schibsted Grotesk'}
 .vs-marcador small{display:block;opacity:.7}
 .vs-stat{margin:12px 0}
 .vs-stat>div:first-child{display:flex;justify-content:space-between;gap:8px}
-.vs-stat b{font:700 22px 'Saira Condensed';opacity:.6}
+.vs-stat b{font:700 22px 'Schibsted Grotesk';opacity:.6}
 .vs-stat b.gana{opacity:1;color:#d9a441}
 .vs-barra{display:flex;gap:3px;height:10px;background:#8882}
 .vs-barra i:first-child{background:#3b82c4}
@@ -49,11 +49,11 @@ table.stats td,table.stats th{padding:6px 8px;white-space:nowrap}
 .usados b{margin-right:8px}
 .podio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:12px 0}
 .campeon{min-height:260px;background-size:cover;background-position:center top;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff;position:relative;cursor:pointer}
-.campeon strong{position:absolute;top:0;left:0;background:#d9a441;color:#111;font:700 24px 'Saira Condensed';padding:2px 12px}
+.campeon strong{position:absolute;top:0;left:0;background:#d9a441;color:#111;font:700 24px 'Schibsted Grotesk';padding:2px 12px}
 .campeon h3{font-size:30px;margin:0}
 .lista-champs{list-style:none;margin:8px 0;padding:0}
 .lista-champs li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid #8883;cursor:pointer}
-.lista-champs em{font:700 22px 'Saira Condensed';width:28px;font-style:normal}
+.lista-champs em{font:700 22px 'Schibsted Grotesk';width:28px;font-style:normal}
 .lista-champs img{width:44px;height:44px}
 .lista-champs small{display:block;opacity:.7}
 .lista-champs li>span{margin-left:auto;font-size:14px}
@@ -61,9 +61,92 @@ table.stats td,table.stats th{padding:6px 8px;white-space:nowrap}
 .baja{color:#e5646a;font-weight:700}
 .datos{display:flex;flex-wrap:wrap;gap:6px}
 .datos span{background:#8881;padding:6px 10px;font-size:12px;min-width:96px}
-.datos b{display:block;font:700 22px 'Saira Condensed'}
+.datos b{display:block;font:700 22px 'Schibsted Grotesk'}
 .fila-build{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .fila-build img{width:30px;height:30px}
 .build{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center}
 .build img{width:26px;height:26px}
 .build i{width:10px}
+
+:root,:root[data-theme]{--bg:#080808!important;--panel:#0d0d0d!important;--panel-2:#121212!important;--line:#222!important;--line-2:#2f2f2f!important;--text:#f4f4f4!important;--muted:#9a9a9a!important;--gold:#e8ff1f!important;--gold-soft:#e8ff1f18!important;--font:'Schibsted Grotesk',sans-serif!important;--mono:'Schibsted Grotesk',sans-serif!important}
+body{background:#080808!important;font-variant-numeric:tabular-nums}
+.card{border:0!important;background:transparent!important}
+th{font-family:'Schibsted Grotesk'!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.top3{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 30px 24px;background:#0a0a0a;border:1px solid #e8ff1f40;border-radius:16px;color:#f4f4f4;font:inherit;cursor:pointer}
+.top3 small{display:block;color:#9a9a9a}
+.top3>.m{position:absolute;left:20px;top:20px}
+.quien{display:flex;gap:14px;align-items:center;text-align:left;font-size:18px}
+.quien img{width:56px;height:56px;border-radius:12px}
+.grande{display:flex;align-items:center;gap:10px;margin-top:14px;color:#9a9a9a;font-weight:800;font-size:22px}
+.grande b{font-size:58px;color:#fff;letter-spacing:-.03em;line-height:1}
+.grande .cresta{width:72px;height:72px}
+.pie{display:flex;gap:32px;align-self:flex-start;text-align:left;margin-top:14px}
+.linea{display:block;width:100%;height:4px;background:#222}
+.linea i{display:block;height:100%;background:#e8ff1f}
+.m{display:inline-grid;place-items:center;width:30px;height:30px;font:800 italic 18px 'Schibsted Grotesk';color:#e8ff1f}
+.m1,.m2,.m3{border-radius:50%;color:#111;background:#e8ff1f;font-style:normal;font-size:15px}
+.m2{background:#c9ced6}.m3{background:#cd8a52}
+#tbody td.pos{border-left:3px solid #e8ff1f}
+#tbody td{padding-top:16px;padding-bottom:16px;white-space:nowrap}
+.cresta{width:30px;height:30px}
+.elo{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.rol{width:28px;height:28px}
+.pl .links a{font-size:11px;margin-right:6px;color:#777}
+.vd{min-width:140px}
+.vd b{color:var(--up);font-style:italic;font-size:17px}
+.vd div{height:7px;background:#a84455;margin-top:4px}
+.vd div i{display:block;height:100%;background:#2fbf8f;border-right:3px solid #080808}
+.campeon{border-radius:14px;min-height:320px}
+.campeon>.m{position:absolute;left:12px;top:12px}
+.campeon p{margin:6px 0 0;opacity:.8}
+.campeon p b{font-size:28px;color:#e8ff1f}
+table.tc td{padding:14px 10px}
+table.tc tr{cursor:pointer}
+table.tc small{color:#9a9a9a}
+.mas summary{cursor:pointer;padding:16px 0;font-weight:600}
+@media(max-width:700px){.hide-m{display:none}}
+
+/* ---- Filas separadas, una tarjeta por jugador ---- */
+#tbody{font-size:15px}
+.tw table:has(#tbody){border-collapse:separate;border-spacing:0 12px}
+#tbody tr{transition:transform .15s}
+#tbody tr:hover{transform:translateX(6px)}
+#tbody td{background:#131313;border:0!important;padding-top:20px;padding-bottom:20px}
+#tbody tr:hover td{background:#1b1c12}
+#tbody td:first-child{border-left:4px solid #e8ff1f!important;border-radius:14px 0 0 14px}
+#tbody td:last-child{border-radius:0 14px 14px 0}
+#tbody tr:nth-child(-n+3) td{background:#17180d}
+#tbody .pl img{width:52px;height:52px;border-radius:12px}
+#tbody .pl b{font-size:17px}
+
+/* ---- Cara a cara: azul contra rojo ---- */
+#vsA,#vsB{font-size:18px;font-weight:800;padding:12px 16px;background:#111;border:0;border-bottom:4px solid #2e8bff;border-radius:0;flex:1;min-width:0}
+#vsB{border-bottom-color:#ff3b57}
+.vs-duelo{gap:0;margin:20px 0 0;overflow:hidden;border-radius:18px}
+.vs-lado{min-height:420px;padding:26px}
+.vs-lado.izq{clip-path:polygon(0 0,100% 0,88% 100%,0 100%);border-bottom:8px solid #2e8bff;margin-right:-6%}
+.vs-lado.der{clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);border-bottom:8px solid #ff3b57;margin-left:-6%}
+.vs-lado h3{font-size:40px;font-weight:800;font-style:italic;line-height:1.05;text-shadow:0 3px 12px #000}
+.vs-lado span{font-weight:800;color:#e8ff1f}
+.vs-duelo>strong{font:800 italic 46px 'Schibsted Grotesk';background:#e8ff1f;padding:8px 24px 8px 18px;transform:translate(-50%,-50%) skewX(-10deg);box-shadow:6px 6px 0 #000}
+.vs-marcador{background:#111;border-radius:18px;margin:14px 0 26px;padding:18px}
+.vs-marcador b{font:800 italic 84px 'Schibsted Grotesk';color:#2e8bff;line-height:1}
+.vs-marcador b:last-child{color:#ff3b57}
+.vs-marcador p{font-size:18px;font-weight:800;margin:0}
+.vs-stat{background:#111;border-radius:12px;padding:14px 18px;margin:10px 0}
+.vs-stat span{align-self:center;font-weight:600;color:#aaa}
+.vs-stat b,.vs-stat b.gana{font:800 italic 28px 'Schibsted Grotesk'}
+.vs-stat b:first-child.gana{color:#2e8bff}
+.vs-stat b:last-child.gana{color:#ff3b57}
+.vs-barra{height:14px;gap:6px;margin-top:8px;background:#222;transform:skewX(-20deg)}
+.vs-barra i:first-child{background:#2e8bff}
+.vs-barra i:last-child{background:#ff3b57}
+.vs-champs ul{background:#111;border-radius:14px;padding:10px 16px;border-top:4px solid #2e8bff}
+.vs-champs ul+ul{border-top-color:#ff3b57}
+.vs-champs img{width:48px;height:48px;border-radius:10px}
+.partida{border-radius:12px;border-left-width:8px;margin:10px 0;padding:14px;background:#111}
+.partida.gano{border-left-color:#2e8bff;background:linear-gradient(90deg,#2e8bff22,#111 45%)}
+.partida.perdio{border-left-color:#ff3b57;background:linear-gradient(90deg,#ff3b5722,#111 45%)}
+@media(max-width:600px){.vs-lado{min-height:260px;padding:14px}.vs-lado h3{font-size:22px}.vs-marcador b{font-size:52px}}
+@media(prefers-reduced-motion:reduce){#tbody tr{transition:none}}

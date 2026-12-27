@@ -256,16 +256,13 @@ function rankingCampeones(){
 const splash = n => `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champId(n)}_0.jpg`;
 function renderCampeones(){
   const todos = rankingCampeones(), top = todos.slice(0, 20);
-  const datos = f => `${wr(f.s)} WR · ${f.s.g} PJ · ${num(f.s.kda, 2)} KDA`;
-  const lp = f => f.lp == null ? '' : `<span class="${f.lp >= 0 ? 'sube' : 'baja'}">${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)} LP</span>`;
-  const elo = f => `Elo medio: ${eloTexto(f.elo)} · Rivales: ${eloTexto(f.riv)}`;
-  const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 35%,#000e),url('${splash(f.n)}')">
-    <strong>#${i + 1}</strong><h3>${esc(f.n)}</h3><b>${esc(f.p.name)}</b><small>${elo(f)}<br>${datos(f)} ${lp(f)}</small></div>`;
-  const fila = (f, i) => `<li onclick="openPlayer(${f.p.id})"><em>${i}</em><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)} · ${elo(f)}</small></div><span>${datos(f)} ${lp(f)}</span></li>`;
-  const porJugador = players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean);
-  $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>
-    <ol class="lista-champs">${top.slice(3).map((f, i) => fila(f, i + 4)).join('')}</ol>
-    <h3>El mejor de cada jugador</h3><ol class="lista-champs">${porJugador.map(f => fila(f, '★')).join('')}</ol>`
+  const lp = f => `<span class="${f.lp >= 0 ? 'up' : 'down'}">${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)}</span>`;
+  const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 45%,#000),url('${splash(f.n)}')">
+    <i class="m m${i + 1}">${i + 1}</i><h3>${esc(f.n)}</h3><span>${esc(f.p.name)}</span><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
+  const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th class="hide-m">LP</th></tr></thead><tbody>${l.map((f, i) =>
+    `<tr onclick="openPlayer(${f.p.id})"><td class="pos">${num1 ? i + num1 : '★'}</td><td><div class="pl"><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div></div></td><td>${eloTexto(f.elo)}</td><td class="hide-m">${eloTexto(f.riv)}</td><td><b>${wr(f.s)}</b> <small>${f.s.g} PJ</small></td><td>${num(f.s.kda, 2)}</td><td class="hide-m">${lp(f)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>${top.length > 3 ? tabla(top.slice(3), 4) : ''}
+    <details class="mas"><summary>Ver el mejor campeón de cada jugador</summary>${tabla(players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean), 0)}</details>`
     : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
 }
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores campeones</h2>
@@ -330,3 +327,19 @@ function destacadosExtra(){
       return x && f(x) > 0 ? `<button onclick="openPlayer(${x.p.id})"><small>${t}</small><b>${esc(x.p.name)}</b><span class="hv num">${f(x).toFixed(dec)}</span></button>` : '';
     }).join(''));
 }
+
+/* ============ Aspecto de competición ============ */
+const CD = 'https://raw.communitydragon.org/latest/plugins/';
+const cresta = t => t ? `<img class="cresta" src="${CD}rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/${t.toLowerCase()}.svg" alt="" onerror="this.remove()">` : '';
+const lpTexto = p => isApex(p.tier) ? `${p.lp.toLocaleString('es-PE')} LP` : `${TIER_ES[p.tier] || 'Sin rango'} ${p.division || ''} · ${p.lp} LP`;
+const POS = {TOP:'top', JGL:'jungle', MID:'middle', ADC:'bottom', SUP:'utility'};
+const rolIcono = r => POS[r] ? `<img class="rol" src="${CD}rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-${POS[r]}.png" alt="${r}" title="${r}" onerror="this.replaceWith(this.alt)">` : '—';
+renderPodium = function(){
+  $('#podium').innerHTML = ranked.slice(0, 3).map(p => `<button class="top3" onclick="openPlayer(${p.id})">
+    <i class="m m${p._pos}">${p._pos}</i>
+    <span class="quien"><img src="${icon(p.profileIconId)}" alt=""><span><b>${esc(p.name)}</b><small>#${esc(p.tag)}</small></span></span>
+    <span class="grande">${cresta(p.tier)}<b>${p.lp.toLocaleString('es-PE')}</b> LP</span>
+    <small>${esc(rankText(p.tier, p.division, p.lp))}</small>
+    <span class="pie"><span><b>${p._cw ?? 0}V ${p._cl ?? 0}D</b><small>${p._cg ?? 0} partidas</small></span><span><b>${p._cg ? p._cwr.toFixed(0) + '%' : '—'}</b><small>Winrate</small></span></span>
+    <span class="linea"><i style="width:${p._cg ? p._cwr : 0}%"></i></span></button>`).join('');
+};
