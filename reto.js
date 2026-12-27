@@ -189,7 +189,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `
   <div class="tools"><select id="vsA" class="field" aria-label="Primer jugador"></select><select id="vsB" class="field" aria-label="Segundo jugador"></select></div>
   <div id="vsBody"></div></section>
 <section class="card"><h2>Tabla por puntos</h2>
-  <p class="note">Puntos por LP ganado desde el inicio, según la liga donde se ganó: ${PESOS.map(([n, w]) => `${n} ${w}`).join(', ')}, Maestro ${[0,1,2,3].map(pesoMaster).join(", ")}… (sube cada 200 LP). Si tu saldo de LP es negativo, solo resta un tercio. Desde 20 partidas con rivales conocidos, se ajusta 5% por cada 100 de elo de diferencia con tus rivales (máximo 10%).</p>
+  <p class="note">Puntos por LP ganado desde el inicio, según la liga donde se ganó: ${PESOS.map(([n, w]) => `${n} ${w}`).join(', ')}, Maestro ${[0,1,2,3].map(pesoMaster).join(", ")}… (sube cada 200 LP). Si tu saldo de LP es negativo, solo resta un tercio. Desde 20 partidas con rivales conocidos, los puntos se ajustan según el valor de tus rivales comparado con el tuyo (sube por tramos de 5 LP).</p>
   <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>LP</th><th>Puntos</th></tr></thead><tbody id="ptsBody"></tbody></table></div></section>`);
 
 const renderBase = renderAll;
@@ -298,12 +298,32 @@ function dificultad(partidas, lp){
   if (d < 0) d *= 1 - 0.5 * limitar((propio - 3000) / 200, 0, 1);
   return {d, n:g.length};
 }
-/* tabla por puntos: 5% por cada 100 de diferencia (máx. ±10%), desde 20 partidas con rivales conocidos */
+/* ---- Valor de los rivales: sube por tramos de 5 LP, cada vez más rápido ---- */
+function valorRival(e){
+  e = Math.floor(Math.max(0, e) / 5) * 5;
+  if (e >= 2800) { const k = (e - 2800) / 200; return 40 + 11 * k + k * k; }
+  const B = [1,2,4,7,11,17,26,40], i = Math.floor(e / 400);
+  return B[i] * Math.pow(B[i + 1] / B[i], (e % 400) / 400);
+}
+/* valor medio de los rivales de una partida; null si no hay rangos */
+function valorPartida(x){
+  const v = (x[14] || []).map(k => SEASON.rivales?.[k]).filter(e => e >= 0);
+  return v.length ? v.reduce((a, e) => a + valorRival(e), 0) / v.length : null;
+}
+/* mejores campeones: valor medio de los rivales vencidos / 20 */
+function extraVencidos(partidas){
+  const v = partidas.filter(x => x[2]).map(valorPartida).filter(x => x != null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length / 20 : 0;
+}
+/* tabla por puntos: valor de tus rivales comparado con el tuyo, desde 20 partidas con rivales conocidos */
 function puntosReto(p){
-  const pts = puntosDe(p), {d, n} = dificultad(juegos(p.id), lpPorPartida(p));
-  if (n < 20) return pts;
-  const a = limitar(d / 100 * 0.05, -0.10, 0.10);
-  return Math.round(pts * (pts >= 0 ? 1 + a : 1 - a));   // en negativo, rivales fuertes restan menos
+  const pts = puntosDe(p), lp = lpPorPartida(p);
+  const g = juegos(p.id).filter(x => lp.has(x) && valorPartida(x) != null);
+  if (g.length < 20) return pts;
+  let r = g.reduce((a, x) => a + valorPartida(x), 0) / g.reduce((a, x) => a + valorRival(lp.get(x).elo), 0);
+  const propio = g.reduce((a, x) => a + lp.get(x).elo, 0) / g.length;
+  if (r < 1) r = 1 - (1 - r) * (1 - 0.5 * limitar((propio - 3000) / 200, 0, 1));
+  return Math.round(pts * (pts >= 0 ? r : 1 / r));   // en negativo, rivales fuertes restan menos
 }
 
 /* Puntaje = winrate ajustado + elo del momento de cada partida/100 + LP promedio/2
@@ -319,7 +339,7 @@ function rankingCampeones(){
       const r = resumen(con), total = con.reduce((s, x) => s + lp.get(x).lp, 0), elo = con.reduce((s, x) => s + lp.get(x).elo, 0) / con.length;
       const {d} = dificultad(con, lp), f = limitar(d / 200, -1, 1), base = bonoRendimiento(con, grupos);
       const bono = base * (base >= 0 ? 1 + f : 1 - f);   // 50% por cada 100 de diferencia
-      const extra = limitar(d / 50, -3, 3);              // 1 punto por cada 50, máx. ±3
+      const extra = extraVencidos(con);
       const fic = limitar(40 - (r.g - 10) * 0.75, 25, 40); // ficticias: 40 con 10 partidas, baja hasta 25 desde 30
       const partes = [(r.w + fic) / (r.g + 2 * fic) * 100, 8 * Math.log10(r.g / 10), elo / 100, total / (r.g + 2 * fic) / 2 + bono + extra];
       filas.push({p, n:c.n, bono, partes, s:r, lp:total, elo, riv:eloRivales(con),
@@ -361,7 +381,7 @@ function renderCampeones(){
     : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
 }
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores campeones</h2>
-  <p class="note">Mínimo 10 partidas desde el inicio del reto. Puntaje: winrate y LP ajustados por cantidad de partidas, un extra por volumen el elo que tenía el jugador al jugarlas y un bono o descuento por KDA, daño, CS y visión según línea y clase. Enfrentar rivales más fuertes que tú suma hasta 3 puntos y mejora ese bono. Se suman victorias y derrotas ficticias: 40 de cada una con 10 partidas, bajando de a 0,75 por partida hasta 25 desde las 30. El LP por partida es una estimación.</p>
+  <p class="note">Mínimo 10 partidas desde el inicio del reto. Puntaje: winrate y LP ajustados por cantidad de partidas, un extra por volumen el elo que tenía el jugador al jugarlas y un bono o descuento por KDA, daño, CS y visión según línea y clase. Se suma el valor medio de los rivales vencidos dividido entre 20, y enfrentar rivales más fuertes que tú mejora el bono. Se suman victorias y derrotas ficticias: 40 de cada una con 10 partidas, bajando de a 0,75 por partida hasta 25 desde las 30. El LP por partida es una estimación.</p>
   <div id="campBody"></div></section>`);
 
 /* ============ Detalle extra: récords, builds y hábitos ============ */
