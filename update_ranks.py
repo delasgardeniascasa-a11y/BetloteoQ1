@@ -143,6 +143,7 @@ def update_player_via_riot_api(player, api_key, champ_map):
     account_url = f"https://{account_host}/riot/account/v1/accounts/by-riot-id/{encoded_name}/{encoded_tag}"
     account_data = fetch_json(account_url, api_key)
     puuid = account_data["puuid"]
+    player["puuid"] = puuid
 
     time.sleep(0.1) # Evitar saturar el rate limit (20 req / 1 sec)
 
@@ -207,6 +208,44 @@ def update_player_via_riot_api(player, api_key, champ_map):
         print(f"    -> Nota: no se pudieron leer las últimas partidas: {e}")
 
     return player
+
+SEASON_FILE = BASE_DIR / "season.json"
+SEASON_START = 1767830400   # 8-ene-2026 (inicio de temporada; cámbialo en la siguiente)
+MAX_NUEVAS = 300            # tope de partidas nuevas por corrida (límite de la API)
+
+def update_season(players, api_key):
+    """Acumula las SoloQ de la temporada: campeón, rol, resultado y equipo de cada participante."""
+    data = json.loads(SEASON_FILE.read_text(encoding="utf-8")) if SEASON_FILE.exists() else {}
+    if data.get("start") != SEASON_START:
+        data = {"start": SEASON_START, "matches": {}}
+    matches = data["matches"]
+    by_puuid = {p["puuid"]: str(p["id"]) for p in players if p.get("puuid")}
+    host = ACCOUNT_ROUTING["las"]
+    pending, complete = set(), True
+    try:
+        for puuid in by_puuid:
+            start = 0
+            while True:
+                ids = fetch_json(f"https://{host}/lol/match/v5/matches/by-puuid/{puuid}/ids?queue=420&startTime={SEASON_START}&start={start}&count=100", api_key)
+                pending.update(i for i in ids if i not in matches)
+                if len(ids) < 100:
+                    break
+                start += 100
+        for mid in sorted(pending, reverse=True)[:MAX_NUEVAS]:
+            info = fetch_json(f"https://{host}/lol/match/v5/matches/{mid}", api_key)["info"]
+            row = {}
+            if info.get("gameDuration", 0) >= 300:
+                for x in info["participants"]:
+                    pid = by_puuid.get(x["puuid"])
+                    if pid and not x.get("gameEndedInEarlySurrender"):
+                        row[pid] = [x["championName"], x.get("teamPosition", ""), int(x["win"]), x["teamId"]]
+            matches[mid] = row
+    except Exception as e:
+        complete = False
+        print(f"[!] Historial de temporada incompleto, se sigue en la próxima corrida: {e}")
+    data["pendientes"] = max(0, len(pending) - sum(i in matches for i in pending))
+    data["completo"] = complete and not data["pendientes"]
+    SEASON_FILE.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 def sync_with_html():
     """Actualiza la constante DEFAULT_PLAYERS en index.html con el contenido de players.json"""
@@ -290,6 +329,7 @@ def main():
 
     if not args.no_html:
         sync_with_html()
+    update_season(updated_players, api_key)
     print("\n[✓] ¡Todos los jugadores han sido procesados y guardados con éxito!")
 
 if __name__ == "__main__":
