@@ -25,16 +25,22 @@ function rolesDe(id){
 function aplicarRoles(){
   players.forEach(p => {
     const r = rolesDe(p.id);
-    if (r.t >= 20) p.role = r.lista[0][0];
+    p._main = r.t ? r.lista[0][0] : '';
+    p.role = r.t ? r.lista.map(([n, g]) => `${n} ${g}`).join(', ') : 'roles por cargar';
     const c = champsDe(p.id);
     if (c.length) p.champions = c.slice(0, 3).map(x => x.n);
   });
 }
 
 const quien = p => `<div class="pl"><img src="${icon(p.profileIconId)}" alt=""><div><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(rankText(p.tier, p.division, p.lp))}</small></div></div>`;
+/* Saldo desde el inicio: si subiste, valor completo de cada liga; si bajaste, solo un tercio. */
+function puntosDe(p){
+  if (!p._base) return 0;
+  const t = acumulado(p._elo) - acumulado(p._base.elo);
+  return Math.round(t < 0 ? t / 3 : t);
+}
 function renderPuntos(){
-  const filas = players.map(p => ({p, pts:p._base ? Math.round(acumulado(p._elo) - acumulado(p._base.elo)) : 0}))
-    .sort((a, b) => b.pts - a.pts);
+  const filas = players.map(p => ({p, pts:puntosDe(p)})).sort((a, b) => b.pts - a.pts);
   $('#ptsBody').innerHTML = filas.map(({p, pts}, i) => `<tr><td class="num">${i + 1}</td><td>${quien(p)}</td>
     <td class="num ${signClass(p._gain)}">${fmtSigned(p._gain)}</td><td class="num pts ${signClass(pts)}">${pts.toLocaleString('es-PE')}</td></tr>`).join('');
 }
@@ -55,26 +61,25 @@ function renderVs(){
   const fila = (nombre, x, y, tx = x, ty = y) => `<div class="vs-row"><b class="${x != null && y != null && x > y ? 'gana' : ''}">${tx ?? '—'}</b><span>${nombre}</span><b class="${x != null && y != null && y > x ? 'gana' : ''}">${ty ?? '—'}</b></div>`;
   const pct = v => v == null ? '—' : v.toFixed(0) + '%';
   const champs = p => champsDe(p.id).slice(0, 8).map(x => `<li><img src="${champImg(x.n)}" alt=""><span>${esc(x.n)}</span><em>${x.g} partidas</em><b>${pct(x.w / x.g * 100)}</b></li>`).join('') || '<li>Aún sin partidas cargadas</li>';
-  const roles = p => { const r = rolesDe(p.id); return r.lista.slice(0, 2).map(([n, g]) => `${n} ${pct(g / r.t * 100)}`).join(', ') || p.role; };
   $('#vsBody').innerHTML = `<div class="vs-head">${quien(a)}${quien(b)}</div>
     ${fila('Elo', a._elo, b._elo, eloShort(a._elo), eloShort(b._elo))}
     ${fila('LP en el reto', a._gain, b._gain, fmtSigned(a._gain), fmtSigned(b._gain))}
     ${fila('Winrate temporada', a._wr, b._wr, pct(a._wr), pct(b._wr))}
     ${fila('Partidas', a._games, b._games)}
-    ${fila('Roles jugados', null, null, roles(a), roles(b))}
+    ${fila('Partidas por rol', null, null, a.role, b.role)}
     <h3>Cuando se cruzaron en SoloQ</h3>
     <p>${c.contra ? `Rivales ${c.contra} veces: ${esc(a.name)} ganó ${c.ga} (${pct(c.ga / c.contra * 100)}) y ${esc(b.name)} ${c.contra - c.ga}.` : 'No se han enfrentado.'}
     ${c.juntos ? `En el mismo equipo ${c.juntos} veces, con ${pct(c.gj / c.juntos * 100)} de victorias.` : 'No han jugado en el mismo equipo.'}</p>
     <div class="vs-champs"><ul>${champs(a)}</ul><ul>${champs(b)}</ul></div>`;
 }
 
-document.querySelector('.grid-a').insertAdjacentHTML('beforebegin', `
-<section class="card"><h2>Tabla por puntos</h2>
-  <p class="note">Puntos por LP ganado desde el inicio, según la liga donde se ganó: ${PESOS.map(([n, w]) => `${n} ${w}`).join(', ')}, Maestro ${MASTER_PTS} (+${MASTER_EXTRA} cada 200 LP). Perder LP resta al mismo valor.</p>
-  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>LP</th><th>Puntos</th></tr></thead><tbody id="ptsBody"></tbody></table></div></section>
+document.querySelector('main').insertAdjacentHTML('beforeend', `
 <section class="card"><h2>Cara a cara</h2><p class="note" id="vsEstado"></p>
   <div class="tools"><select id="vsA" class="field" aria-label="Primer jugador"></select><select id="vsB" class="field" aria-label="Segundo jugador"></select></div>
-  <div id="vsBody"></div></section>`);
+  <div id="vsBody"></div></section>
+<section class="card"><h2>Tabla por puntos</h2>
+  <p class="note">Puntos por LP ganado desde el inicio, según la liga donde se ganó: ${PESOS.map(([n, w]) => `${n} ${w}`).join(', ')}, Maestro ${MASTER_PTS} (+${MASTER_EXTRA} cada 200 LP). Si tu saldo de LP es negativo, solo resta un tercio.</p>
+  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>LP</th><th>Puntos</th></tr></thead><tbody id="ptsBody"></tbody></table></div></section>`);
 
 const renderBase = renderAll;
 function extras(){

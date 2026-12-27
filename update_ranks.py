@@ -211,7 +211,7 @@ def update_player_via_riot_api(player, api_key, champ_map):
 
 SEASON_FILE = BASE_DIR / "season.json"
 SEASON_START = 1767830400   # 8-ene-2026 (inicio de temporada; cámbialo en la siguiente)
-MAX_NUEVAS = 300            # tope de partidas nuevas por corrida (límite de la API)
+MAX_NUEVAS = 1200           # tope de partidas nuevas por corrida (límite de la API)
 
 def update_season(players, api_key):
     """Acumula las SoloQ de la temporada: campeón, rol, resultado y equipo de cada participante."""
@@ -219,6 +219,9 @@ def update_season(players, api_key):
     if data.get("start") != SEASON_START:
         data = {"start": SEASON_START, "matches": {}}
     matches = data["matches"]
+    if any(not p.get("puuid") for p in players):
+        print("[!] Falta consultar a algún jugador; el historial se carga cuando estén todos.")
+        return
     by_puuid = {p["puuid"]: str(p["id"]) for p in players if p.get("puuid")}
     host = ACCOUNT_ROUTING["las"]
     pending, complete = set(), True
@@ -232,7 +235,13 @@ def update_season(players, api_key):
                     break
                 start += 100
         for mid in sorted(pending, reverse=True)[:MAX_NUEVAS]:
-            info = fetch_json(f"https://{host}/lol/match/v5/matches/{mid}", api_key)["info"]
+            try:
+                info = fetch_json(f"https://{host}/lol/match/v5/matches/{mid}", api_key)["info"]
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429):
+                    raise
+                print(f"[!] Partida {mid} omitida por ahora (HTTP {e.code})")
+                continue
             row = {}
             if info.get("gameDuration", 0) >= 300:
                 for x in info["participants"]:
@@ -240,6 +249,7 @@ def update_season(players, api_key):
                     if pid and not x.get("gameEndedInEarlySurrender"):
                         row[pid] = [x["championName"], x.get("teamPosition", ""), int(x["win"]), x["teamId"]]
             matches[mid] = row
+        print(f"[i] Temporada: {len(matches)} partidas guardadas, {sum(i not in matches for i in pending)} pendientes")
     except Exception as e:
         complete = False
         print(f"[!] Historial de temporada incompleto, se sigue en la próxima corrida: {e}")

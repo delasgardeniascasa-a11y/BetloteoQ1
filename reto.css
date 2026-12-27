@@ -1,10 +1,10 @@
 /* Estilo de tabla de torneo: plano, denso, sin brillos */
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap');
-body{font-family:Barlow,sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Saira+Condensed:wght@600;700&display=swap');
+:root{--font:'IBM Plex Sans',sans-serif!important;--mono:'Saira Condensed',sans-serif!important}
 body::before,body::after,.card::before,.card::after,.kpi::before,.kpi::after,.pod::before,.pod::after,.eyebrow{display:none!important}
 .card,.kpi,.pod{border-radius:3px!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important}
 .rv{opacity:1!important;transform:none!important}
-h1,h2,h3,.num,th{font-family:'Barlow Condensed',sans-serif}
+h1,h2,h3,.num,th{font-family:'Saira Condensed',sans-serif}
 section.card{margin-bottom:20px}
 td.pts{font-size:26px;font-weight:700}
 .vs-head,.vs-champs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}

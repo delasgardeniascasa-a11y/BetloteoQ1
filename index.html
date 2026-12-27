@@ -943,7 +943,7 @@ function renderTable(){
   const q = $('#q').value.trim().toLowerCase(), tf = $('#tierSel').value, sort = $('#sortSel').value;
   let list = players.filter(p =>
     (!q || p.name.toLowerCase().includes(q) || String(p.tag).toLowerCase().includes(q)) &&
-    (roleFilter === 'ALL' || p.role === roleFilter) &&
+    (roleFilter === 'ALL' || p._main === roleFilter) &&
     (tf === 'ALL' || tierGroup(p.tier) === tf));
   const key = {pos:p => p._pos, gain:p => -p._gain, wr:p => -(p._cwr ?? -1), games:p => -(p._cg ?? -1), streak:p => -(p._streak ?? -99)}[sort];
   list.sort((a, b) => key(a) - key(b) || a._pos - b._pos);
