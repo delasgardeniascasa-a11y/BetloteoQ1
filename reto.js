@@ -78,10 +78,36 @@ function destacados(){
 }
 const quien = p => `<div class="pl"><img src="${icon(p.profileIconId)}" alt=""><div><b>${esc(p.name)}</b><small>${esc(rankText(p.tier, p.division, p.lp))}</small></div></div>`;
 /* Saldo desde el inicio: si subiste, valor completo de cada liga; si bajaste, solo un tercio. */
-function puntosDe(p){
-  if (!p._base) return 0;
-  const t = acumulado(p._elo) - acumulado(p._base.elo);
+function puntosDe(p, desde = p._base?.elo){
+  if (desde == null) return 0;
+  const t = acumulado(p._elo) - acumulado(desde);
   return Math.round(t < 0 ? t / 3 : t);
+}
+/* lunes 00:00 hora de Lima */
+function inicioSemana(){
+  const d = new Date(Date.now() - 5 * 36e5);
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); d.setUTCHours(5, 0, 0, 0);
+  return d.getTime();
+}
+function renderSemana(){
+  const lunes = inicioSemana();
+  const filas = players.map(p => { const h = realHistory(p);
+    const base = h.filter(e => e.t <= lunes).pop() || h[0];
+    return {p, pts:puntosDe(p, base ? base.elo : p._elo)}; }).sort((a, b) => b.pts - a.pts);
+  $('#semBody').innerHTML = filas.map(({p, pts}, i) => `<tr><td class="num">${i + 1}</td><td>${quien(p)}</td><td class="num pts ${signClass(pts)}">${pts.toLocaleString('es-PE')}</td></tr>`).join('');
+}
+/* vista por rol en la clasificación */
+function vistaRol(){
+  const tabla = $('#tbody').closest('.tw'), caja = $('#vistaRol'), todos = roleFilter === 'ALL';
+  tabla.style.display = todos ? '' : 'none';
+  if (todos) { caja.innerHTML = ''; return; }
+  const filas = players.map(p => { const l = juegos(p.id).filter(x => ROL[x[1]] === roleFilter); return {p, l, s:resumen(l)}; })
+    .filter(x => x.s.g).sort((a, b) => b.s.w / b.s.g - a.s.w / a.s.g);
+  const champs = l => [...new Set(l.map(x => x[0]))].map(n => ({n, s:resumen(l.filter(x => x[0] === n))}))
+    .sort((a, b) => b.s.g - a.s.g).slice(0, 4)
+    .map(c => `<span class="chip"><img src="${champImg(c.n)}" alt="${esc(c.n)}" title="${esc(c.n)}"><small>${c.s.g} PJ<br>${wr(c.s)}</small></span>`).join('');
+  caja.innerHTML = filas.length ? `<p class="note">Solo partidas de ${roleFilter} de la temporada, ordenado por winrate.</p><div class="tw"><table><thead><tr><th>Jugador</th><th>PJ</th><th>V / D</th><th>Winrate</th><th>Derrotas</th><th>KDA</th><th>Campeones</th></tr></thead><tbody>${filas.map(({p, l, s}) =>
+    `<tr onclick="openPlayer(${p.id})"><td>${quien(p)}</td><td>${s.g}</td><td>${s.w} / ${s.g - s.w}</td><td class="num pts">${wr(s)}</td><td>${100 - Math.round(s.w / s.g * 100)}%</td><td>${num(s.kda, 2)}</td><td>${champs(l)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nadie tiene partidas cargadas en este rol.</p>';
 }
 function renderPuntos(){
   const filas = players.map(p => ({p, pts:puntosDe(p)})).sort((a, b) => b.pts - a.pts);
@@ -129,7 +155,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `
 
 const renderBase = renderAll;
 function extras(){
-  renderPuntos(); destacados();
+  renderPuntos(); renderSemana(); vistaRol(); destacados();
   const op = players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   $('#vsA').innerHTML = $('#vsB').innerHTML = op;
   if (players[1]) $('#vsB').value = players[1].id;
@@ -144,3 +170,18 @@ renderAll = function(){
     SEASON = s; aplicarRoles(); renderBase(); extras();
   }).catch(() => {});
 };
+
+$('#tbody').closest('.tw').insertAdjacentHTML('beforebegin', '<div id="vistaRol"></div>');
+$('#roleSeg').addEventListener('click', () => setTimeout(vistaRol));
+document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Premio semanal</h2>
+  <p class="note">Puntos ganados desde el lunes. Se reinicia cada semana.</p>
+  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>Puntos</th></tr></thead><tbody id="semBody"></tbody></table></div></section>`);
+
+/* Fin del reto y premio: rellena estas dos líneas para que aparezcan arriba */
+const FIN = '';      // ejemplo: '2027-03-31T23:59:00-05:00'
+const PREMIO = '';   // texto del premio
+if (FIN || PREMIO) {
+  const ms = FIN ? new Date(FIN) - Date.now() : null;
+  const resta = ms == null ? '' : ms > 0 ? `Quedan ${Math.floor(ms / 864e5)} días y ${Math.floor(ms / 36e5) % 24} h` : 'Reto terminado';
+  document.querySelector('main').insertAdjacentHTML('afterbegin', `<section class="card"><h2>${resta}</h2><p>${esc(PREMIO)}</p></section>`);
+}

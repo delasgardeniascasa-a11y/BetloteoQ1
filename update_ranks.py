@@ -285,6 +285,27 @@ def sync_with_html():
                 f.write(new_html)
             print("[✓] index.html sincronizado con los nuevos datos.")
 
+def avisar_discord(antes, players):
+    """Avisa cambios de liga y adelantamientos si existe el secret DISCORD_WEBHOOK."""
+    url = os.environ.get("DISCORD_WEBHOOK", "").strip()
+    if not url:
+        return
+    ligas = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"]
+    def elo(x):
+        t = ligas.index(x[0])
+        return 2800 + x[2] if t >= 7 else t * 400 + {"IV": 0, "III": 100, "II": 200, "I": 300}[x[1]] + x[2]
+    try:
+        ahora = {p["id"]: (p["tier"], p["division"], p["lp"]) for p in players}
+        nombre = {p["id"]: p["name"] for p in players}
+        msgs = [f"{nombre[i]}: {antes[i][0]} {antes[i][1]} → {a[0]} {a[1]}" for i, a in ahora.items() if antes[i][:2] != a[:2]]
+        msgs += [f"{nombre[i]} pasó a {nombre[j]} en la tabla" for i in ahora for j in ahora
+                 if elo(antes[i]) < elo(antes[j]) and elo(ahora[i]) > elo(ahora[j])]
+        if msgs:
+            body = json.dumps({"content": "\n".join(msgs)[:1900]}).encode()
+            urllib.request.urlopen(urllib.request.Request(url, body, {"Content-Type": "application/json", "User-Agent": "soloq-bot"}), timeout=15)
+    except Exception as e:
+        print(f"[!] No se pudo avisar a Discord: {e}")
+
 def main():
     parser = argparse.ArgumentParser(description="Actualizar rangos de SoloQ Challenge vía Riot API")
     parser.add_argument("--api-key", help="Tu Riot Games API Key (de developer.riotgames.com)")
@@ -319,6 +340,7 @@ def main():
     champ_map = get_champion_name_map()
     updated_players = []
     failures = 0
+    antes = {p["id"]: (p["tier"], p["division"], p["lp"]) for p in players}
 
     for player in players:
         try:
@@ -342,6 +364,7 @@ def main():
 
     if not args.no_html:
         sync_with_html()
+    avisar_discord(antes, updated_players)
     update_season(updated_players, api_key)
     print("\n[✓] ¡Todos los jugadores han sido procesados y guardados con éxito!")
 
