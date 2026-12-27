@@ -178,8 +178,8 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="
   <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>Puntos</th></tr></thead><tbody id="semBody"></tbody></table></div></section>`);
 
 /* Fin del reto y premio: rellena estas dos líneas para que aparezcan arriba */
-const FIN = '';      // ejemplo: '2027-03-31T23:59:00-05:00'
-const PREMIO = '';   // texto del premio
+const FIN = '2027-01-06T21:59:00-05:00';
+const PREMIO = 'Cherri OWO';
 if (FIN || PREMIO) {
   const ms = FIN ? new Date(FIN) - Date.now() : null;
   const resta = ms == null ? '' : ms > 0 ? `Quedan ${Math.floor(ms / 864e5)} días y ${Math.floor(ms / 36e5) % 24} h` : 'Reto terminado';
