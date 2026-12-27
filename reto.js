@@ -125,6 +125,29 @@ function cruces(a, b){
 }
 const arte = p => { const c = champsDe(p.id)[0]?.n || (p.champions || [])[0];
   return c ? `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c === 'FiddleSticks' ? 'Fiddlesticks' : champId(c)}_0.jpg` : ''; };
+function detalleCruces(a, b){
+  const ids = Object.keys(SEASON.matches).filter(id => SEASON.matches[id][a.id] && SEASON.matches[id][b.id]);
+  const item = i => i ? `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="">` : '<i></i>';
+  const icono = n => `<img src="${champImg(n)}" alt="${esc(n)}" title="${esc(n)}">`;
+  const bloque = (titulo, mismo) => {
+    const l = ids.filter(id => (SEASON.matches[id][a.id][3] === SEASON.matches[id][b.id][3]) === mismo)
+      .sort((x, y) => (SEASON.duelos?.[y]?.t || 0) - (SEASON.duelos?.[x]?.t || 0) || y.localeCompare(x));
+    if (!l.length) return `<h3>${titulo}</h3><p class="note">Sin partidas.</p>`;
+    const filas = [a, b].map(p => { const g = l.map(id => SEASON.matches[id][p.id]); return [p.name, resumen(g)]; });
+    const usados = p => { const c = {}; l.forEach(id => { const x = SEASON.matches[id][p.id]; c[x[0]] = c[x[0]] || [0, 0]; c[x[0]][0]++; c[x[0]][1] += x[2]; });
+      return `<p class="usados"><b>${esc(p.name)}</b> ${Object.entries(c).sort((x, y) => y[1][0] - x[1][0]).map(([n, [g, w]]) => `<span class="chip">${icono(n)}<small>${g} PJ<br>${Math.round(w / g * 100)}%</small></span>`).join('')}</p>`; };
+    const partida = id => {
+      const x = SEASON.matches[id][a.id], y = SEASON.matches[id][b.id], d = SEASON.duelos?.[id];
+      const mini = (p, r) => `<span class="lado">${icono(r[0])}<span><b>${esc(p.name)}</b> ${ROL[r[1]] || ''}<br>${r.length >= 12 ? `${r[4]}/${r[5]}/${r[6]} · ${r[7]} CS` : ''}</span></span>`;
+      const fecha = d ? `${new Date(d.t).toLocaleDateString('es-PE')} · ${Math.floor(d.s / 60)} min` : 'Detalle pendiente';
+      const equipo = t => `<div class="tw"><table class="stats"><thead><tr><th>${d.p.find(q => q[2] === t)?.[3] ? 'Victoria' : 'Derrota'}</th><th>KDA</th><th>CS</th><th>Daño</th><th>Oro</th><th>Objetos</th></tr></thead><tbody>${d.p.filter(q => q[2] === t).map(q =>
+        `<tr class="${q[11] ? 'reto' : ''}"><td>${icono(q[1])} ${esc(q[0])}</td><td>${q[4]}/${q[5]}/${q[6]}</td><td>${q[7]}</td><td>${q[8].toLocaleString('es-PE')}</td><td>${(q[9] / 1000).toFixed(1)}k</td><td class="items">${q[10].map(item).join('')}</td></tr>`).join('')}</tbody></table></div>`;
+      return `<details class="partida ${x[2] ? 'gano' : 'perdio'}"><summary><em>${mismo ? (x[2] ? 'Victoria' : 'Derrota') : `Ganó ${esc(x[2] ? a.name : b.name)}`}<small>${fecha}</small></em>${mini(a, x)}${mini(b, y)}</summary>${d ? equipo(100) + equipo(200) : '<p class="note">El marcador completo aparecerá tras la próxima corrida.</p>'}</details>`;
+    };
+    return `<h3>${titulo} (${l.length})</h3>${tablaStats(filas)}${usados(a)}${usados(b)}${l.map(partida).join('')}`;
+  };
+  return bloque('Como rivales', false) + bloque('En el mismo equipo', true);
+}
 function renderVs(){
   const a = byId(+$('#vsA').value), b = byId(+$('#vsB').value);
   if (!a || !b) return;
@@ -142,7 +165,8 @@ function renderVs(){
     ${barra('Elo', a._elo, b._elo, eloShort)}${barra('Puntos del reto', puntosDe(a), puntosDe(b))}${barra('LP en el reto', a._gain, b._gain, fmtSigned)}
     ${[['KDA', 'kda', 2], ['CS por minuto', 'cs', 1], ['Daño por minuto', 'dmg', 0]].map(([t, key, dec]) => { const x = resumen(juegos(a.id))[key], y = resumen(juegos(b.id))[key]; return x != null && y != null ? barra(t, x, y, v => v.toFixed(dec)) : ''; }).join('')}
     ${barra('Winrate temporada', a._wr, b._wr, pct)}${barra('Partidas', a._games, b._games)}
-    <div class="vs-champs"><ul>${champs(a)}</ul><ul>${champs(b)}</ul></div>`;
+    <h3>Campeones de la temporada</h3><div class="vs-champs"><ul>${champs(a)}</ul><ul>${champs(b)}</ul></div>
+    ${detalleCruces(a, b)}`;
 }
 
 document.querySelector('main').insertAdjacentHTML('beforeend', `

@@ -258,6 +258,19 @@ def update_season(players, api_key):
     data["pendientes"] = len(pending) - hechas
     print(f"[i] Temporada: {len(matches)} partidas guardadas, {data['pendientes']} pendientes")
     data["completo"] = complete and not data["pendientes"]
+    # marcador completo (10 jugadores) de las partidas donde coinciden participantes
+    duelos = data.setdefault("duelos", {})
+    try:
+        for mid in [m for m, r in matches.items() if len(r) >= 2 and m not in duelos][:300]:
+            info = fetch_json(f"https://{host}/lol/match/v5/matches/{mid}", api_key)["info"]
+            duelos[mid] = {"t": info["gameCreation"], "s": info["gameDuration"], "p": [
+                [x.get("riotIdGameName", "?"), x["championName"], x["teamId"], int(x["win"]), x["kills"], x["deaths"], x["assists"],
+                 x["totalMinionsKilled"] + x["neutralMinionsKilled"], x["totalDamageDealtToChampions"], x["goldEarned"],
+                 [x[f"item{i}"] for i in range(7)], by_puuid.get(x["puuid"], "")]
+                for x in info["participants"]]}
+    except Exception as e:
+        print(f"[!] Detalle de enfrentamientos incompleto, sigue en la próxima corrida: {e}")
+    print(f"[i] Enfrentamientos con detalle: {len(duelos)}")
     SEASON_FILE.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 def sync_with_html():
