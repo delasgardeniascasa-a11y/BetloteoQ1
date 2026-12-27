@@ -219,18 +219,16 @@ def update_season(players, api_key):
     if data.get("start") != SEASON_START:
         data = {"start": SEASON_START, "matches": {}}
     matches = data["matches"]
-    if any(not p.get("puuid") for p in players):
-        print("[!] Falta consultar a algún jugador; el historial se carga cuando estén todos.")
-        return
     by_puuid = {p["puuid"]: str(p["id"]) for p in players if p.get("puuid")}
     host = ACCOUNT_ROUTING["las"]
-    pending, complete = set(), True
+    pending, complete, hechas = set(), True, 0
     try:
         for puuid in by_puuid:
             start = 0
             while True:
                 ids = fetch_json(f"https://{host}/lol/match/v5/matches/by-puuid/{puuid}/ids?queue=420&startTime={SEASON_START}&start={start}&count=100", api_key)
-                pending.update(i for i in ids if i not in matches)
+                pid = by_puuid[puuid]
+                pending.update(i for i in ids if i not in matches or (matches[i] and pid not in matches[i]))
                 if len(ids) < 100:
                     break
                 start += 100
@@ -249,11 +247,12 @@ def update_season(players, api_key):
                     if pid and not x.get("gameEndedInEarlySurrender"):
                         row[pid] = [x["championName"], x.get("teamPosition", ""), int(x["win"]), x["teamId"]]
             matches[mid] = row
-        print(f"[i] Temporada: {len(matches)} partidas guardadas, {sum(i not in matches for i in pending)} pendientes")
+            hechas += 1
     except Exception as e:
         complete = False
         print(f"[!] Historial de temporada incompleto, se sigue en la próxima corrida: {e}")
-    data["pendientes"] = max(0, len(pending) - sum(i in matches for i in pending))
+    data["pendientes"] = len(pending) - hechas
+    print(f"[i] Temporada: {len(matches)} partidas guardadas, {data['pendientes']} pendientes")
     data["completo"] = complete and not data["pendientes"]
     SEASON_FILE.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

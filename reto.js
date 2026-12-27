@@ -22,11 +22,15 @@ function rolesDe(id){
   juegos(id).forEach(([, x]) => { if (ROL[x]) { r[ROL[x]] = (r[ROL[x]] || 0) + 1; t++; } });
   return {t, lista:Object.entries(r).sort((a, b) => b[1] - a[1])};
 }
+function statsRol(id, rol){
+  const l = juegos(id).filter(([, x]) => ROL[x] === rol);
+  return {g:l.length, w:l.reduce((s, x) => s + x[2], 0)};
+}
 function aplicarRoles(){
   players.forEach(p => {
     const r = rolesDe(p.id);
     p._main = r.t ? r.lista[0][0] : '';
-    p.role = r.t ? r.lista.map(([n, g]) => `${n} ${g}`).join(', ') : 'roles por cargar';
+    p.role = r.t ? r.lista.map(([n]) => { const s = statsRol(p.id, n); return `${n} ${s.g} (${s.w}V ${s.g - s.w}D, ${Math.round(s.w / s.g * 100)}%)`; }).join(' | ') : 'roles por cargar';
     const c = champsDe(p.id);
     if (c.length) p.champions = c.slice(0, 3).map(x => x.n);
   });
