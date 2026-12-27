@@ -228,7 +228,7 @@ def update_season(players, api_key):
             while True:
                 ids = fetch_json(f"https://{host}/lol/match/v5/matches/by-puuid/{puuid}/ids?queue=420&startTime={SEASON_START}&start={start}&count=100", api_key)
                 pid = by_puuid[puuid]
-                pending.update(i for i in ids if i not in matches or (matches[i] and len(matches[i].get(pid, [])) < 12))
+                pending.update(i for i in ids if i not in matches or (matches[i] and len(matches[i].get(pid, [])) < 13))
                 if len(ids) < 100:
                     break
                 start += 100
@@ -249,7 +249,8 @@ def update_season(players, api_key):
                                     x.get("kills", 0), x.get("deaths", 0), x.get("assists", 0),
                                     x.get("totalMinionsKilled", 0) + x.get("neutralMinionsKilled", 0),
                                     x.get("totalDamageDealtToChampions", 0), x.get("visionScore", 0),
-                                    info["gameDuration"], x.get("pentaKills", 0)]
+                                    info["gameDuration"], x.get("pentaKills", 0),
+                                    info["gameCreation"] // 1000]
             matches[mid] = row
             hechas += 1
     except Exception as e:

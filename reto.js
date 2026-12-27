@@ -48,10 +48,10 @@ const abrirBase = openPlayer;
 openPlayer = function(id){
   abrirBase(id);
   if (!juegos(id).length) return;
-  $('#playerBody').insertAdjacentHTML('beforeend', `<h3>Campeones más jugados</h3>${tablaStats(champsDe(id).slice(0, 10).map(c => [c.n, resumen(juegos(id).filter(x => x[0] === c.n))]))}`);
+  $('#playerBody').insertAdjacentHTML('beforeend', `<h3>Campeones más jugados</h3>${tablaStats(champsDe(id).filter(c => c.g >= 10).slice(0, 10).map(c => [c.n, resumen(juegos(id).filter(x => x[0] === c.n))]))}`);
 };
 function destacados(){
-  const l = players.map(p => ({p, s:resumen(juegos(p.id))})).filter(x => x.s.n >= 20);
+  const l = players.map(p => ({p, s:resumen(juegos(p.id))})).filter(x => x.s.n >= 10);
   const fila = (t, p, v) => `<button onclick="openPlayer(${p.id})"><small>${t}</small><b>${esc(p.name)}</b><span class="hv num">${v}</span></button>`;
   const top = (t, f, fx, menor) => { const x = [...l].sort((a, b) => menor ? f(a.s) - f(b.s) : f(b.s) - f(a.s))[0];
     return x ? fila(t, x.p, fx(f(x.s))) : ''; };
@@ -102,12 +102,12 @@ function vistaRol(){
   tabla.style.display = todos ? '' : 'none';
   if (todos) { caja.innerHTML = ''; return; }
   const filas = players.map(p => { const l = juegos(p.id).filter(x => ROL[x[1]] === roleFilter); return {p, l, s:resumen(l)}; })
-    .filter(x => x.s.g).sort((a, b) => b.s.w / b.s.g - a.s.w / a.s.g);
+    .filter(x => x.s.g >= 10).sort((a, b) => b.s.w / b.s.g - a.s.w / a.s.g);
   const champs = l => [...new Set(l.map(x => x[0]))].map(n => ({n, s:resumen(l.filter(x => x[0] === n))}))
-    .sort((a, b) => b.s.g - a.s.g).slice(0, 4)
+    .filter(c => c.s.g >= 10).sort((a, b) => b.s.g - a.s.g).slice(0, 4)
     .map(c => `<span class="chip"><img src="${champImg(c.n)}" alt="${esc(c.n)}" title="${esc(c.n)}"><small>${c.s.g} PJ<br>${wr(c.s)}</small></span>`).join('');
-  caja.innerHTML = filas.length ? `<p class="note">Solo partidas de ${roleFilter} de la temporada, ordenado por winrate.</p><div class="tw"><table><thead><tr><th>Jugador</th><th>PJ</th><th>V / D</th><th>Winrate</th><th>Derrotas</th><th>KDA</th><th>Campeones</th></tr></thead><tbody>${filas.map(({p, l, s}) =>
-    `<tr onclick="openPlayer(${p.id})"><td>${quien(p)}</td><td>${s.g}</td><td>${s.w} / ${s.g - s.w}</td><td class="num pts">${wr(s)}</td><td>${100 - Math.round(s.w / s.g * 100)}%</td><td>${num(s.kda, 2)}</td><td>${champs(l)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nadie tiene partidas cargadas en este rol.</p>';
+  caja.innerHTML = filas.length ? `<p class="note">Partidas de ${roleFilter} de la temporada (mínimo 10), ordenado por winrate.</p><div class="tw"><table><thead><tr><th>Jugador</th><th>PJ</th><th>V / D</th><th>Winrate</th><th>Derrotas</th><th>KDA</th><th>Campeones</th></tr></thead><tbody>${filas.map(({p, l, s}) =>
+    `<tr onclick="openPlayer(${p.id})"><td>${quien(p)}</td><td>${s.g}</td><td>${s.w} / ${s.g - s.w}</td><td class="num pts">${wr(s)}</td><td>${100 - Math.round(s.w / s.g * 100)}%</td><td>${num(s.kda, 2)}</td><td>${champs(l)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nadie llega a 10 partidas en este rol.</p>';
 }
 function renderPuntos(){
   const filas = players.map(p => ({p, pts:puntosDe(p)})).sort((a, b) => b.pts - a.pts);
@@ -124,7 +124,7 @@ function cruces(a, b){
   return r;
 }
 const arte = p => { const c = champsDe(p.id)[0]?.n || (p.champions || [])[0];
-  return c ? `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c === 'FiddleSticks' ? 'Fiddlesticks' : champId(c)}_0.jpg` : ''; };
+  return c ? `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champId(c)}_0.jpg` : ''; };
 function detalleCruces(a, b){
   const ids = Object.keys(SEASON.matches).filter(id => SEASON.matches[id][a.id] && SEASON.matches[id][b.id]);
   const item = i => i ? `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="">` : '<i></i>';
@@ -179,7 +179,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `
 
 const renderBase = renderAll;
 function extras(){
-  renderPuntos(); renderSemana(); vistaRol(); destacados();
+  renderPuntos(); renderCampeones(); renderSemana(); vistaRol(); destacados();
   const op = players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   $('#vsA').innerHTML = $('#vsB').innerHTML = op;
   if (players[1]) $('#vsB').value = players[1].id;
@@ -209,3 +209,51 @@ if (FIN || PREMIO) {
   const resta = ms == null ? '' : ms > 0 ? `Quedan ${Math.floor(ms / 864e5)} días y ${Math.floor(ms / 36e5) % 24} h` : 'Reto terminado';
   document.querySelector('main').insertAdjacentHTML('afterbegin', `<section class="card"><h2>${resta}</h2><p>${esc(PREMIO)}</p></section>`);
 }
+
+/* ============ Mejores campeones ============ */
+/* LP estimado de cada partida: se reparte el cambio real de elo entre dos mediciones */
+function lpPorPartida(p){
+  const out = new Map();
+  if (!p._base) return out;
+  const pts = [p._base, ...realHistory(p).filter(e => e.t > p._base.t), {t:Date.parse(p.lastSync) || Date.now(), elo:p._elo}];
+  const g = juegos(p.id).filter(x => x.length >= 13);
+  for (let i = 1; i < pts.length; i++) {
+    const l = g.filter(x => x[12] * 1000 + x[10] * 1000 > pts[i - 1].t && x[12] * 1000 + x[10] * 1000 <= pts[i].t);
+    if (!l.length) continue;
+    const resto = (pts[i].elo - pts[i - 1].elo - 20 * l.reduce((s, x) => s + (x[2] ? 1 : -1), 0)) / l.length;
+    l.forEach(x => out.set(x, (x[2] ? 20 : -20) + resto));
+  }
+  return out;
+}
+/* Puntaje = winrate ajustado por nº de partidas + elo/100 + LP promedio/2 */
+function rankingCampeones(){
+  const filas = [];
+  players.forEach(p => {
+    const lp = lpPorPartida(p), todas = juegos(p.id);
+    champsDe(p.id).filter(c => c.g >= 10).forEach(c => {
+      const l = todas.filter(x => x[0] === c.n), con = l.filter(x => lp.has(x));
+      const total = con.length ? con.reduce((s, x) => s + lp.get(x), 0) : null;
+      filas.push({p, n:c.n, s:resumen(l), lp:total,
+        score:(c.w + 5) / (c.g + 10) * 100 + p._elo / 100 + (con.length ? total / con.length / 2 : 0)});
+    });
+  });
+  return filas.sort((a, b) => b.score - a.score);
+}
+const splash = n => `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champId(n)}_0.jpg`;
+function renderCampeones(){
+  const todos = rankingCampeones(), top = todos.slice(0, 20);
+  const datos = f => `${wr(f.s)} WR · ${f.s.g} PJ · ${num(f.s.kda, 2)} KDA`;
+  const lp = f => f.lp == null ? '' : `<span class="${f.lp >= 0 ? 'sube' : 'baja'}">${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)} LP</span>`;
+  const elo = p => esc(rankText(p.tier, p.division, p.lp));
+  const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 35%,#000e),url('${splash(f.n)}')">
+    <strong>#${i + 1}</strong><h3>${esc(f.n)}</h3><b>${esc(f.p.name)}</b><small>${elo(f.p)}<br>${datos(f)} ${lp(f)}</small></div>`;
+  const fila = (f, i) => `<li onclick="openPlayer(${f.p.id})"><em>${i}</em><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)} · ${elo(f.p)}</small></div><span>${datos(f)} ${lp(f)}</span></li>`;
+  const porJugador = players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean);
+  $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>
+    <ol class="lista-champs">${top.slice(3).map((f, i) => fila(f, i + 4)).join('')}</ol>
+    <h3>El mejor de cada jugador</h3><ol class="lista-champs">${porJugador.map(f => fila(f, '★')).join('')}</ol>`
+    : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
+}
+document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores campeones</h2>
+  <p class="note">Mínimo 10 partidas. Puntaje: winrate ajustado por cantidad de partidas, más elo del jugador, más LP promedio por partida. El LP por campeón es una estimación desde el inicio del reto.</p>
+  <div id="campBody"></div></section>`);

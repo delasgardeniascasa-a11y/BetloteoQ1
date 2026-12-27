@@ -47,3 +47,15 @@ table.stats td,table.stats th{padding:6px 8px;white-space:nowrap}
 .partida .items img,.partida .items i{width:24px;height:24px;display:inline-block;margin-right:2px;background:#8882}
 .partida tr.reto{background:#d9a44133}
 .usados b{margin-right:8px}
+.podio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:12px 0}
+.campeon{min-height:260px;background-size:cover;background-position:center top;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff;position:relative;cursor:pointer}
+.campeon strong{position:absolute;top:0;left:0;background:#d9a441;color:#111;font:700 24px 'Saira Condensed';padding:2px 12px}
+.campeon h3{font-size:30px;margin:0}
+.lista-champs{list-style:none;margin:8px 0;padding:0}
+.lista-champs li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid #8883;cursor:pointer}
+.lista-champs em{font:700 22px 'Saira Condensed';width:28px;font-style:normal}
+.lista-champs img{width:44px;height:44px}
+.lista-champs small{display:block;opacity:.7}
+.lista-champs li>span{margin-left:auto;font-size:14px}
+.sube{color:#4cc38a;font-weight:700}
+.baja{color:#e5646a;font-weight:700}
