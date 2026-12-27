@@ -720,3 +720,16 @@ function etiquetar(){
 }
 new MutationObserver(etiquetar).observe(document.querySelector('main'), {childList:true, subtree:true});
 etiquetar();
+
+/* ============ Cómo se puntúa: nota corta debajo de cada tabla ============ */
+[['#tbody', 'Ordenada por rango actual: liga, división y LP (o según el orden que elijas).'],
+ ['#ptsBody', '<b>Total = puntos por subir + bono semanal + rendimiento.</b> Subir en ligas altas vale más y bajar resta solo un tercio; el rango de tus rivales ajusta esos puntos. El rendimiento suma o resta según tu KDA, daño, farmeo y visión frente a las metas de tu rol y campeón.'],
+ ['#histSem', 'Al cerrar cada semana, los 4 que más puntos ganaron reciben +500, +300, +200 y +100.'],
+ ['#semBody', 'Puntos ganados por subir desde el lunes. No incluye rendimiento.'],
+ ['#campBody', '<b>Puntos = winrate + partidas jugadas + elo + LP ganados + rendimiento + rivales vencidos.</b> Se necesitan 10 partidas con el campeón. El rendimiento compara tu KDA, daño, farmeo y visión con metas fijas según rol y campeón.'],
+ ['#porCampBody', 'Mismo puntaje que en Mejores campeones, comparando a quienes usan el mismo campeón.'],
+ ['#persTabla', 'Ordenada por winrate; en caso de empate, va primero quien jugó más.']
+].forEach(([id, texto]) => {
+  const e = $(id);
+  if (e) (e.closest('.tw') || e).insertAdjacentHTML('afterend', `<p class="note como">${texto}</p>`);
+});

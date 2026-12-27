@@ -334,3 +334,4 @@ i.m.m1{background:var(--primero);color:#111;box-shadow:0 0 0 3px #ffe10040,0 0 1
 @media(max-width:600px){
   .card .tw:not(:has(table.stats)){margin:0!important;padding:0!important}
 }
+.como{margin:10px 2px 18px;font-size:13.5px;line-height:1.55;color:#a8a8a8;max-width:75ch}.como b{color:#f4f4f4}
