@@ -40,8 +40,10 @@ function eloTexto(e){
   const t = ['Hierro','Bronce','Plata','Oro','Platino','Esmeralda','Diamante'][Math.max(0, Math.floor(e / 400))];
   return `${t} ${['IV','III','II','I'][Math.floor((Math.max(0, e) % 400) / 100)]}`;
 }
+/* rango de cada rival en ESA partida (x[15]); si aún no está, el último conocido */
+const rangosDe = x => (x[14] || []).map((k, i) => x[15]?.[i] ?? SEASON.rivales?.[k]);
 function eloRivales(l){
-  const v = l.flatMap(x => x[14] || []).map(k => SEASON.rivales?.[k]).filter(e => e >= 0);
+  const v = l.flatMap(rangosDe).filter(e => e >= 0);
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
 function aplicarRoles(){
@@ -277,49 +279,42 @@ function lpPorPartida(p){
 }
 /* ---- Bono de rendimiento: KDA, daño, CS y visión según línea y clase ---- */
 /* clases según Data Dragon 16.24.1: al salir un campeón nuevo, agrégalo en "campeones" */
-const CLASES = {"ajustes":{"minimo":0.5,"maximo":1.5,"multiplicador":40,"minPartidasGrupo":30},"lineas":{"TOP":{"kda":30,"dano":35,"cs":30,"vision":5},"JGL":{"kda":40,"dano":25,"cs":15,"vision":20},"MID":{"kda":30,"dano":40,"cs":25,"vision":5},"ADC":{"kda":25,"dano":40,"cs":35,"vision":0},"SUP":{"kda":45,"dano":10,"cs":0,"vision":45}},"clases":{"Assassin":{"kda":40,"dano":60},"Mage":{"kda":35,"dano":65},"Marksman":{"kda":35,"dano":65},"Fighter":{"kda":50,"dano":50},"Tank":{"kda":80,"dano":20},"Support":{"kda":80,"dano":20}},"campeones":{"Aatrox":["Fighter"],"Ahri":["Mage","Assassin"],"Akali":["Assassin"],"Akshan":["Marksman","Assassin"],"Alistar":["Tank","Support"],"Ambessa":["Fighter","Assassin"],"Amumu":["Tank","Support"],"Anivia":["Mage"],"Annie":["Mage","Support"],"Aphelios":["Marksman"],"Ashe":["Marksman","Support"],"AurelionSol":["Mage"],"Aurora":["Mage","Assassin"],"Azir":["Mage","Marksman"],"Bard":["Support","Mage"],"Belveth":["Fighter"],"Blitzcrank":["Tank","Support"],"Brand":["Mage","Support"],"Braum":["Tank","Support"],"Briar":["Fighter","Assassin"],"Caitlyn":["Marksman"],"Camille":["Fighter","Assassin"],"Cassiopeia":["Mage"],"Chogath":["Tank","Mage"],"Corki":["Marksman","Mage"],"Darius":["Fighter","Tank"],"Diana":["Fighter","Assassin"],"DrMundo":["Tank","Fighter"],"Draven":["Marksman"],"Ekko":["Assassin","Mage"],"Elise":["Assassin","Mage"],"Evelynn":["Assassin","Mage"],"Ezreal":["Marksman","Mage"],"FiddleSticks":["Mage","Support"],"Fiora":["Fighter","Assassin"],"Fizz":["Assassin","Fighter"],"Galio":["Tank","Mage"],"Gangplank":["Fighter"],"Garen":["Fighter","Tank"],"Gnar":["Fighter","Tank"],"Gragas":["Fighter","Mage"],"Graves":["Marksman"],"Gwen":["Fighter"],"Hecarim":["Fighter","Tank"],"Heimerdinger":["Mage","Support"],"Hwei":["Mage","Support"],"Illaoi":["Fighter","Tank"],"Irelia":["Fighter","Assassin"],"Ivern":["Support","Mage"],"Janna":["Support","Mage"],"JarvanIV":["Fighter","Tank"],"Jax":["Fighter"],"Jayce":["Fighter","Marksman"],"Jhin":["Marksman","Mage"],"Jinx":["Marksman"],"KSante":["Tank","Fighter"],"Kaisa":["Marksman","Mage"],"Kalista":["Marksman"],"Karma":["Mage","Support"],"Karthus":["Mage"],"Kassadin":["Assassin","Mage"],"Katarina":["Assassin","Mage"],"Kayle":["Marksman","Mage"],"Kayn":["Fighter","Assassin"],"Kennen":["Mage"],"Khazix":["Assassin"],"Kindred":["Marksman"],"Kled":["Fighter"],"KogMaw":["Marksman","Mage"],"Leblanc":["Assassin","Mage"],"LeeSin":["Fighter","Assassin"],"Leona":["Tank","Support"],"Lillia":["Fighter","Mage"],"Lissandra":["Mage"],"Locke":["Assassin","Mage"],"Lucian":["Marksman","Assassin"],"Lulu":["Support","Mage"],"Lux":["Mage","Support"],"Malphite":["Tank","Mage"],"Malzahar":["Mage"],"Maokai":["Tank","Support"],"MasterYi":["Fighter","Assassin"],"Mel":["Mage","Support"],"Milio":["Support","Mage"],"MissFortune":["Marksman","Mage"],"MonkeyKing":["Fighter","Tank"],"Mordekaiser":["Fighter","Mage"],"Morgana":["Support","Mage"],"Naafiri":["Assassin","Fighter"],"Nami":["Support","Mage"],"Nasus":["Fighter","Tank"],"Nautilus":["Tank","Support"],"Neeko":["Mage","Support"],"Nidalee":["Assassin","Mage"],"Nilah":["Fighter","Assassin"],"Nocturne":["Fighter","Assassin"],"Nunu":["Tank","Mage"],"Olaf":["Fighter","Tank"],"Orianna":["Mage","Support"],"Ornn":["Tank"],"Pantheon":["Fighter","Assassin"],"Poppy":["Tank","Fighter"],"Pyke":["Support","Assassin"],"Qiyana":["Assassin"],"Quinn":["Marksman","Assassin"],"Rakan":["Support"],"Rammus":["Tank"],"RekSai":["Fighter","Tank"],"Rell":["Tank","Support"],"Renata":["Support","Mage"],"Renekton":["Fighter","Tank"],"Rengar":["Assassin","Fighter"],"Riven":["Fighter","Assassin"],"Rumble":["Fighter","Mage"],"Ryze":["Mage"],"Samira":["Marksman","Assassin"],"Sejuani":["Tank"],"Senna":["Support","Marksman"],"Seraphine":["Support","Mage"],"Sett":["Fighter","Tank"],"Shaco":["Assassin"],"Shen":["Tank"],"Shyvana":["Fighter","Tank"],"Singed":["Tank","Mage"],"Sion":["Tank","Fighter"],"Sivir":["Marksman"],"Skarner":["Tank","Fighter"],"Smolder":["Marksman","Mage"],"Sona":["Support","Mage"],"Soraka":["Support","Mage"],"Swain":["Mage","Support"],"Sylas":["Mage","Assassin"],"Syndra":["Mage"],"TahmKench":["Tank","Support"],"Taliyah":["Mage","Support"],"Talon":["Assassin"],"Taric":["Support","Tank"],"Teemo":["Marksman","Mage"],"Thresh":["Support","Tank"],"Tristana":["Marksman","Assassin"],"Trundle":["Fighter","Tank"],"Tryndamere":["Fighter","Assassin"],"TwistedFate":["Mage","Marksman"],"Twitch":["Marksman","Assassin"],"Udyr":["Fighter","Tank"],"Urgot":["Fighter","Tank"],"Varus":["Marksman","Mage"],"Vayne":["Marksman","Assassin"],"Veigar":["Mage"],"Velkoz":["Mage","Support"],"Vex":["Mage"],"Vi":["Fighter","Assassin"],"Viego":["Fighter","Assassin"],"Viktor":["Mage"],"Vladimir":["Mage","Fighter"],"Volibear":["Fighter","Tank"],"Warwick":["Fighter","Tank"],"Xayah":["Marksman"],"Xerath":["Mage","Support"],"XinZhao":["Fighter","Tank"],"Yasuo":["Fighter","Assassin"],"Yone":["Fighter","Assassin"],"Yorick":["Fighter","Tank"],"Yunara":["Marksman"],"Yuumi":["Support","Mage"],"Zaahen":["Fighter"],"Zac":["Tank","Fighter"],"Zed":["Assassin"],"Zeri":["Marksman"],"Ziggs":["Mage"],"Zilean":["Support","Mage"],"Zoe":["Mage"],"Zyra":["Mage","Support"]}};
+const CLASES = {"lineas":{"TOP":{"kda":30,"dano":35,"cs":30,"vision":5},"JGL":{"kda":40,"dano":25,"cs":15,"vision":20},"MID":{"kda":30,"dano":40,"cs":25,"vision":5},"ADC":{"kda":25,"dano":40,"cs":35,"vision":0},"SUP":{"kda":45,"dano":10,"cs":0,"vision":45}},"clases":{"Assassin":{"kda":40,"dano":60},"Mage":{"kda":35,"dano":65},"Marksman":{"kda":35,"dano":65},"Fighter":{"kda":50,"dano":50},"Tank":{"kda":80,"dano":20},"Support":{"kda":80,"dano":20}},"campeones":{"Aatrox":["Fighter"],"Ahri":["Mage","Assassin"],"Akali":["Assassin"],"Akshan":["Marksman","Assassin"],"Alistar":["Tank","Support"],"Ambessa":["Fighter","Assassin"],"Amumu":["Tank","Support"],"Anivia":["Mage"],"Annie":["Mage","Support"],"Aphelios":["Marksman"],"Ashe":["Marksman","Support"],"AurelionSol":["Mage"],"Aurora":["Mage","Assassin"],"Azir":["Mage","Marksman"],"Bard":["Support","Mage"],"Belveth":["Fighter"],"Blitzcrank":["Tank","Support"],"Brand":["Mage","Support"],"Braum":["Tank","Support"],"Briar":["Fighter","Assassin"],"Caitlyn":["Marksman"],"Camille":["Fighter","Assassin"],"Cassiopeia":["Mage"],"Chogath":["Tank","Mage"],"Corki":["Marksman","Mage"],"Darius":["Fighter","Tank"],"Diana":["Fighter","Assassin"],"DrMundo":["Tank","Fighter"],"Draven":["Marksman"],"Ekko":["Assassin","Mage"],"Elise":["Assassin","Mage"],"Evelynn":["Assassin","Mage"],"Ezreal":["Marksman","Mage"],"FiddleSticks":["Mage","Support"],"Fiora":["Fighter","Assassin"],"Fizz":["Assassin","Fighter"],"Galio":["Tank","Mage"],"Gangplank":["Fighter"],"Garen":["Fighter","Tank"],"Gnar":["Fighter","Tank"],"Gragas":["Fighter","Mage"],"Graves":["Marksman"],"Gwen":["Fighter"],"Hecarim":["Fighter","Tank"],"Heimerdinger":["Mage","Support"],"Hwei":["Mage","Support"],"Illaoi":["Fighter","Tank"],"Irelia":["Fighter","Assassin"],"Ivern":["Support","Mage"],"Janna":["Support","Mage"],"JarvanIV":["Fighter","Tank"],"Jax":["Fighter"],"Jayce":["Fighter","Marksman"],"Jhin":["Marksman","Mage"],"Jinx":["Marksman"],"KSante":["Tank","Fighter"],"Kaisa":["Marksman","Mage"],"Kalista":["Marksman"],"Karma":["Mage","Support"],"Karthus":["Mage"],"Kassadin":["Assassin","Mage"],"Katarina":["Assassin","Mage"],"Kayle":["Marksman","Mage"],"Kayn":["Fighter","Assassin"],"Kennen":["Mage"],"Khazix":["Assassin"],"Kindred":["Marksman"],"Kled":["Fighter"],"KogMaw":["Marksman","Mage"],"Leblanc":["Assassin","Mage"],"LeeSin":["Fighter","Assassin"],"Leona":["Tank","Support"],"Lillia":["Fighter","Mage"],"Lissandra":["Mage"],"Locke":["Assassin","Mage"],"Lucian":["Marksman","Assassin"],"Lulu":["Support","Mage"],"Lux":["Mage","Support"],"Malphite":["Tank","Mage"],"Malzahar":["Mage"],"Maokai":["Tank","Support"],"MasterYi":["Fighter","Assassin"],"Mel":["Mage","Support"],"Milio":["Support","Mage"],"MissFortune":["Marksman","Mage"],"MonkeyKing":["Fighter","Tank"],"Mordekaiser":["Fighter","Mage"],"Morgana":["Support","Mage"],"Naafiri":["Assassin","Fighter"],"Nami":["Support","Mage"],"Nasus":["Fighter","Tank"],"Nautilus":["Tank","Support"],"Neeko":["Mage","Support"],"Nidalee":["Assassin","Mage"],"Nilah":["Fighter","Assassin"],"Nocturne":["Fighter","Assassin"],"Nunu":["Tank","Mage"],"Olaf":["Fighter","Tank"],"Orianna":["Mage","Support"],"Ornn":["Tank"],"Pantheon":["Fighter","Assassin"],"Poppy":["Tank","Fighter"],"Pyke":["Support","Assassin"],"Qiyana":["Assassin"],"Quinn":["Marksman","Assassin"],"Rakan":["Support"],"Rammus":["Tank"],"RekSai":["Fighter","Tank"],"Rell":["Tank","Support"],"Renata":["Support","Mage"],"Renekton":["Fighter","Tank"],"Rengar":["Assassin","Fighter"],"Riven":["Fighter","Assassin"],"Rumble":["Fighter","Mage"],"Ryze":["Mage"],"Samira":["Marksman","Assassin"],"Sejuani":["Tank"],"Senna":["Support","Marksman"],"Seraphine":["Support","Mage"],"Sett":["Fighter","Tank"],"Shaco":["Assassin"],"Shen":["Tank"],"Shyvana":["Fighter","Tank"],"Singed":["Tank","Mage"],"Sion":["Tank","Fighter"],"Sivir":["Marksman"],"Skarner":["Tank","Fighter"],"Smolder":["Marksman","Mage"],"Sona":["Support","Mage"],"Soraka":["Support","Mage"],"Swain":["Mage","Support"],"Sylas":["Mage","Assassin"],"Syndra":["Mage"],"TahmKench":["Tank","Support"],"Taliyah":["Mage","Support"],"Talon":["Assassin"],"Taric":["Support","Tank"],"Teemo":["Marksman","Mage"],"Thresh":["Support","Tank"],"Tristana":["Marksman","Assassin"],"Trundle":["Fighter","Tank"],"Tryndamere":["Fighter","Assassin"],"TwistedFate":["Mage","Marksman"],"Twitch":["Marksman","Assassin"],"Udyr":["Fighter","Tank"],"Urgot":["Fighter","Tank"],"Varus":["Marksman","Mage"],"Vayne":["Marksman","Assassin"],"Veigar":["Mage"],"Velkoz":["Mage","Support"],"Vex":["Mage"],"Vi":["Fighter","Assassin"],"Viego":["Fighter","Assassin"],"Viktor":["Mage"],"Vladimir":["Mage","Fighter"],"Volibear":["Fighter","Tank"],"Warwick":["Fighter","Tank"],"Xayah":["Marksman"],"Xerath":["Mage","Support"],"XinZhao":["Fighter","Tank"],"Yasuo":["Fighter","Assassin"],"Yone":["Fighter","Assassin"],"Yorick":["Fighter","Tank"],"Yunara":["Marksman"],"Yuumi":["Support","Mage"],"Zaahen":["Fighter"],"Zac":["Tank","Fighter"],"Zed":["Assassin"],"Zeri":["Marksman"],"Ziggs":["Mage"],"Zilean":["Support","Mage"],"Zoe":["Mage"],"Zyra":["Mage","Support"]}};
 const METRICAS = ['kda', 'dano', 'cs', 'vision'];
 function metricas(x){
   const min = x[10] / 60;
   return {kda:(x[4] + x[6]) / Math.max(1, x[5]), dano:x[8] / min, cs:x[7] / min, vision:x[9] / min};
 }
-/* promedios del reto por línea y por línea + clase */
-function promediosGrupos(){
-  const g = {};
-  players.forEach(p => juegos(p.id).forEach(x => {
-    const rol = ROL[x[1]];
-    if (!rol) return;
-    const m = metricas(x);
-    [rol, ...(CLASES.campeones[x[0]] || []).map(c => rol + '|' + c)].forEach(k => {
-      g[k] = g[k] || {n:0, kda:0, dano:0, cs:0, vision:0};
-      g[k].n++;
-      METRICAS.forEach(i => g[k][i] += m[i]);
-    });
-  }));
-  Object.values(g).forEach(v => METRICAS.forEach(i => v[i] /= v.n));
-  return g;
-}
-/* índice de una partida: 1 = promedio. null si no hay línea o el campeón no está en CLASES */
-function indicePartida(x, grupos){
-  const rol = ROL[x[1]], tags = CLASES.campeones[x[0]];
-  if (!rol || !tags) return null;
-  const {minimo, maximo, minPartidasGrupo} = CLASES.ajustes, L = CLASES.lineas[rol], m = metricas(x);
+/* ---- Rendimiento: metas FIJAS por línea y clase (criterio propio, sin promedios de nadie) ----
+   Puntos de cada dato = 10 × peso × ((valor / meta)² − 1): cumplir la meta vale 0, superarla suma
+   cada vez más y quedar debajo resta. El KDA avanza de 0.2 en 0.2; el resto, de 5% en 5% de la meta. */
+const METAS = {TOP:{kda:2.4, dano:750, cs:7, vision:0.7}, JGL:{kda:3.2, dano:650, cs:6.5, vision:1},
+  MID:{kda:3, dano:800, cs:7, vision:0.8}, ADC:{kda:2.8, dano:850, cs:7.5, vision:0.7}, SUP:{kda:3.6, dano:350, cs:1.2, vision:2.4}};
+/* cuánto sube o baja la meta de la línea según la clase del campeón */
+const AJUSTE = {Tank:{kda:1.1, dano:0.75, cs:0.9, vision:1.1}, Fighter:{kda:0.9, dano:1, cs:1, vision:1},
+  Assassin:{kda:1, dano:1.05, cs:1, vision:1}, Mage:{kda:1, dano:1.1, cs:1, vision:1},
+  Marksman:{kda:1, dano:1.05, cs:1.05, vision:1}, Support:{kda:1.1, dano:0.8, cs:0.9, vision:1.1}};
+/* puntos de un grupo de partidas del mismo campeón en la misma línea */
+function puntosRendimiento(n, rol, l){
+  const tags = CLASES.campeones[n], L = CLASES.lineas[rol], r = resumen(l);
+  const media = f => tags.reduce((s, c) => s + f(c), 0) / tags.length;
+  const valor = {kda:r.kda, dano:r.dmg, cs:r.cs, vision:l.reduce((s, x) => s + x[9], 0) / l.reduce((s, x) => s + x[10] / 60, 0)};
   const resto = 100 - L.cs - L.vision;
-  const media = i => tags.reduce((s, c) => s + CLASES.clases[c][i], 0) / tags.length / 100;
-  const tablaClase = {kda:resto * media('kda'), dano:resto * media('dano'), cs:L.cs, vision:L.vision};
+  const clase = {kda:resto * media(c => CLASES.clases[c].kda) / 100, dano:resto * media(c => CLASES.clases[c].dano) / 100, cs:L.cs, vision:L.vision};
   return METRICAS.reduce((total, i) => {
-    const peso = (L[i] + tablaClase[i]) / 200;
-    const razon = tags.reduce((s, c) => {
-      const conClase = grupos[rol + '|' + c];
-      const base = conClase && conClase.n >= minPartidasGrupo ? conClase : grupos[rol];
-      return s + (base[i] ? m[i] / base[i] : 1);
-    }, 0) / tags.length;
-    return total + peso * Math.min(maximo, Math.max(minimo, razon));
+    const meta = METAS[rol][i] * media(c => AJUSTE[c][i]);
+    const razon = i === 'kda' ? Math.floor(valor.kda * 5 + 1e-9) / 5 / meta : Math.floor(valor[i] / meta * 20 + 1e-9) / 20;
+    return total + 10 * (L[i] + clase[i]) / 200 * (Math.min(2, razon) ** 2 - 1);
   }, 0);
 }
-function bonoRendimiento(partidas, grupos){
-  const v = partidas.map(x => indicePartida(x, grupos)).filter(i => i != null);
-  return v.length ? (v.reduce((a, b) => a + b, 0) / v.length - 1) * CLASES.ajustes.multiplicador : 0;
+/* si jugó el campeón en varias líneas, cada una pesa según sus partidas */
+function bonoRendimiento(partidas){
+  let total = 0, n = 0;
+  Object.entries(ROL).forEach(([pos, rol]) => {
+    const l = partidas.filter(x => x[1] === pos && x.length >= 12 && CLASES.campeones[x[0]]);
+    if (l.length) { total += puntosRendimiento(l[0][0], rol, l) * l.length; n += l.length; }
+  });
+  return n ? total / n : 0;
 }
 
 /* ---- Dificultad: elo medio de los rivales menos el elo propio en esas partidas ----
@@ -342,7 +337,7 @@ function valorRival(e){
 }
 /* valor medio de los rivales de una partida; null si no hay rangos */
 function valorPartida(x){
-  const v = (x[14] || []).map(k => SEASON.rivales?.[k]).filter(e => e >= 0);
+  const v = rangosDe(x).filter(e => e >= 0);
   return v.length ? v.reduce((a, e) => a + valorRival(e), 0) / v.length : null;
 }
 /* mejores campeones: valor medio de los rivales vencidos / 20 */
@@ -365,14 +360,14 @@ function puntosReto(p){
    + volumen + bono de rendimiento.
    Solo cuentan las partidas con elo conocido (desde el inicio del reto). */
 function rankingCampeones(){
-  const filas = [], grupos = promediosGrupos();
+  const filas = [];
   players.forEach(p => {
     const lp = lpPorPartida(p), todas = juegos(p.id);
     champsDe(p.id).forEach(c => {
       const con = todas.filter(x => x[0] === c.n && lp.has(x));
       if (con.length < 10) return;
       const r = resumen(con), total = con.reduce((s, x) => s + lp.get(x).lp, 0), elo = con.reduce((s, x) => s + lp.get(x).elo, 0) / con.length;
-      const {d} = dificultad(con, lp), f = limitar(d / 200, -1, 1), base = bonoRendimiento(con, grupos);
+      const {d} = dificultad(con, lp), f = limitar(d / 200, -1, 1), base = bonoRendimiento(con);
       const bono = base * (base >= 0 ? 1 + f : 1 - f);   // 50% por cada 100 de diferencia
       const extra = extraVencidos(con);
       const fic = limitar(40 - (r.g - 10) * 0.75, 25, 40); // ficticias: 40 con 10 partidas, baja hasta 25 desde 30
@@ -411,7 +406,7 @@ function renderCampeones(){
   const lp = f => `<span class="${f.lp >= 0 ? 'up' : 'down'}">${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)}</span>`;
   const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 45%,#000),${fondos(f.n)}">
     <i class="m m${i + 1}">${i + 1}</i><h3>${esc(f.n)}</h3><span>${esc(f.p.name)}</span>${movimiento(antes, f, i + 1)}<div class="pts">${f.score.toFixed(1)}</div><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
-  const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th>K / D / A por partida</th><th>Oro medio</th></tr></thead><tbody>${l.map((f, i) =>
+  const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th class="hide-m">LP</th><th>Puntos</th></tr></thead><tbody>${l.map((f, i) =>
     `<tr onclick="openPlayer(${f.p.id})"><td class="pos">${todos.indexOf(f) + 1}${movimiento(antes, f, todos.indexOf(f) + 1)}</td><td><div class="pl"><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div></div></td><td>${eloChip(f.elo)}</td><td class="hide-m">${eloChip(f.riv)}</td><td><b>${wr(f.s)}</b> <small>${f.s.g} PJ</small></td><td>${num(f.s.kda, 2)}</td><td class="hide-m">${lp(f)}</td><td><b>${f.score.toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div>`;
   renderPorCampeon(todos);
   $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>${desglose(top.slice(0, 10))}${top.length > 3 ? tabla(top.slice(3), 4) : ''}
@@ -689,3 +684,13 @@ window.addEventListener('hashchange', () => { pestanas(); window.scrollTo(0, 0);
 
 renderAll();
 pestanas();
+
+/* ============ Teléfono: cada fila de tabla es una tarjeta con sus etiquetas ============ */
+function etiquetar(){
+  document.querySelectorAll('.card .tw table:not(.stats)').forEach(t => {
+    const h = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(r => [...r.cells].forEach((c, i) => { if (h[i]) c.dataset.l = h[i]; }));
+  });
+}
+new MutationObserver(etiquetar).observe(document.querySelector('main'), {childList:true, subtree:true});
+etiquetar();

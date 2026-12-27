@@ -263,8 +263,10 @@ def update_season(players, api_key):
                                     info["gameDuration"], x.get("pentaKills", 0),
                                     info["gameCreation"] // 1000, extras(x),
                                     [y["puuid"][:16] for y in info["participants"] if y["teamId"] != x["teamId"]]]
+                        if info["gameCreation"] >= INICIO_RETO * 1000:
+                            row[pid].append([None] * len(row[pid][14]))  # rango de cada rival en esta partida
                         for y in info["participants"]:
-                            if info["gameCreation"] >= INICIO_RETO * 1000 and y["teamId"] != x["teamId"] and y["puuid"][:16] not in data.setdefault("rivales", {}):
+                            if info["gameCreation"] >= INICIO_RETO * 1000 and y["teamId"] != x["teamId"]:  # se consulta de nuevo en cada cruce
                                 data.setdefault("cola", {})[y["puuid"][:16]] = y["puuid"]
             matches[mid] = row
             hechas += 1
@@ -290,6 +292,12 @@ def update_season(players, api_key):
     # rango de SoloQ de los rivales (el de hoy: Riot no guarda el que tenían al jugar)
     rivales, cola = data.setdefault("rivales", {}), data.setdefault("cola", {})
     ligas = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND"]
+    # partidas anteriores a este cambio: se les fija el rango que ya tenían guardado
+    filas = [x for r in matches.values() for x in r.values() if len(x) >= 15 and x[12] >= INICIO_RETO]
+    for x in filas:
+        if len(x) == 15:
+            x.append([rivales.get(k) for k in x[14]])
+    nuevos = set()
     try:
         for clave, puuid in list(cola.items())[:MAX_RIVALES]:
             entradas = fetch_json(f"https://la2.api.riotgames.com/lol/league/v4/entries/by-puuid/{puuid}", api_key)
@@ -300,9 +308,13 @@ def update_season(players, api_key):
                 rivales[clave] = ligas.index(e["tier"]) * 400 + {"IV": 0, "III": 100, "II": 200, "I": 300}[e["rank"]] + e["leaguePoints"]
             else:
                 rivales[clave] = 2800 + e["leaguePoints"]
+            nuevos.add(clave)
             del cola[clave]
     except Exception as e:
         print(f"[!] Rangos de rivales incompletos, sigue en la próxima corrida: {e}")
+    # la foto solo se escribe en los huecos: un rango ya fijado no se vuelve a tocar
+    for x in filas:
+        x[15] = [rivales[k] if v is None and k in nuevos else v for k, v in zip(x[14], x[15])]
     print(f"[i] Rivales con rango: {len(rivales)}, por consultar: {len(cola)}")
     SEASON_FILE.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
