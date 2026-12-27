@@ -248,7 +248,8 @@ function rankingCampeones(){
       const con = todas.filter(x => x[0] === c.n && lp.has(x));
       if (con.length < 10) return;
       const r = resumen(con), total = con.reduce((s, x) => s + lp.get(x).lp, 0), elo = con.reduce((s, x) => s + lp.get(x).elo, 0) / con.length;
-      filas.push({p, n:c.n, s:r, lp:total, elo, riv:eloRivales(con), score:(r.w + 5) / (r.g + 10) * 100 + elo / 100 + total / r.g / 2});
+      filas.push({p, n:c.n, s:r, lp:total, elo, riv:eloRivales(con), // se suman 25 victorias y 25 derrotas ficticias: con pocas partidas, winrate y LP pesan menos
+        score:(r.w + 25) / (r.g + 50) * 100 + 8 * Math.log10(r.g / 10) + elo / 100 + total / (r.g + 50) / 2});
     });
   });
   return filas.sort((a, b) => b.score - a.score);
@@ -266,7 +267,7 @@ function renderCampeones(){
     : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
 }
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores campeones</h2>
-  <p class="note">Mínimo 10 partidas desde el inicio del reto. Puntaje: winrate ajustado por cantidad de partidas, más el elo que tenía el jugador al jugarlas, más LP promedio por partida. El LP por partida es una estimación.</p>
+  <p class="note">Mínimo 10 partidas desde el inicio del reto. Puntaje: winrate y LP ajustados por cantidad de partidas, un extra por volumen y el elo que tenía el jugador al jugarlas. El LP por partida es una estimación.</p>
   <div id="campBody"></div></section>`);
 
 /* ============ Detalle extra: récords, builds y hábitos ============ */
