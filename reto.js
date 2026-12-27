@@ -320,7 +320,7 @@ function rankingCampeones(){
       const {d} = dificultad(con, lp), f = limitar(d / 200, -1, 1), base = bonoRendimiento(con, grupos);
       const bono = base * (base >= 0 ? 1 + f : 1 - f);   // 50% por cada 100 de diferencia
       const extra = limitar(d / 50, -3, 3);              // 1 punto por cada 50, máx. ±3
-      const fic = r.g < 20 ? 40 : 25;                    // victorias y derrotas ficticias
+      const fic = limitar(40 - (r.g - 10) * 0.75, 25, 40); // ficticias: 40 con 10 partidas, baja hasta 25 desde 30
       const partes = [(r.w + fic) / (r.g + 2 * fic) * 100, 8 * Math.log10(r.g / 10), elo / 100, total / (r.g + 2 * fic) / 2 + bono + extra];
       filas.push({p, n:c.n, bono, partes, s:r, lp:total, elo, riv:eloRivales(con),
         score:partes.reduce((a, b) => a + b, 0)});
@@ -361,7 +361,7 @@ function renderCampeones(){
     : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
 }
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores campeones</h2>
-  <p class="note">Mínimo 10 partidas desde el inicio del reto. Puntaje: winrate y LP ajustados por cantidad de partidas, un extra por volumen el elo que tenía el jugador al jugarlas y un bono o descuento por KDA, daño, CS y visión según línea y clase. Enfrentar rivales más fuertes que tú suma hasta 3 puntos y mejora ese bono. Con menos de 20 partidas se suman 40 victorias y 40 derrotas ficticias; desde 20, 25 y 25. El LP por partida es una estimación.</p>
+  <p class="note">Mínimo 10 partidas desde el inicio del reto. Puntaje: winrate y LP ajustados por cantidad de partidas, un extra por volumen el elo que tenía el jugador al jugarlas y un bono o descuento por KDA, daño, CS y visión según línea y clase. Enfrentar rivales más fuertes que tú suma hasta 3 puntos y mejora ese bono. Se suman victorias y derrotas ficticias: 40 de cada una con 10 partidas, bajando de a 0,75 por partida hasta 25 desde las 30. El LP por partida es una estimación.</p>
   <div id="campBody"></div></section>`);
 
 /* ============ Detalle extra: récords, builds y hábitos ============ */
