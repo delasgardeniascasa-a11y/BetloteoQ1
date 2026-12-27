@@ -404,7 +404,7 @@ function destacadosExtra(){
 
 /* ============ Aspecto de competición ============ */
 const CD = 'https://raw.communitydragon.org/latest/plugins/';
-const cresta = t => t ? `<img class="cresta" src="${CD}rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/${t.toLowerCase()}.svg" alt="" onerror="this.remove()">` : '';
+const cresta = t => t ? `<span class="cresta"><img src="${CD}rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-${t.toLowerCase()}.png" alt="${t}" onerror="this.parentNode.remove()"></span>` : '';
 const lpTexto = p => isApex(p.tier) ? `${p.lp.toLocaleString('es-PE')} LP` : `${TIER_ES[p.tier] || 'Sin rango'} ${p.division || ''} · ${p.lp} LP`;
 const POS = {TOP:'top', JGL:'jungle', MID:'middle', ADC:'bottom', SUP:'utility'};
 const rolIcono = r => POS[r] ? `<img class="rol" src="${CD}rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-${POS[r]}.png" alt="${r}" title="${r}" onerror="this.replaceWith(this.alt)">` : '—';
@@ -452,4 +452,38 @@ destacadosExtra = function(){
     return `<details class="logro" name="logro" style="--c:${color}"><summary><small>${t}</small>${foto(r[0][0])}<b>${esc(r[0][0].name)}</b><strong>${fx(r[0][1])}</strong><u>Ver podio</u></summary><ol>${r.slice(0, 4).map(([p, v], i) => `<li onclick="openPlayer(${p.id})"><em>${i + 1}</em>${foto(p)}<span>${esc(p.name)}</span><b>${fx(v)}</b></li>`).join('')}</ol></details>`;
   })).join('');
 };
+/* ============ Encabezado ============ */
+(function(){
+  const hero = document.querySelector('#kpis').parentElement;
+  hero.classList.add('portada');
+  const aviso = [...document.querySelectorAll('main > section.card')].find(x => x.querySelector('h2 + p')?.textContent === PREMIO);
+  aviso?.remove();
+  const falta = Math.max(0, new Date(FIN) - Date.now());
+  hero.querySelector('h1').insertAdjacentHTML('beforebegin', '<div class="titular"></div>');
+  const titular = hero.querySelector('.titular');
+  titular.append(hero.querySelector('h1'), hero.querySelector('.sub'));
+  titular.insertAdjacentHTML('afterend', `<aside class="reloj"><small>${falta ? 'El reto termina en' : 'Reto terminado'}</small>
+    <div><b>${Math.floor(falta / 864e5)}</b><span>días</span><b>${Math.floor(falta / 36e5) % 24}</b><span>horas</span></div>
+    <p>Premio<strong>${esc(PREMIO)}</strong></p></aside><nav class="atajos"></nav>`);
+  ['Clasificación', 'Destacados', 'Cara a cara', 'Mejores campeones'].forEach(t => {
+    const h = [...document.querySelectorAll('main h2')].find(x => x.textContent.trim() === t);
+    if (!h) return;
+    const b = document.createElement('button');
+    b.textContent = t; b.onclick = () => h.scrollIntoView({block:'center'});
+    hero.querySelector('.atajos').append(b);
+  });
+})();
+
+/* emblema real en lugar del rombo de cada liga */
+function emblemas(){
+  document.querySelectorAll('.rank i').forEach(i => {
+    const color = i.parentElement.style.getPropertyValue('--c').trim();
+    const t = Object.keys(TIER_COLOR).find(k => TIER_COLOR[k] === color);
+    if (t) i.outerHTML = cresta(t);
+  });
+}
+const abrirConEmblema = openPlayer;
+openPlayer = function(id){ abrirConEmblema(id); emblemas(); };
+const pintarTodo = renderAll;
+renderAll = function(){ pintarTodo(); emblemas(); };
 renderAll();

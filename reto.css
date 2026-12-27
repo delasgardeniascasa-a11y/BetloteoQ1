@@ -232,3 +232,31 @@ table.stats tbody tr:nth-child(even){background:#141414}
 @media(max-width:600px){.fila-build{grid-template-columns:32px 1fr}.fila-build .build{grid-column:1/-1}}
 .logro summary>b,.logro summary>strong{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .logro small{text-transform:none;letter-spacing:0}
+
+/* ---- Emblemas del juego (el PNG trae mucho margen: se recorta el centro) ---- */
+.cresta,.grande .cresta,.chapa .cresta{display:inline-block;position:relative;overflow:hidden;flex:none;width:40px;height:30px;vertical-align:middle}
+.cresta img{position:absolute;width:385%;max-width:none;left:-142%;top:-86%}
+.grande .cresta{width:96px;height:73px}.chapa .cresta{width:32px;height:24px}
+/* ---- Portada ---- */
+.portada{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center;padding:32px;border:1px solid #262626;border-radius:18px;background:linear-gradient(115deg,#1b1d0b,#0f0f0f 45%,#0d1420)}
+.portada h1{font:800 italic clamp(34px,5vw,60px)/1.02 'Schibsted Grotesk';margin:0 0 10px}
+.reloj{border-left:4px solid #e8ff1f;background:#0a0a0acc;border-radius:12px;padding:16px 24px;min-width:240px}
+.reloj small{color:#9a9a9a;font-weight:600}
+.reloj div{display:flex;align-items:baseline;gap:6px}
+.reloj b{font:800 italic 52px 'Schibsted Grotesk';color:#e8ff1f;line-height:1.1}
+.reloj span{margin-right:12px;color:#bbb}
+.reloj p{border-top:1px solid #262626;padding-top:8px;color:#9a9a9a}.reloj strong{float:right;color:#fff}
+.atajos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.atajos button{background:#161616;border:1px solid #303030;border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600;font-size:14px}
+.atajos button:hover{border-color:#e8ff1f;color:#e8ff1f}
+.portada .kpis{grid-column:1/-1;margin:0;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{--k:#e8ff1f;background:#101010cc!important;border:0!important;border-top:3px solid var(--k)!important;border-radius:12px!important;padding:16px!important}
+.kpi:nth-child(2){--k:#35c788}.kpi:nth-child(3){--k:#ff5d6c}.kpi:nth-child(4){--k:#4aa8ff}.kpi:nth-child(5){--k:#ff9f43}.kpi:nth-child(6){--k:#c47bff}
+.kpi-v{font-family:'Schibsted Grotesk';color:var(--k)}
+.kpi-l{text-transform:none!important;letter-spacing:0!important}
+@media(max-width:700px){.portada{grid-template-columns:minmax(0,1fr);padding:18px}}
+.portada h1{background:none!important;-webkit-text-fill-color:#fff;color:#fff}
+.portada .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.portada .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.brand-mark{background:#e8ff1f!important;color:#111!important;box-shadow:none!important}
+i.m1,i.m2,i.m3{color:#111;font-style:normal;font-size:15px}
