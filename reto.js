@@ -160,9 +160,9 @@ function renderPuntos(){
   renderPers();
   const {total:bonos, semanas} = bonosSemanales();
   renderHistorial(semanas);
-  const filas = players.map(p => ({p, b:bonos.get(p.id), pts:puntosReto(p) + bonos.get(p.id)})).sort((a, b) => b.pts - a.pts);
-  $('#ptsBody').innerHTML = filas.map(({p, b, pts}, i) => `<tr><td class="num">${i + 1}</td><td>${quien(p)}</td>
-    <td class="num ${signClass(p._gain)}">${fmtSigned(p._gain)}</td><td class="num">+${b.toLocaleString('es-PE')}</td><td class="num pts ${signClass(pts)}">${pts.toLocaleString('es-PE')}</td></tr>`).join('');
+  const filas = players.map(p => ({p, b:bonos.get(p.id), r:puntosPorRendimiento(p), pts:puntosReto(p) + bonos.get(p.id) + puntosPorRendimiento(p)})).sort((a, b) => b.pts - a.pts);
+  $('#ptsBody').innerHTML = filas.map(({p, b, r, pts}, i) => `<tr><td class="num">${i + 1}</td><td>${quien(p)}</td>
+    <td class="num ${signClass(p._gain)}">${fmtSigned(p._gain)}</td><td class="num">+${b.toLocaleString('es-PE')}</td><td class="num ${signClass(r)}">${fmtSigned(r)}</td><td class="num pts ${signClass(pts)}">${pts.toLocaleString('es-PE')}</td></tr>`).join('');
 }
 
 function cruces(a, b, desde = 0){
@@ -224,7 +224,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `
   <div class="tools"><select id="vsA" class="field" aria-label="Primer jugador"></select><select id="vsB" class="field" aria-label="Segundo jugador"></select></div>
   <div id="vsBody"></div></section>
 <section class="card"><h2>Tabla por puntos</h2>
-  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>LP</th><th>Bono semanal</th><th>Total</th></tr></thead><tbody id="ptsBody"></tbody></table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>LP</th><th>Bono semanal</th><th>Rendimiento</th><th>Total</th></tr></thead><tbody id="ptsBody"></tbody></table></div>
   <h3>Historial semanal</h3>
   <p><select id="selSem" aria-label="Elegir semana" style="font:inherit;color:#111;background:#fff;border:1px solid #888;padding:6px 10px;border-radius:8px;max-width:100%"></select></p>
   <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>Puntos de la semana</th><th>Bono</th></tr></thead><tbody id="histSem"></tbody></table></div></section>`);
@@ -315,6 +315,32 @@ function bonoRendimiento(partidas){
     if (l.length) { total += puntosRendimiento(l[0][0], rol, l) * l.length; n += l.length; }
   });
   return n ? total / n : 0;
+}
+
+/* ---- Rendimiento en la tabla por puntos: todas las partidas del reto, mismas metas ----
+   En cada línea se compara lo conseguido con la suma de las metas de cada partida (según su campeón),
+   así una sola partida rara no dispara el resultado. 100 puntos por unidad, tope ±1000, desde 20 partidas. */
+function puntosPorRendimiento(p){
+  const todas = juegos(p.id).filter(x => x.length >= 12 && ROL[x[1]] && CLASES.campeones[x[0]]);
+  if (todas.length < 20) return 0;
+  let total = 0;
+  Object.entries(ROL).forEach(([pos, rol]) => {
+    const l = todas.filter(x => x[1] === pos);
+    if (!l.length) return;
+    const L = CLASES.lineas[rol], resto = 100 - L.cs - L.vision, suma = f => l.reduce((s, x) => s + f(x), 0);
+    const media = (x, f) => CLASES.campeones[x[0]].reduce((s, c) => s + f(c), 0) / CLASES.campeones[x[0]].length;
+    const meta = (x, i) => METAS[rol][i] * media(x, c => AJUSTE[c][i]);
+    const min = x => x[10] / 60;
+    const razon = {
+      kda:suma(x => x[4] + x[6]) / Math.max(1, suma(x => x[5])) / (suma(x => meta(x, 'kda')) / l.length),
+      dano:suma(x => x[8]) / suma(x => meta(x, 'dano') * min(x)),
+      cs:suma(x => x[7]) / suma(x => meta(x, 'cs') * min(x)),
+      vision:suma(x => x[9]) / suma(x => meta(x, 'vision') * min(x))};
+    const peso = {kda:suma(x => resto * media(x, c => CLASES.clases[c].kda) / 100) / l.length,
+      dano:suma(x => resto * media(x, c => CLASES.clases[c].dano) / 100) / l.length, cs:L.cs, vision:L.vision};
+    total += l.length * METRICAS.reduce((s, i) => s + 10 * (L[i] + peso[i]) / 200 * (Math.min(2, razon[i]) ** 2 - 1), 0);
+  });
+  return Math.round(limitar(total / todas.length * 100, -1000, 1000));
 }
 
 /* ---- Dificultad: elo medio de los rivales menos el elo propio en esas partidas ----
