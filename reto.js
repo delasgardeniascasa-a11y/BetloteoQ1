@@ -397,8 +397,9 @@ function rankingCampeones(){
       const bono = base * (base >= 0 ? 1 + f : 1 - f);   // 50% por cada 100 de diferencia
       const extra = extraVencidos(con);
       const fic = limitar(40 - (r.g - 10) * 0.75, 25, 40); // ficticias: 40 con 10 partidas, baja hasta 25 desde 30
-      const partes = [(r.w + fic) / (r.g + 2 * fic) * 100, 8 * Math.log10(r.g / 10), elo / 100, total / (r.g + 2 * fic) / 2 + bono + extra];
-      filas.push({p, n:c.n, bono, partes, s:r, lp:total, elo, riv:eloRivales(con),
+      const lpPts = total / (r.g + 2 * fic) / 2;
+      const partes = [(r.w + fic) / (r.g + 2 * fic) * 100, 8 * Math.log10(r.g / 10), elo / 100, lpPts + bono + extra];
+      filas.push({p, n:c.n, bono, extra, lpPts, partes, s:r, lp:total, elo, riv:eloRivales(con),
         score:partes.reduce((a, b) => a + b, 0)});
     });
   });
@@ -419,25 +420,54 @@ function movimiento(antes, f, puesto){
   if (!a) return '<span class="mov sube">nuevo</span>';
   return a === puesto ? '' : `<span class="mov ${a > puesto ? 'sube' : 'baja'}">${a > puesto ? '▲' : '▼'} ${Math.abs(a - puesto)}</span>`;
 }
-function desglose(l){
-  const nombres = ['Winrate', 'Volumen', 'Elo', 'LP, rendimiento y rivales'], max = l[0].score;
-  return `<div class="desglose"><h3>De dónde salen los puntos del top 10</h3><div class="leyenda">${nombres.map((n, i) => `<span><i class="c${i + 1}"></i>${n}</span>`).join('')}</div>${l.map(f =>
-    `<div class="fila-pts" onclick="openPlayer(${f.p.id})" title="${nombres.map((n, i) => `${n}: ${f.partes[i].toFixed(1)}`).join(', ')}"><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div><div class="apilada">${f.partes.map((v, i) => `<i class="c${i + 1}" style="width:${Math.max(0, v) / max * 100}%"></i>`).join('')}</div><b>${f.score.toFixed(1)}</b></div>`).join('')}</div>`;
+/* panel "cómo puntúa": se abre al tocar un campeón */
+let CAMP = [], campSel = null;
+const claveCamp = f => `${f.p.id}|${f.n}`;
+function fichaPuntos(f){
+  const lista = [['Winrate ajustado', f.partes[0], `${wr(f.s)} real en ${f.s.g} partidas`, '#ffa366'],
+    ['Partidas jugadas', f.partes[1], `${f.s.g} partidas con el campeón`, '#2fbf8f'],
+    ['Elo de las partidas', f.partes[2], `${eloTexto(f.elo)} de media`, '#2e8bff'],
+    ['LP ganados', f.lpPts, `${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)} LP estimados`, '#c9ced6'],
+    ['Rendimiento', f.bono, `KDA ${num(f.s.kda, 2)} · ${num(f.s.cs)} CS/min · ${num(f.s.dmg, 0)} daño/min`, '#b57bff'],
+    ['Rivales vencidos', f.extra, f.riv == null ? 'sin datos de rivales' : `rivales de ${eloTexto(f.riv)} de media`, '#ffc14d']];
+  const max = Math.max(1, ...lista.map(x => Math.abs(x[1])));
+  return `<header style="background-image:linear-gradient(transparent 10%,#101010),${fondos(f.n)}"><div><h3>${esc(f.n)}</h3><span>${esc(f.p.name)} · puesto ${CAMP.indexOf(f) + 1}</span></div><strong>${f.score.toFixed(1)}</strong></header>
+    <ul>${lista.map(([t, v, det, c]) => `<li><span>${t}<small>${det}</small></span><b class="${v < 0 ? 'down' : ''}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}</b><i><u style="width:${Math.abs(v) / max * 100}%;background:${v < 0 ? '#ff5d6c' : c}"></u></i></li>`).join('')}</ul>
+    <button class="ver-perfil" onclick="openPlayer(${f.p.id})">Ver perfil de ${esc(f.p.name)}</button>`;
+}
+function marcarCampeon(){
+  const f = CAMP.find(x => claveCamp(x) === campSel) || CAMP[0], panel = $('#campPanel');
+  if (!f || !panel) return;
+  campSel = claveCamp(f);
+  panel.innerHTML = fichaPuntos(f);
+  document.querySelectorAll('#campBody [data-camp]').forEach(e => e.classList.toggle('sel', CAMP[e.dataset.camp] === f));
+}
+function elegirCampeon(i){
+  campSel = claveCamp(CAMP[i]);
+  marcarCampeon();
+  if (matchMedia('(max-width:900px)').matches) {   // en teléfono el panel se abre encima
+    const d = $('#dlgPartida');
+    d.innerHTML = `<header class="solo-cerrar"><button class="cerrar" aria-label="Cerrar">✕</button></header><div class="camp-panel">${fichaPuntos(CAMP[i])}</div>`;
+    d.showModal();
+  }
 }
 const splash = n => `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champId(n)}_0.jpg`;
 /* Data Dragon trae un arte antiguo de Fiddlesticks: se usa el de CommunityDragon y, si falla, el anterior */
 const fondos = n => (champId(n) === 'Fiddlesticks' ? "url('https://cdn.communitydragon.org/latest/champion/9/splash-art')," : "") + `url('${splash(n)}')`;
 function renderCampeones(){
-  const todos = rankingCampeones(), top = todos, antes = puestosAntes();
-  const lp = f => `<span class="${f.lp >= 0 ? 'up' : 'down'}">${f.lp >= 0 ? '+' : ''}${Math.round(f.lp)}</span>`;
-  const carta = (f, i) => `<div class="campeon" onclick="openPlayer(${f.p.id})" style="background-image:linear-gradient(transparent 45%,#000),${fondos(f.n)}">
+  const todos = rankingCampeones(), antes = puestosAntes();
+  CAMP = todos;
+  const tocar = i => `data-camp="${i}" tabindex="0" onclick="elegirCampeon(${i})" onkeydown="if(event.key==='Enter')elegirCampeon(${i})"`;
+  const carta = (f, i) => `<div class="campeon" ${tocar(i)} style="background-image:linear-gradient(transparent 45%,#000),${fondos(f.n)}">
     <i class="m m${i + 1}">${i + 1}</i><h3>${esc(f.n)}</h3><span>${esc(f.p.name)}</span>${movimiento(antes, f, i + 1)}<div class="pts">${f.score.toFixed(1)}</div><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
-  const tabla = (l, num1) => `<div class="tw"><table class="tc"><thead><tr><th>#</th><th>Campeón</th><th>Elo medio</th><th class="hide-m">Rivales</th><th>Winrate</th><th>KDA</th><th class="hide-m">LP</th><th>Puntos</th></tr></thead><tbody>${l.map((f, i) =>
-    `<tr onclick="openPlayer(${f.p.id})"><td class="pos">${todos.indexOf(f) + 1}${movimiento(antes, f, todos.indexOf(f) + 1)}</td><td><div class="pl"><img src="${champImg(f.n)}" alt=""><div><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></div></div></td><td>${eloChip(f.elo)}</td><td class="hide-m">${eloChip(f.riv)}</td><td><b>${wr(f.s)}</b> <small>${f.s.g} PJ</small></td><td>${num(f.s.kda, 2)}</td><td class="hide-m">${lp(f)}</td><td><b>${f.score.toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const fila = f => { const i = todos.indexOf(f); return `<li ${tocar(i)}><em>${i + 1}${movimiento(antes, f, i + 1)}</em><img src="${champImg(f.n)}" alt=""><span><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></span><span class="d"><b>${wr(f.s)}</b><small>${f.s.g} PJ</small></span><span class="d kd"><b>${num(f.s.kda, 2)}</b><small>KDA</small></span><strong>${f.score.toFixed(1)}</strong></li>`; };
+  const lista = l => `<ol class="camp-lista">${l.map(fila).join('')}</ol>`;
   renderPorCampeon(todos);
-  $('#campBody').innerHTML = top.length ? `<div class="podio">${top.slice(0, 3).map(carta).join('')}</div>${desglose(top.slice(0, 10))}${top.length > 3 ? tabla(top.slice(3), 4) : ''}
-    <details class="mas"><summary>Ver el mejor campeón de cada jugador</summary>${tabla(players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean).sort((a, b) => b.score - a.score), 0)}</details>`
+  $('#campBody').innerHTML = todos.length ? `<p class="note">Toca un campeón para ver cómo se calculan sus puntos.</p><div class="camp-doble"><div><div class="podio">${todos.slice(0, 3).map(carta).join('')}</div>${lista(todos.slice(3))}
+    <details class="mas"><summary>Ver el mejor campeón de cada jugador</summary>${lista(players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean).sort((a, b) => b.score - a.score))}</details></div>
+    <aside class="camp-panel" id="campPanel" aria-live="polite"></aside></div>`
     : '<p class="note">Todavía no hay campeones con 10 partidas cargadas.</p>';
+  marcarCampeon();
 }
 document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="card"><h2>Mejores campeones</h2>
   <div id="campBody"></div></section>`);
@@ -761,12 +791,12 @@ const reloj = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const miniCampeon = n => `<img src="${champImg(n)}" alt="${esc(n)}" title="${esc(n)}">`;
 function cartaRecord(titulo, l, color){
   if (!l.length) return '';
-  const abrir = f => `onclick="verPartida('${f.id}',${f.p.id})"`, [r, ...resto] = l;
+  const abrir = f => f.id ? `onclick="verPartida('${f.id}',${f.p.id})"` : `onclick="openPlayer(${f.p.id})"`, [r, ...resto] = l;
   return `<article class="rec" style="--c:${color}"><h4>${titulo}</h4>
-    <button class="rec-top" ${abrir(r)}>${miniCampeon(r.champ)}<span><b>${r.v}</b><strong>${esc(r.p.name)}</strong><small>${r.ctx}</small></span></button>
-    <button class="rec-ver" ${abrir(r)}>Ver partida</button>
+    <button class="rec-top" ${abrir(r)}>${r.champ ? miniCampeon(r.champ) : `<img src="${icon(r.p.profileIconId)}" alt="">`}<span><b>${r.v}</b><strong>${esc(r.p.name)}</strong><small>${r.ctx}</small></span></button>
+    <button class="rec-ver" ${abrir(r)}>${r.id ? 'Ver partida' : 'Ver perfil'}</button>
     ${resto.length ? `<details><summary>Ver del 2.º al ${l.length}.º</summary>${resto.map((f, i) =>
-      `<button ${abrir(f)}><em>${i + 2}</em>${miniCampeon(f.champ)}<span>${esc(f.p.name)}<small>${f.ctx}</small></span><b>${f.v}</b></button>`).join('')}</details>` : ''}</article>`;
+      `<button ${abrir(f)}><em>${i + 2}</em>${f.champ ? miniCampeon(f.champ) : `<img src="${icon(f.p.profileIconId)}" alt="">`}<span>${esc(f.p.name)}<small>${f.ctx}</small></span><b>${f.v}</b></button>`).join('')}</details>` : ''}</article>`;
 }
 function records(){
   const ids = idDePartida();
@@ -785,7 +815,31 @@ function records(){
       n = x[2] ? 0 : n + 1; if (n > max) { max = n; fin = x; } });
     return fin && {p, max, id:ids.get(fin), champ:fin[0], v:`${max} derrotas`, ctx:`hasta el ${fechaCorta(fin[12])}`};
   }).filter(Boolean).sort((a, b) => b.max - a.max).slice(0, 4);
-  $('#verguenza').innerHTML = top('Más muertes en una partida', x => x[5], x => x[5], '#ff5d6c') + cartaRecord('Peor racha de derrotas', rachas, '#ff5d6c');
+  /* mismos filtros que partidas_con_detalle en update_ranks.py, para que el bot baje los 10 jugadores */
+  const peor = (titulo, filtro, f, texto, desempate = () => 0) => cartaRecord(titulo, todas.filter(e => filtro(e.x))
+    .sort((a, b) => f(a.x) - f(b.x) || desempate(a.x) - desempate(b.x) || a.x[12] - b.x[12]).slice(0, 4).map(e => fila(e, texto(e.x))), '#ff5d6c');
+  const miles = v => v.toLocaleString('es-PE');
+  /* tarjetas por jugador (no son de una sola partida) */
+  const porJugador = (titulo, f) => cartaRecord(titulo, players.map(p => { const r = f(p); return r && {p, ...r}; }).filter(Boolean)
+    .sort((a, b) => b.orden - a.orden).slice(0, 4), '#ff5d6c');
+  const validas = p => juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600);
+  $('#verguenza').innerHTML = top('Más muertes en una partida', x => x[5], x => x[5], '#ff5d6c')
+    + peor('Peor KDA', () => true, kda, x => `${x[4]}/${x[5]}/${x[6]}`, x => -x[5])
+    + peor('Menos daño (sin soportes, +20 min)', x => x[1] !== 'UTILITY' && x[10] >= 1200, x => x[8], x => miles(x[8]))
+    + peor('Menos CS (top, mid y ADC, +20 min)', x => ['TOP', 'MIDDLE', 'BOTTOM'].includes(x[1]) && x[10] >= 1200, x => x[7], x => x[7])
+    + peor('Menos visión (+25 min)', x => x[10] >= 1500, x => x[9], x => x[9], x => -x[10])
+    + peor('El fantasma: menos kills + asistencias (+20 min)', x => x[10] >= 1200, x => x[4] + x[6], x => `${x[4]}/${x[5]}/${x[6]}`, x => -x[5])
+    + peor('Derrota más rápida', x => !x[2], x => x[10], x => reloj(x[10]))
+    + cartaRecord('Peor racha de derrotas', rachas, '#ff5d6c')
+    + porJugador('Más muertes por partida', p => { const s = resumen(validas(p)); return s.n >= 10 && {orden:s.d, v:num(s.d), ctx:`en ${s.n} partidas`}; })
+    + porJugador('El día más negro', p => { const d = {};
+        validas(p).forEach(x => { const k = fechaCorta(x[12]); d[k] = d[k] || [0, 0]; d[k][x[2] ? 0 : 1]++; });
+        const [k, v] = Object.entries(d).sort((a, b) => b[1][1] - a[1][1])[0] || [];
+        return k && {orden:v[1], v:`${v[1]} derrotas`, ctx:`${k} · ${v[0]}V ${v[1]}D ese día`}; })
+    + porJugador('Campeón maldito (mín. 10)', p => { const c = champsDe(p.id).filter(c => c.g >= 10).sort((a, b) => a.w / a.g - b.w / b.g || b.g - a.g)[0];
+        return c && c.w / c.g < 0.5 && {orden:-c.w / c.g, champ:c.n, v:wr(c), ctx:`${esc(c.n)} · ${c.w}V ${c.g - c.w}D`}; })
+    + porJugador('El tilteado: winrate tras 2 derrotas', p => { const t = habitos(p.id).tilt;
+        return t[0] >= 10 && {orden:-t[1] / t[0], v:`${Math.round(t[1] / t[0] * 100)}%`, ctx:`${t[0]} partidas jugadas en caliente`}; });
 }
 
 /* ---- Ver una partida ---- */
@@ -807,16 +861,29 @@ function verPartida(id, pid){
 }
 
 /* ---- Noticiero ---- */
-let filtroNoti = 'todo', verNoti = 10;
+let filtroNoti = 'todo', verNoti = 9;   // 1 portada + 8
 function noticias(){
   const out = [], ids = idDePartida(), dia = t => new Date(t - 5 * 36e5).toISOString().slice(0, 10);
   const hist = players.map(p => [p, realHistory(p).sort((a, b) => a.t - b.t)]);
   const liga = e => e >= 2800 ? 2800 : Math.floor(e / 100) * 100;
-  hist.forEach(([p, h]) => h.forEach((e, i) => {
-    if (!i || liga(e.elo) === liga(h[i - 1].elo)) return;
-    const sube = e.elo > h[i - 1].elo;
-    out.push({t:e.t, tipo:'rangos', p, color:sube ? '#35c788' : '#ff5d6c', txt:`<b>${esc(p.name)}</b> ${sube ? 'subió' : 'bajó'} a ${eloShort(liga(e.elo))}`});
-  }));
+  const tierDe = e => ['IRON','BRONZE','SILVER','GOLD','PLATINUM','EMERALD','DIAMOND','MASTER'][e >= 2800 ? 7 : Math.max(0, Math.floor(e / 400))];
+  const signo = v => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v))}`;
+  const balance = l => { const w = l.filter(x => x[2]).length; return `${w}V ${l.length - w}D`; };
+  const masJugado = l => masUsado(l.map(x => x[0]))[0];
+  const partidas = new Map(players.map(p => [p, juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12])]));
+  hist.forEach(([p, h]) => {
+    let previo = h[0];   // medición del cambio de rango anterior
+    h.forEach((e, i) => {
+      if (!i || liga(e.elo) === liga(h[i - 1].elo)) return;
+      const sube = e.elo > h[i - 1].elo, desde = previo.t, l = partidas.get(p).filter(x => x[12] * 1000 > desde && x[12] * 1000 <= e.t);
+      const s = resumen(l), datos = [['Antes', eloTexto(h[i - 1].elo)], ['Ahora', eloTexto(e.elo)]];
+      if (l.length) datos.push(['Camino', balance(l)], ['KDA', num(s.kda, 2)]);
+      out.push({t:e.t, tipo:'rangos', p, color:sube ? '#35c788' : '#ff5d6c', etiqueta:sube ? 'Ascenso' : 'Descenso', emblema:tierDe(e.elo), champ:l.length ? masJugado(l) : p.champions?.[0],
+        txt:`<b>${esc(p.name)}</b> ${sube ? 'subió' : 'bajó'} a ${eloShort(liga(e.elo))}`,
+        resumen:l.length ? `${l.length} ${l.length === 1 ? 'partida' : 'partidas'} desde ${previo === h[0] ? 'el primer registro' : 'su anterior cambio de división'}. Lo que más jugó: ${esc(masJugado(l))}.` : '', datos, iconos:l.slice(-10)});
+      previo = e;
+    });
+  });
   // adelantamientos: tabla al cierre de cada día (hora de Lima)
   const dias = [...new Set(hist.flatMap(([, h]) => h.map(e => dia(e.t))))].sort(), actual = new Map();
   let antes = null;
@@ -826,28 +893,57 @@ function noticias(){
     const orden = [...actual].sort((a, b) => b[1] - a[1]).map(x => x[0]);
     if (antes) orden.forEach((p, i) => {
       const pasados = antes.includes(p) ? orden.slice(i + 1).filter(q => antes.includes(q) && antes.indexOf(q) < antes.indexOf(p)) : [];
-      if (pasados.length) out.push({t:fin, tipo:'pasos', p, color:'#ffe100', txt:`<b>${esc(p.name)}</b> pasó a ${pasados.map(q => esc(q.name)).join(' y ')} y quedó ${i + 1}.º`});
+      if (!pasados.length) return;
+      const hoy = partidas.get(p).filter(x => dia(x[12] * 1000) === d);
+      const datos = [['Puesto', `${antes.indexOf(p) + 1}.º → ${i + 1}.º`], ['Elo', eloTexto(actual.get(p))],
+        ['Ventaja', `${Math.round(actual.get(p) - actual.get(pasados[0]))} LP sobre ${esc(pasados[0].name)}`]];
+      if (hoy.length) datos.push(['Ese día', balance(hoy)]);
+      out.push({t:fin, tipo:'pasos', p, color:'#ffe100', etiqueta:'Adelantamiento', otros:pasados, champ:hoy.length ? masJugado(hoy) : p.champions?.[0],
+        txt:`<b>${esc(p.name)}</b> pasó a ${pasados.map(q => esc(q.name)).join(' y ')} y quedó ${i + 1}.º`, resumen:'', datos, iconos:hoy.slice(-10)});
     });
     antes = orden;
   });
   players.forEach(p => {
-    const l = juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12]);
+    const l = partidas.get(p), lp = lpPorPartida(p);
     let n = 0;
     l.forEach((x, i) => {
-      if (x[11] > 0) out.push({t:x[12] * 1000, tipo:'pentas', p, id:ids.get(x), color:'#b57bff', txt:`¡Pentakill de <b>${esc(p.name)}</b> con ${esc(x[0])}!`});
+      if (x[11] > 0) {
+        const min = x[10] / 60;
+        out.push({t:x[12] * 1000, tipo:'pentas', p, id:ids.get(x), color:'#b57bff', etiqueta:'Pentakill', champ:x[0],
+          txt:`¡Pentakill de <b>${esc(p.name)}</b> con ${esc(x[0])}!`,
+          resumen:`${x[2] ? 'Victoria' : 'Derrota'} en ${reloj(x[10])}${ROL[x[1]] ? ` jugando ${ROL[x[1]]}` : ''}.`,
+          datos:[['K / D / A', `${x[4]}/${x[5]}/${x[6]}`], ['Daño', x[8].toLocaleString('es-PE')], ['CS', `${x[7]} (${(x[7] / min).toFixed(1)}/min)`], ['Visión', x[9]]],
+          build:buildDe([x])});
+      }
       n = i && l[i - 1][2] === x[2] ? n + 1 : 1;
-      if (n >= 5 && (!l[i + 1] || l[i + 1][2] !== x[2])) out.push({t:x[12] * 1000, tipo:'rachas', p, id:ids.get(x), color:x[2] ? '#35c788' : '#ff5d6c',
-        txt:`<b>${esc(p.name)}</b> ${x[2] ? 'encadenó' : 'sufrió'} ${n} ${x[2] ? 'victorias' : 'derrotas'} seguidas`});
+      if (n >= 5 && (!l[i + 1] || l[i + 1][2] !== x[2])) {
+        const r = l.slice(i - n + 1, i + 1), s = resumen(r), conLp = r.filter(y => lp.has(y));
+        const datos = [['KDA', num(s.kda, 2)], ['K / D / A', `${num(s.k)} / ${num(s.d)} / ${num(s.a)}`], ['Daño/min', num(s.dmg, 0)]];
+        if (conLp.length === r.length) datos.push(['LP aprox.', signo(conLp.reduce((t, y) => t + lp.get(y).lp, 0))]);
+        out.push({t:x[12] * 1000, tipo:'rachas', p, color:x[2] ? '#35c788' : '#ff5d6c', etiqueta:x[2] ? 'Racha ganadora' : 'Mala racha', champ:masJugado(r),
+          txt:`<b>${esc(p.name)}</b> ${x[2] ? 'encadenó' : 'sufrió'} ${n} ${x[2] ? 'victorias' : 'derrotas'} seguidas`,
+          resumen:`Entre el ${fechaCorta(r[0][12])} y el ${fechaCorta(x[12])}. Lo que más jugó: ${esc(masJugado(r))}.`, datos, iconos:r.slice(-12)});
+      }
     });
   });
   return out.sort((a, b) => b.t - a.t);
 }
+function tarjetaNoticia(n, grande){
+  const foto = p => `<img src="${icon(p.profileIconId)}" alt="${esc(p.name)}" title="${esc(p.name)}">`;
+  return `<li class="nt${grande ? ' grande' : ''}" style="--c:${n.color}">
+    <div class="nt-foto"${n.champ ? ` style="background-image:linear-gradient(transparent 30%,#121212),${fondos(n.champ)}"` : ''}>
+      <span class="nt-tipo">${n.etiqueta}</span><time>${fechaCorta(n.t / 1000)}</time>
+      <div class="nt-caras">${foto(n.p)}${(n.otros || []).length ? `<i>▲</i>${n.otros.slice(0, 3).map(foto).join('')}` : ''}${n.emblema ? cresta(n.emblema) : ''}</div></div>
+    <div class="nt-txt"><h3>${n.txt}</h3>${n.resumen ? `<p>${n.resumen}</p>` : ''}
+      <dl>${n.datos.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      ${n.iconos?.length ? `<div class="nt-juegos">${n.iconos.map(x => `<span class="${x[2] ? 'v' : 'd'}" title="${esc(x[0])} ${x[4]}/${x[5]}/${x[6]} · ${x[2] ? 'victoria' : 'derrota'}">${miniCampeon(x[0])}</span>`).join('')}</div>` : ''}
+      ${n.build || ''}</div></li>`;
+}
 function pintarNoticias(){
   const l = noticias().filter(n => filtroNoti === 'todo' || n.tipo === filtroNoti);
   $('#notiFiltros').innerHTML = [['todo', 'Todo'], ['rangos', 'Rangos'], ['pasos', 'Adelantamientos'], ['pentas', 'Pentakills'], ['rachas', 'Rachas']]
-    .map(([k, t]) => `<button class="${k === filtroNoti ? 'activa' : ''}" onclick="filtroNoti='${k}';verNoti=10;pintarNoticias()">${t}</button>`).join('');
-  $('#notiLista').innerHTML = l.slice(0, verNoti).map(n => `<li style="--c:${n.color}"><button onclick="${n.id ? `verPartida('${n.id}',${n.p.id})` : `openPlayer(${n.p.id})`}">
-    <img src="${icon(n.p.profileIconId)}" alt=""><span><span>${n.txt}</span><small>${fechaCorta(n.t / 1000)}${n.id ? ' · ver partida' : ''}</small></span></button></li>`).join('') || '<li class="note">Todavía no hay noticias aquí.</li>';
+    .map(([k, t]) => `<button class="${k === filtroNoti ? 'activa' : ''}" onclick="filtroNoti='${k}';verNoti=9;pintarNoticias()">${t}</button>`).join('');
+  $('#notiLista').innerHTML = l.slice(0, verNoti).map((n, i) => tarjetaNoticia(n, !i)).join('') || '<li class="note">Todavía no hay noticias aquí.</li>';
   $('#notiMas').hidden = l.length <= verNoti;
 }
 

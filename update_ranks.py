@@ -233,6 +233,16 @@ def partidas_con_detalle(matches):
     for valor in (lambda x: x[4], lambda x: x[5], lambda x: x[6], lambda x: x[7], lambda x: x[8], lambda x: x[9],
                   lambda x: x[10], lambda x: -x[10], lambda x: (x[4] + x[6]) / max(1, x[5])):
         ver |= {f[0] for f in sorted(filas, key=lambda f: -valor(f[2]))[:4]}
+    # Salón de la vergüenza: (filtro, orden), igual que en reto.js
+    kda = lambda x: (x[4] + x[6]) / max(1, x[5])
+    for filtro, orden in (
+            (lambda x: True, lambda x: (kda(x), -x[5])),
+            (lambda x: x[1] != "UTILITY" and x[10] >= 1200, lambda x: x[8]),
+            (lambda x: x[1] in ("TOP", "MIDDLE", "BOTTOM") and x[10] >= 1200, lambda x: x[7]),
+            (lambda x: x[10] >= 1500, lambda x: (x[9], -x[10])),
+            (lambda x: x[10] >= 1200, lambda x: (x[4] + x[6], -x[5])),
+            (lambda x: not x[2], lambda x: x[10])):
+        ver |= {f[0] for f in sorted((f for f in filas if filtro(f[2])), key=lambda f: orden(f[2]))[:4]}
     por_jugador = {}
     for mid, pid, x in filas:
         por_jugador.setdefault(pid, []).append((mid, x[2]))
