@@ -545,17 +545,20 @@ document.querySelector('#dist')?.closest('article').remove();
 /* ============ Destacados con podio ============ */
 destacados = () => {};
 destacadosExtra = function(){
-  const d = new Map(players.map(p => { const j = juegos(p.id); return [p, {s:resumen(j), e:extraDe(j), h:habitos(p.id)}]; }));
+  const d = new Map(players.map(p => { const j = juegos(p.id); const c = j.filter(x => x[1] !== 'UTILITY');   // sin partidas de soporte
+    return [p, {s:resumen(j), e:extraDe(j), h:habitos(p.id), sc:resumen(c), ec:extraDe(c)}]; }));
   const S = k => p => d.get(p).s.n >= 10 ? d.get(p).s[k] : null;
   const E = k => p => d.get(p).e?.n >= 10 ? d.get(p).e[k] : null;
+  const SC = k => p => d.get(p).sc.n >= 10 ? d.get(p).sc[k] : null;   // carry: cualquier línea menos soporte
+  const EC = k => p => d.get(p).ec?.n >= 10 ? d.get(p).ec[k] : null;
   const actual = p => { const l = Object.keys(SEASON.matches).sort().reverse().map(i => SEASON.matches[i][p.id]).filter(Boolean); let n = 0; while (n < l.length && l[n][2]) n++; return n >= 3 ? n : null; };
   const semana = p => { const a = realHistory(p).filter(e => e.t <= Date.now() - 7 * 864e5).pop(); return a && p._elo > a.elo ? p._elo - a.elo : null; };
   const ent = v => Math.round(v), dec = v => v.toFixed(1);
   const grupos = [
     ['#35c788', [['Mejor winrate (mín. 5)', p => p._cg >= 5 ? p._cwr : null, v => dec(v) + '%'], ['Mejor diferencia de victorias', p => p._cg ? p._cw - p._cl : null, fmtSigned], ['Jugador de la semana', semana, v => `+${v} LP`], ['En racha ahora', actual, v => v + ' seguidas'], ['Racha histórica', p => d.get(p).h.mejor || null, ent]]],
     ['#ffa366', [['Elo más alto del reto', p => p._pts.length > 1 ? p._peak.y : null, eloShort], ['Más cerca de subir', p => p.lp < 100 && p._elo < 2800 ? 100 - p.lp : null, v => v + ' LP', true], ['Mayor caída de LP', p => p._gain < 0 ? p._gain : null, fmtSigned, true], ['Más partidas', p => p._cg || null, ent]]],
-    ['#ff5d6c', [['Mejor KDA', S('kda'), v => v.toFixed(2)], ['Más asesinatos', S('k'), dec], ['Menos muertes', S('d'), dec, true], ['Más daño por minuto', S('dmg'), ent], ['Más solo kills', E('solo'), dec], ['Más primeras sangres', E('fb'), v => ent(v) + '%'], ['Más dobles', E('dobles'), ent], ['Más triples', E('triples'), ent], ['Más cuádruples', E('quadras'), ent], ['Más pentakills', S('penta'), ent]]],
-    ['#ff9f43', [['Más CS por minuto', S('cs'), dec], ['Más oro por minuto', E('oro'), ent], ['Más daño recibido', E('tanque'), ent], ['Más daño a objetivos', E('obj'), ent]]],
+    ['#ff5d6c', [['Mejor KDA', S('kda'), v => v.toFixed(2)], ['Más asesinatos', SC('k'), dec], ['Menos muertes', S('d'), dec, true], ['Más daño por minuto', SC('dmg'), ent], ['Más solo kills', EC('solo'), dec], ['Más primeras sangres', EC('fb'), v => ent(v) + '%'], ['Más dobles', E('dobles'), ent], ['Más triples', E('triples'), ent], ['Más cuádruples', E('quadras'), ent], ['Más pentakills', S('penta'), ent]]],
+    ['#ff9f43', [['Más CS por minuto', SC('cs'), dec], ['Más oro por minuto', EC('oro'), ent], ['Más daño recibido', E('tanque'), ent], ['Más daño a objetivos', E('obj'), ent]]],
     ['#4aa8ff', [['Más asistencias', S('a'), dec], ['Mejor visión', S('vis'), dec], ['Más wards puestos', E('wp'), dec], ['Más wards destruidos', E('wk'), dec]]]];
   const foto = p => `<img src="${icon(p.profileIconId)}" alt="">`;
   $('#highlights').innerHTML = grupos.flatMap(([color, lista]) => lista.map(([t, f, fx, menor]) => {
@@ -728,6 +731,7 @@ etiquetar();
  ['#semBody', 'Puntos ganados por subir desde el lunes. No incluye rendimiento.'],
  ['#campBody', '<b>Puntos = winrate + partidas jugadas + elo + LP ganados + rendimiento + rivales vencidos.</b> Se necesitan 10 partidas con el campeón. El rendimiento compara tu KDA, daño, farmeo y visión con metas fijas según rol y campeón.'],
  ['#porCampBody', 'Mismo puntaje que en Mejores campeones, comparando a quienes usan el mismo campeón.'],
+ ['#highlights', 'Asesinatos, daño por minuto, primeras sangres, solo kills, CS y oro por minuto no cuentan las partidas de soporte (mínimo 10 partidas en otras líneas).'],
  ['#persTabla', 'Ordenada por winrate; en caso de empate, va primero quien jugó más.']
 ].forEach(([id, texto]) => {
   const e = $(id);
