@@ -755,12 +755,25 @@ function tarjeta(titulo, filas, color){
   return `<details class="logro" name="logro" style="--c:${color}"><summary><small>${titulo}</small>${foto(r.p)}<b>${esc(r.nombre || r.p.name)}</b><strong>${r.v}</strong><em class="ctx">${esc(r.ctx)}</em><u>Ver podio</u></summary><ol>${filas.slice(0, 4).map((f, i) =>
     `<li onclick="openPlayer(${f.p.id})"><em>${i + 1}</em>${foto(f.p)}<span>${esc(f.nombre || f.p.name)}<small class="ctx">${esc(f.ctx)}</small></span><b>${f.v}</b></li>`).join('')}</ol></details>`;
 }
+const idDePartida = () => new Map(Object.entries(SEASON.matches).flatMap(([id, m]) => Object.values(m).map(x => [x, id])));
+const fechaCorta = t => new Date(t * 1000).toLocaleDateString('es-PE', {day:'numeric', month:'short', timeZone:'America/Lima'});
+const reloj = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const miniCampeon = n => `<img src="${champImg(n)}" alt="${esc(n)}" title="${esc(n)}">`;
+function cartaRecord(titulo, l, color){
+  if (!l.length) return '';
+  const abrir = f => `onclick="verPartida('${f.id}',${f.p.id})"`, [r, ...resto] = l;
+  return `<article class="rec" style="--c:${color}"><h4>${titulo}</h4>
+    <button class="rec-top" ${abrir(r)}>${miniCampeon(r.champ)}<span><b>${r.v}</b><strong>${esc(r.p.name)}</strong><small>${r.ctx}</small></span></button>
+    <button class="rec-ver" ${abrir(r)}>Ver partida</button>
+    ${resto.length ? `<details><summary>Ver del 2.º al ${l.length}.º</summary>${resto.map((f, i) =>
+      `<button ${abrir(f)}><em>${i + 2}</em>${miniCampeon(f.champ)}<span>${esc(f.p.name)}<small>${f.ctx}</small></span><b>${f.v}</b></button>`).join('')}</details>` : ''}</article>`;
+}
 function records(){
-  const todas = players.flatMap(p => juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).map(x => ({p, x})));   // sin remakes
-  const fecha = x => new Date(x[12] * 1000).toLocaleDateString('es-PE', {day:'numeric', month:'short', timeZone:'America/Lima'});
-  const reloj = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const top = (titulo, f, texto, color, menor) => tarjeta(titulo, [...todas].sort((a, b) => (menor ? f(a.x) - f(b.x) : f(b.x) - f(a.x)) || a.x[12] - b.x[12])
-    .slice(0, 4).map(({p, x}) => ({p, v:texto(x), ctx:`${x[0]} · ${fecha(x)} · ${x[2] ? 'victoria' : 'derrota'}`})), color);
+  const ids = idDePartida();
+  const todas = players.flatMap(p => juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).map(x => ({p, x, id:ids.get(x)})));   // sin remakes
+  const fila = ({p, x, id}, v) => ({p, id, v, champ:x[0], ctx:`${esc(x[0])} · ${fechaCorta(x[12])} · ${x[2] ? 'victoria' : 'derrota'}`});
+  const top = (titulo, f, texto, color, menor) => cartaRecord(titulo, [...todas].sort((a, b) => (menor ? f(a.x) - f(b.x) : f(b.x) - f(a.x)) || a.x[12] - b.x[12])
+    .slice(0, 4).map(e => fila(e, texto(e.x))), color);
   const kda = x => (x[4] + x[6]) / Math.max(1, x[5]);
   $('#records').innerHTML = top('Más asesinatos', x => x[4], x => x[4], '#35c788') + top('Mejor KDA', kda, x => `${x[4]}/${x[5]}/${x[6]}`, '#35c788')
     + top('Más asistencias', x => x[6], x => x[6], '#4aa8ff') + top('Más daño', x => x[8], x => x[8].toLocaleString('es-PE'), '#ffa366')
@@ -770,10 +783,74 @@ function records(){
     let n = 0, max = 0, fin = null;
     juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12]).forEach(x => {
       n = x[2] ? 0 : n + 1; if (n > max) { max = n; fin = x; } });
-    return {p, max, v:`${max} derrotas`, ctx:fin ? `hasta el ${fecha(fin)}` : ''};
-  }).filter(r => r.max).sort((a, b) => b.max - a.max);
-  $('#verguenza').innerHTML = top('Más muertes en una partida', x => x[5], x => x[5], '#ff5d6c') + tarjeta('Peor racha de derrotas', rachas, '#ff5d6c');
+    return fin && {p, max, id:ids.get(fin), champ:fin[0], v:`${max} derrotas`, ctx:`hasta el ${fechaCorta(fin[12])}`};
+  }).filter(Boolean).sort((a, b) => b.max - a.max).slice(0, 4);
+  $('#verguenza').innerHTML = top('Más muertes en una partida', x => x[5], x => x[5], '#ff5d6c') + cartaRecord('Peor racha de derrotas', rachas, '#ff5d6c');
 }
+
+/* ---- Ver una partida ---- */
+document.body.insertAdjacentHTML('beforeend', '<dialog id="dlgPartida" aria-label="Detalle de la partida"></dialog>');
+$('#dlgPartida').addEventListener('click', e => { if (e.target.id === 'dlgPartida' || e.target.closest('.cerrar')) $('#dlgPartida').close(); });
+function verPartida(id, pid){
+  const m = SEASON.matches[id], d = SEASON.duelos?.[id], yo = m?.[pid], p = byId(pid); if (!yo) return;
+  const objeto = i => i ? `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="">` : '<i></i>';
+  const equipo = t => { const l = d.p.filter(q => q[2] === t);
+    return `<h4 class="${l[0]?.[3] ? 'gano' : 'perdio'}">${l[0]?.[3] ? 'Victoria' : 'Derrota'}${t === yo[3] ? ` · equipo de ${esc(p.name)}` : ' · rivales'}</h4>${l.map(q =>
+      `<div class="jug ${q[1] === yo[0] && t === yo[3] ? 'yo' : ''}">${miniCampeon(q[1])}<span><b>${esc(q[0])}</b><small>${q[7]} CS · ${q[8].toLocaleString('es-PE')} daño · ${(q[9] / 1000).toFixed(1)}k oro</small></span><strong>${q[4]}/${q[5]}/${q[6]}</strong><div class="objs">${q[10].map(objeto).join('')}</div></div>`).join('')}`; };
+  const rangos = rangosDe(yo).filter(e => e >= 0);
+  const sinDetalle = () => `${Object.entries(m).map(([q, x]) => `<div class="jug yo">${miniCampeon(x[0])}<span><b>${esc(byId(+q)?.name || '?')}</b><small>${x[7]} CS · ${x[8].toLocaleString('es-PE')} daño · ${x[9]} visión</small></span><strong>${x[4]}/${x[5]}/${x[6]}</strong></div>`).join('')}
+    ${rangos.length ? `<p class="note">Rango medio de los rivales: ${eloShort(rangos.reduce((a, b) => a + b, 0) / rangos.length)}.</p>` : ''}
+    <p class="note">Los 10 jugadores y sus objetos aparecerán cuando el bot descargue el detalle de esta partida.</p>`;
+  $('#dlgPartida').innerHTML = `<header><div><h3>${yo[2] ? 'Victoria' : 'Derrota'} de ${esc(p.name)}</h3><small>${fechaCorta(yo[12])} · ${reloj(yo[10])}</small></div><button class="cerrar" aria-label="Cerrar">✕</button></header>
+    ${d ? equipo(yo[3]) + equipo(yo[3] === 100 ? 200 : 100) : sinDetalle()}`;
+  $('#dlgPartida').showModal();
+}
+
+/* ---- Noticiero ---- */
+let filtroNoti = 'todo', verNoti = 10;
+function noticias(){
+  const out = [], ids = idDePartida(), dia = t => new Date(t - 5 * 36e5).toISOString().slice(0, 10);
+  const hist = players.map(p => [p, realHistory(p).sort((a, b) => a.t - b.t)]);
+  const liga = e => e >= 2800 ? 2800 : Math.floor(e / 100) * 100;
+  hist.forEach(([p, h]) => h.forEach((e, i) => {
+    if (!i || liga(e.elo) === liga(h[i - 1].elo)) return;
+    const sube = e.elo > h[i - 1].elo;
+    out.push({t:e.t, tipo:'rangos', p, color:sube ? '#35c788' : '#ff5d6c', txt:`<b>${esc(p.name)}</b> ${sube ? 'subió' : 'bajó'} a ${eloShort(liga(e.elo))}`});
+  }));
+  // adelantamientos: tabla al cierre de cada día (hora de Lima)
+  const dias = [...new Set(hist.flatMap(([, h]) => h.map(e => dia(e.t))))].sort(), actual = new Map();
+  let antes = null;
+  dias.forEach(d => {
+    let fin = 0;
+    hist.forEach(([p, h]) => h.filter(e => dia(e.t) === d).forEach(e => { actual.set(p, e.elo); fin = Math.max(fin, e.t); }));
+    const orden = [...actual].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    if (antes) orden.forEach((p, i) => {
+      const pasados = antes.includes(p) ? orden.slice(i + 1).filter(q => antes.includes(q) && antes.indexOf(q) < antes.indexOf(p)) : [];
+      if (pasados.length) out.push({t:fin, tipo:'pasos', p, color:'#ffe100', txt:`<b>${esc(p.name)}</b> pasó a ${pasados.map(q => esc(q.name)).join(' y ')} y quedó ${i + 1}.º`});
+    });
+    antes = orden;
+  });
+  players.forEach(p => {
+    const l = juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12]);
+    let n = 0;
+    l.forEach((x, i) => {
+      if (x[11] > 0) out.push({t:x[12] * 1000, tipo:'pentas', p, id:ids.get(x), color:'#b57bff', txt:`¡Pentakill de <b>${esc(p.name)}</b> con ${esc(x[0])}!`});
+      n = i && l[i - 1][2] === x[2] ? n + 1 : 1;
+      if (n >= 5 && (!l[i + 1] || l[i + 1][2] !== x[2])) out.push({t:x[12] * 1000, tipo:'rachas', p, id:ids.get(x), color:x[2] ? '#35c788' : '#ff5d6c',
+        txt:`<b>${esc(p.name)}</b> ${x[2] ? 'encadenó' : 'sufrió'} ${n} ${x[2] ? 'victorias' : 'derrotas'} seguidas`});
+    });
+  });
+  return out.sort((a, b) => b.t - a.t);
+}
+function pintarNoticias(){
+  const l = noticias().filter(n => filtroNoti === 'todo' || n.tipo === filtroNoti);
+  $('#notiFiltros').innerHTML = [['todo', 'Todo'], ['rangos', 'Rangos'], ['pasos', 'Adelantamientos'], ['pentas', 'Pentakills'], ['rachas', 'Rachas']]
+    .map(([k, t]) => `<button class="${k === filtroNoti ? 'activa' : ''}" onclick="filtroNoti='${k}';verNoti=10;pintarNoticias()">${t}</button>`).join('');
+  $('#notiLista').innerHTML = l.slice(0, verNoti).map(n => `<li style="--c:${n.color}"><button onclick="${n.id ? `verPartida('${n.id}',${n.p.id})` : `openPlayer(${n.p.id})`}">
+    <img src="${icon(n.p.profileIconId)}" alt=""><span><span>${n.txt}</span><small>${fechaCorta(n.t / 1000)}${n.id ? ' · ver partida' : ''}</small></span></button></li>`).join('') || '<li class="note">Todavía no hay noticias aquí.</li>';
+  $('#notiMas').hidden = l.length <= verNoti;
+}
+
 function duos(){
   const n = players.map(p => [p, new Map(juegos(p.id).filter(x => x[10] >= 600).map(x => [x[12], x]))]), l = [];
   n.forEach(([p, mias], i) => n.slice(i + 1).forEach(([q, otras]) => {
@@ -785,9 +862,9 @@ function duos(){
   $('#duos').innerHTML = tarjeta('Mejor dúo', l, '#35c788') + tarjeta('Peor dúo', [...l].reverse(), '#ff5d6c');
 }
 ($('#highlights').nextElementSibling?.classList.contains('como') ? $('#highlights').nextElementSibling : $('#highlights')).insertAdjacentHTML('afterend',
-  `<h3 class="sub-d">Récords de una partida</h3><div class="hl" id="records"></div>
-   <h3 class="sub-d">Salón de la vergüenza</h3><div class="hl" id="verguenza"></div>
+  `<h3 class="sub-d">Récords de una partida</h3><div id="records"></div>
+   <h3 class="sub-d">Salón de la vergüenza</h3><div id="verguenza"></div>
    <h3 class="sub-d">Mejor y peor dúo</h3><div class="hl" id="duos"></div>
    <p class="note como">Dúos: winrate en el mismo equipo, con al menos 5 partidas juntos. Todo cuenta solo partidas del reto, sin remakes.</p>`);
 const extrasDestacados = destacadosExtra;
-destacadosExtra = function(){ extrasDestacados(); ponerApodos(); records(); duos(); };
+destacadosExtra = function(){ extrasDestacados(); ponerApodos(); records(); duos(); pintarNoticias(); };

@@ -224,6 +224,31 @@ def extras(x):
             r[0]["selections"][0]["perk"] if r else 0, r[1]["style"] if len(r) > 1 else 0,
             x.get("wardsPlaced", 0), x.get("wardsKilled", 0)]
 
+def partidas_con_detalle(matches):
+    """Partidas que la web deja abrir: récords, rachas y pentakills (mismos criterios que reto.js)."""
+    filas = [(mid, pid, x) for mid, r in matches.items() for pid, x in r.items()
+             if len(x) >= 13 and x[12] >= INICIO_RETO and x[10] >= 600]
+    filas.sort(key=lambda f: f[2][12])
+    ver = {mid for mid, _, x in filas if x[11] > 0}
+    for valor in (lambda x: x[4], lambda x: x[5], lambda x: x[6], lambda x: x[7], lambda x: x[8], lambda x: x[9],
+                  lambda x: x[10], lambda x: -x[10], lambda x: (x[4] + x[6]) / max(1, x[5])):
+        ver |= {f[0] for f in sorted(filas, key=lambda f: -valor(f[2]))[:4]}
+    por_jugador = {}
+    for mid, pid, x in filas:
+        por_jugador.setdefault(pid, []).append((mid, x[2]))
+    for l in por_jugador.values():
+        n, peor = 0, (0, None)
+        for i, (mid, gano) in enumerate(l):
+            n = n + 1 if i and l[i - 1][1] == gano else 1
+            if not gano and n > peor[0]:
+                peor = (n, mid)
+            if n >= 5 and (i + 1 == len(l) or l[i + 1][1] != gano):
+                ver.add(mid)
+        if peor[1]:
+            ver.add(peor[1])
+    return ver
+
+
 def update_season(players, api_key):
     """Acumula las SoloQ de la temporada: campeón, rol, resultado y equipo de cada participante."""
     data = json.loads(SEASON_FILE.read_text(encoding="utf-8")) if SEASON_FILE.exists() else {}
@@ -279,7 +304,8 @@ def update_season(players, api_key):
     # marcador completo (10 jugadores) de las partidas donde coinciden participantes
     duelos = data.setdefault("duelos", {})
     try:
-        for mid in [m for m, r in matches.items() if len(r) >= 2 and m not in duelos][:300]:
+        ver = partidas_con_detalle(matches)
+        for mid in [m for m, r in matches.items() if (len(r) >= 2 or m in ver) and m not in duelos][:300]:
             info = fetch_json(f"https://{host}/lol/match/v5/matches/{mid}", api_key)["info"]
             duelos[mid] = {"t": info["gameCreation"], "s": info["gameDuration"], "p": [
                 [x.get("riotIdGameName", "?"), x["championName"], x["teamId"], int(x["win"]), x["kills"], x["deaths"], x["assists"],
