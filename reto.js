@@ -737,3 +737,57 @@ etiquetar();
   const e = $(id);
   if (e) (e.closest('.tw') || e).insertAdjacentHTML('afterend', `<p class="note como">${texto}</p>`);
 });
+
+/* ============ Destacados: apodos, récords de una partida, vergüenza y dúos ============ */
+const APODOS = {'Más asesinatos':'El carnicero', 'Menos muertes':'El intocable', 'Más daño por minuto':'El cañón', 'Más solo kills':'El duelista',
+  'Más primeras sangres':'El madrugador', 'Más CS por minuto':'El farmeador', 'Más oro por minuto':'El magnate', 'Más daño recibido':'El saco de boxeo',
+  'Más daño a objetivos':'El demoledor', 'Mejor visión':'El vigilante', 'Más wards destruidos':'El apagaluces', 'Más partidas':'El viciado',
+  'Mayor caída de LP':'El paracaidista'};
+function ponerApodos(){
+  document.querySelectorAll('#highlights summary small').forEach(s => {
+    const a = APODOS[s.textContent];
+    if (a) s.insertAdjacentHTML('beforeend', `<i class="apodo">${a}</i>`);
+  });
+}
+function tarjeta(titulo, filas, color){
+  if (!filas.length) return '';
+  const foto = p => `<img src="${icon(p.profileIconId)}" alt="">`, r = filas[0];
+  return `<details class="logro" name="logro" style="--c:${color}"><summary><small>${titulo}</small>${foto(r.p)}<b>${esc(r.nombre || r.p.name)}</b><strong>${r.v}</strong><em class="ctx">${esc(r.ctx)}</em><u>Ver podio</u></summary><ol>${filas.slice(0, 4).map((f, i) =>
+    `<li onclick="openPlayer(${f.p.id})"><em>${i + 1}</em>${foto(f.p)}<span>${esc(f.nombre || f.p.name)}<small class="ctx">${esc(f.ctx)}</small></span><b>${f.v}</b></li>`).join('')}</ol></details>`;
+}
+function records(){
+  const todas = players.flatMap(p => juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).map(x => ({p, x})));   // sin remakes
+  const fecha = x => new Date(x[12] * 1000).toLocaleDateString('es-PE', {day:'numeric', month:'short', timeZone:'America/Lima'});
+  const reloj = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const top = (titulo, f, texto, color, menor) => tarjeta(titulo, [...todas].sort((a, b) => (menor ? f(a.x) - f(b.x) : f(b.x) - f(a.x)) || a.x[12] - b.x[12])
+    .slice(0, 4).map(({p, x}) => ({p, v:texto(x), ctx:`${x[0]} · ${fecha(x)} · ${x[2] ? 'victoria' : 'derrota'}`})), color);
+  const kda = x => (x[4] + x[6]) / Math.max(1, x[5]);
+  $('#records').innerHTML = top('Más asesinatos', x => x[4], x => x[4], '#35c788') + top('Mejor KDA', kda, x => `${x[4]}/${x[5]}/${x[6]}`, '#35c788')
+    + top('Más asistencias', x => x[6], x => x[6], '#4aa8ff') + top('Más daño', x => x[8], x => x[8].toLocaleString('es-PE'), '#ffa366')
+    + top('Más CS', x => x[7], x => x[7], '#ffa366') + top('Más visión', x => x[9], x => x[9], '#4aa8ff')
+    + top('Partida más larga', x => x[10], x => reloj(x[10]), '#ff9f43') + top('Partida más corta', x => x[10], x => reloj(x[10]), '#ff9f43', true);
+  const rachas = players.map(p => {
+    let n = 0, max = 0, fin = null;
+    juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12]).forEach(x => {
+      n = x[2] ? 0 : n + 1; if (n > max) { max = n; fin = x; } });
+    return {p, max, v:`${max} derrotas`, ctx:fin ? `hasta el ${fecha(fin)}` : ''};
+  }).filter(r => r.max).sort((a, b) => b.max - a.max);
+  $('#verguenza').innerHTML = top('Más muertes en una partida', x => x[5], x => x[5], '#ff5d6c') + tarjeta('Peor racha de derrotas', rachas, '#ff5d6c');
+}
+function duos(){
+  const n = players.map(p => [p, new Map(juegos(p.id).filter(x => x[10] >= 600).map(x => [x[12], x]))]), l = [];
+  n.forEach(([p, mias], i) => n.slice(i + 1).forEach(([q, otras]) => {
+    let g = 0, w = 0;
+    mias.forEach((x, t) => { const y = otras.get(t); if (y && y[3] === x[3]) { g++; w += x[2]; } });
+    if (g >= 5) l.push({p, nombre:`${p.name} + ${q.name}`, g, wr:w / g, v:`${Math.round(w / g * 100)}%`, ctx:`${w}V ${g - w}D juntos`});
+  }));
+  l.sort((a, b) => b.wr - a.wr || b.g - a.g);
+  $('#duos').innerHTML = tarjeta('Mejor dúo', l, '#35c788') + tarjeta('Peor dúo', [...l].reverse(), '#ff5d6c');
+}
+($('#highlights').nextElementSibling?.classList.contains('como') ? $('#highlights').nextElementSibling : $('#highlights')).insertAdjacentHTML('afterend',
+  `<h3 class="sub-d">Récords de una partida</h3><div class="hl" id="records"></div>
+   <h3 class="sub-d">Salón de la vergüenza</h3><div class="hl" id="verguenza"></div>
+   <h3 class="sub-d">Mejor y peor dúo</h3><div class="hl" id="duos"></div>
+   <p class="note como">Dúos: winrate en el mismo equipo, con al menos 5 partidas juntos. Todo cuenta solo partidas del reto, sin remakes.</p>`);
+const extrasDestacados = destacadosExtra;
+destacadosExtra = function(){ extrasDestacados(); ponerApodos(); records(); duos(); };

@@ -335,3 +335,8 @@ i.m.m1{background:var(--primero);color:#111;box-shadow:0 0 0 3px #ffe10040,0 0 1
   .card .tw:not(:has(table.stats)){margin:0!important;padding:0!important}
 }
 .como{margin:10px 2px 18px;font-size:13.5px;line-height:1.55;color:#a8a8a8;max-width:75ch}.como b{color:#f4f4f4}
+.apodo{display:block;font-style:normal;font-weight:700;color:var(--c);margin-top:3px}
+.ctx{display:block;font:400 12px var(--font);font-style:normal;color:#9a9a9a}
+.sub-d{margin:30px 0 12px;color:#ffa366}
+#verguenza .logro li:first-child,#verguenza .logro li:first-child *{color:#ff5d6c}
+.logro summary .ctx{grid-column:1/-1}.logro li span{min-width:0}
