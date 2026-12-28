@@ -393,7 +393,16 @@ i.m.m1{background:var(--primero);color:#111;box-shadow:0 0 0 3px #ffe10040,0 0 1
 .noti .nt-caras i~img{width:34px;height:34px;border-color:#555}
 .nt-caras i{font-style:normal;color:var(--c)}
 .noti .nt-caras .cresta{margin-left:auto;display:block}
-.noti .nt-caras .cresta img{width:64px;height:64px;border:0}
+.noti .nt-caras .cresta{width:128px;height:98px}
+.noti .cresta img{position:absolute;width:385%;height:auto;max-width:none;left:-142%;top:-86%;border:0;border-radius:0}
+.noti .nt-txt h3 .cresta{display:inline-block;width:46px;height:35px;margin:0 2px}
+.noti .medalla{display:flex;align-items:center;gap:6px}
+.noti .medalla .cresta{display:inline-block;width:36px;height:28px}
+.noti li.nt h3 .nw{display:inline;white-space:nowrap}
+.nt-pie{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#1b1b1b;font-weight:700;font-size:13px;border-bottom:1px solid #262626}
+.noti .nt-pie img{width:28px;height:28px;border-radius:7px}
+.nt.grande .nt-pie{grid-column:1;grid-row:2}
+.nt.grande .nt-foto{grid-column:1;grid-row:1}.nt.grande .nt-txt{grid-column:2;grid-row:1/span 2}
 .nt-txt{padding:10px 14px 14px}
 .nt-txt h3{margin:0;font:700 18px/1.3 'Schibsted Grotesk'}
 .nt-txt p{margin:6px 0 0;font-size:13.5px;color:#b5b5b5;line-height:1.5}
@@ -404,7 +413,7 @@ i.m.m1{background:var(--primero);color:#111;box-shadow:0 0 0 3px #ffe10040,0 0 1
 .noti .nt-juegos img{width:28px;height:28px;border-radius:7px;display:block}
 .nt-juegos span{display:block;border-bottom:3px solid #35c788;padding-bottom:2px}.nt-juegos span.d{border-color:#ff5d6c}
 .nt-txt .build{margin-top:10px}
-.noti li.nt.grande{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.noti li.nt.grande{grid-column:1/-1;display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 .nt.grande .nt-foto{min-height:300px}
 .nt.grande h3{font-size:26px}.nt.grande .nt-txt{padding:20px;align-self:center}
 @media(max-width:800px){.noti li.nt.grande{display:block}.nt.grande .nt-foto{min-height:190px}.nt.grande h3{font-size:20px}.nt.grande .nt-txt{padding:12px 14px 14px}}

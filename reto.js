@@ -870,16 +870,19 @@ function noticias(){
   const signo = v => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v))}`;
   const balance = l => { const w = l.filter(x => x[2]).length; return `${w}V ${l.length - w}D`; };
   const masJugado = l => masUsado(l.map(x => x[0]))[0];
+  const marca = x => `${esc(x[0])} · ${x[4]}/${x[5]}/${x[6]}`;
+  const medalla = e => `<span class="medalla">${cresta(tierDe(e))}${eloTexto(e)}</span>`;
   const partidas = new Map(players.map(p => [p, juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12])]));
   hist.forEach(([p, h]) => {
     let previo = h[0];   // medición del cambio de rango anterior
     h.forEach((e, i) => {
       if (!i || liga(e.elo) === liga(h[i - 1].elo)) return;
       const sube = e.elo > h[i - 1].elo, desde = previo.t, l = partidas.get(p).filter(x => x[12] * 1000 > desde && x[12] * 1000 <= e.t);
-      const s = resumen(l), datos = [['Antes', eloTexto(h[i - 1].elo)], ['Ahora', eloTexto(e.elo)]];
+      const s = resumen(l), datos = [['Antes', medalla(h[i - 1].elo)], ['Ahora', medalla(e.elo)]];
+      const clave = [...partidas.get(p)].reverse().find(x => x[12] * 1000 <= e.t && !!x[2] === sube);
       if (l.length) datos.push(['Camino', balance(l)], ['KDA', num(s.kda, 2)]);
-      out.push({t:e.t, tipo:'rangos', p, color:sube ? '#35c788' : '#ff5d6c', etiqueta:sube ? 'Ascenso' : 'Descenso', emblema:tierDe(e.elo), champ:l.length ? masJugado(l) : p.champions?.[0],
-        txt:`<b>${esc(p.name)}</b> ${sube ? 'subió' : 'bajó'} a ${eloShort(liga(e.elo))}`,
+      out.push({t:e.t, tipo:'rangos', p, color:sube ? '#35c788' : '#ff5d6c', etiqueta:sube ? 'Ascenso' : 'Descenso', emblema:tierDe(e.elo), champ:clave ? clave[0] : p.champions?.[0], pie:clave ? `${sube ? 'Subió' : 'Bajó'} con ${marca(clave)}` : '',
+        txt:`<b>${esc(p.name)}</b> ${sube ? 'subió' : 'bajó'} a ${cresta(tierDe(e.elo))}<span class="nw">${liga(e.elo) >= 2800 ? 'Maestro' : eloTexto(liga(e.elo))}</span>`,
         resumen:l.length ? `${l.length} ${l.length === 1 ? 'partida' : 'partidas'} desde ${previo === h[0] ? 'el primer registro' : 'su anterior cambio de división'}. Lo que más jugó: ${esc(masJugado(l))}.` : '', datos, iconos:l.slice(-10)});
       previo = e;
     });
@@ -895,11 +898,13 @@ function noticias(){
       const pasados = antes.includes(p) ? orden.slice(i + 1).filter(q => antes.includes(q) && antes.indexOf(q) < antes.indexOf(p)) : [];
       if (!pasados.length) return;
       const hoy = partidas.get(p).filter(x => dia(x[12] * 1000) === d);
-      const datos = [['Puesto', `${antes.indexOf(p) + 1}.º → ${i + 1}.º`], ['Elo', eloTexto(actual.get(p))],
+      const gano = [...hoy].reverse().find(x => x[2]);
+      const clave = gano || [...partidas.get(p)].reverse().find(x => x[2] && x[12] * 1000 <= fin);
+      const datos = [['Puesto', `${antes.indexOf(p) + 1}.º → ${i + 1}.º`], ['Elo', medalla(actual.get(p))],
         ['Ventaja', `${Math.round(actual.get(p) - actual.get(pasados[0]))} LP sobre ${esc(pasados[0].name)}`]];
       if (hoy.length) datos.push(['Ese día', balance(hoy)]);
-      out.push({t:fin, tipo:'pasos', p, color:'#ffe100', etiqueta:'Adelantamiento', otros:pasados, champ:hoy.length ? masJugado(hoy) : p.champions?.[0],
-        txt:`<b>${esc(p.name)}</b> pasó a ${pasados.map(q => esc(q.name)).join(' y ')} y quedó ${i + 1}.º`, resumen:'', datos, iconos:hoy.slice(-10)});
+      out.push({t:fin, tipo:'pasos', p, color:'#ffe100', etiqueta:'Adelantamiento', otros:pasados, emblema:tierDe(actual.get(p)), champ:clave ? clave[0] : p.champions?.[0], pie:gano ? `Ganó con ${marca(gano)}` : clave ? `Su última victoria: ${marca(clave)}` : '',
+        txt:`<b>${esc(p.name)}</b> pasó a ${pasados.map(q => esc(q.name)).join(' y ')} y quedó ${i + 1}.º`, resumen:gano ? '' : 'No ganó partidas ese día: subió de puesto porque el otro perdió LP.', datos, iconos:hoy.slice(-10)});
     });
     antes = orden;
   });
@@ -911,6 +916,7 @@ function noticias(){
         const min = x[10] / 60;
         out.push({t:x[12] * 1000, tipo:'pentas', p, id:ids.get(x), color:'#b57bff', etiqueta:'Pentakill', champ:x[0],
           txt:`¡Pentakill de <b>${esc(p.name)}</b> con ${esc(x[0])}!`,
+          pie:`Con ${marca(x)}`,
           resumen:`${x[2] ? 'Victoria' : 'Derrota'} en ${reloj(x[10])}${ROL[x[1]] ? ` jugando ${ROL[x[1]]}` : ''}.`,
           datos:[['K / D / A', `${x[4]}/${x[5]}/${x[6]}`], ['Daño', x[8].toLocaleString('es-PE')], ['CS', `${x[7]} (${(x[7] / min).toFixed(1)}/min)`], ['Visión', x[9]]],
           build:buildDe([x])});
@@ -920,7 +926,7 @@ function noticias(){
         const r = l.slice(i - n + 1, i + 1), s = resumen(r), conLp = r.filter(y => lp.has(y));
         const datos = [['KDA', num(s.kda, 2)], ['K / D / A', `${num(s.k)} / ${num(s.d)} / ${num(s.a)}`], ['Daño/min', num(s.dmg, 0)]];
         if (conLp.length === r.length) datos.push(['LP aprox.', signo(conLp.reduce((t, y) => t + lp.get(y).lp, 0))]);
-        out.push({t:x[12] * 1000, tipo:'rachas', p, color:x[2] ? '#35c788' : '#ff5d6c', etiqueta:x[2] ? 'Racha ganadora' : 'Mala racha', champ:masJugado(r),
+        out.push({t:x[12] * 1000, tipo:'rachas', p, color:x[2] ? '#35c788' : '#ff5d6c', etiqueta:x[2] ? 'Racha ganadora' : 'Mala racha', champ:x[0], pie:`La última fue con ${marca(x)}`,
           txt:`<b>${esc(p.name)}</b> ${x[2] ? 'encadenó' : 'sufrió'} ${n} ${x[2] ? 'victorias' : 'derrotas'} seguidas`,
           resumen:`Entre el ${fechaCorta(r[0][12])} y el ${fechaCorta(x[12])}. Lo que más jugó: ${esc(masJugado(r))}.`, datos, iconos:r.slice(-12)});
       }
@@ -934,6 +940,7 @@ function tarjetaNoticia(n, grande){
     <div class="nt-foto"${n.champ ? ` style="background-image:linear-gradient(transparent 30%,#121212),${fondos(n.champ)}"` : ''}>
       <span class="nt-tipo">${n.etiqueta}</span><time>${fechaCorta(n.t / 1000)}</time>
       <div class="nt-caras">${foto(n.p)}${(n.otros || []).length ? `<i>▲</i>${n.otros.slice(0, 3).map(foto).join('')}` : ''}${n.emblema ? cresta(n.emblema) : ''}</div></div>
+    ${n.pie ? `<div class="nt-pie">${n.champ ? miniCampeon(n.champ) : ''}${n.pie}</div>` : ''}
     <div class="nt-txt"><h3>${n.txt}</h3>${n.resumen ? `<p>${n.resumen}</p>` : ''}
       <dl>${n.datos.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
       ${n.iconos?.length ? `<div class="nt-juegos">${n.iconos.map(x => `<span class="${x[2] ? 'v' : 'd'}" title="${esc(x[0])} ${x[4]}/${x[5]}/${x[6]} · ${x[2] ? 'victoria' : 'derrota'}">${miniCampeon(x[0])}</span>`).join('')}</div>` : ''}

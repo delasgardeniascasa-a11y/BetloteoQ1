@@ -379,24 +379,98 @@ def sync_with_html():
                 f.write(new_html)
             print("[✓] index.html sincronizado con los nuevos datos.")
 
-def avisar_discord(antes, players):
-    """Avisa cambios de liga y adelantamientos si existe el secret DISCORD_WEBHOOK."""
+LIGAS = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"]
+NOMBRE_LIGA = ["Hierro", "Bronce", "Plata", "Oro", "Platino", "Esmeralda", "Diamante", "Maestro", "Gran Maestro", "Retador"]
+VERDE, ROJO, AMARILLO, MORADO = 0x35C788, 0xFF5D6C, 0xFFE100, 0xB57BFF
+
+def emblema(tier):
+    """Medalla de la liga; wsrv.nl le recorta el margen transparente para que se vea grande."""
+    return ("https://wsrv.nl/?url=raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/"
+            f"images/ranked-emblem/emblem-{tier.lower()}.png&trim=10&w=256")
+
+def foto_campeon(nombre):
+    nombre = "Fiddlesticks" if nombre == "FiddleSticks" else nombre
+    return f"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/{nombre}_0.jpg"
+
+def noticias_discord(antes, players, matches, nuevas):
+    """Las mismas noticias de la web (rangos, adelantamientos, pentakills y rachas) como tarjetas de Discord."""
+    def elo(x):
+        t = LIGAS.index(x[0])
+        return 2800 + x[2] if t >= 7 else t * 400 + {"IV": 0, "III": 100, "II": 200, "I": 300}[x[1]] + x[2]
+    def rango(x):
+        i = LIGAS.index(x[0])
+        return f"{NOMBRE_LIGA[i]} {x[2]} LP" if i >= 7 else f"{NOMBRE_LIGA[i]} {x[1]} · {x[2]} LP"
+    def tarjeta(titulo, color, champ=None, tier=None, texto="", campos=()):
+        e = {"title": titulo, "color": color, "description": texto,
+             "fields": [{"name": n, "value": str(v), "inline": True} for n, v in campos]}
+        if champ:
+            e["image"] = {"url": foto_campeon(champ)}
+        if tier in LIGAS:
+            e["thumbnail"] = {"url": emblema(tier)}
+        return e
+    ahora = {p["id"]: (p["tier"], p["division"], p["lp"]) for p in players}
+    nombre = {p["id"]: p["name"] for p in players}
+    con_rango = [i for i in ahora if antes.get(i, ("",))[0] in LIGAS and ahora[i][0] in LIGAS]
+    # partidas de cada jugador, de la más antigua a la más reciente (sin remakes)
+    juegos = {i: sorted(((m, r[str(i)]) for m, r in matches.items()
+                         if len(r.get(str(i), [])) >= 13 and r[str(i)][12] >= INICIO_RETO and r[str(i)][10] >= 600),
+                        key=lambda f: f[1][12]) for i in ahora}
+
+    def ultima(i, gano):
+        """Última partida recién jugada con ese resultado."""
+        return next((x for m, x in reversed(juegos[i]) if m in nuevas and bool(x[2]) == gano), None)
+
+    def con(x):
+        return f"Con **{x[0]}** · {x[4]}/{x[5]}/{x[6]}" if x else ""
+
+    out = []
+    for i in con_rango:
+        a, b = antes[i], ahora[i]
+        if a[:2] != b[:2]:
+            sube = elo(b) > elo(a)
+            x = ultima(i, sube)
+            out.append(tarjeta(f"{'📈' if sube else '📉'} {nombre[i]} {'subió' if sube else 'bajó'} a {rango(b).split(' ·')[0]}",
+                               VERDE if sube else ROJO, x and x[0], b[0], con(x), [("Antes", rango(a)), ("Ahora", rango(b))]))
+    for i in con_rango:
+        pasados = [j for j in con_rango if elo(antes[i]) < elo(antes[j]) and elo(ahora[i]) > elo(ahora[j])]
+        if pasados:
+            x = ultima(i, True)
+            puesto = 1 + sum(elo(ahora[j]) > elo(ahora[i]) for j in con_rango)
+            out.append(tarjeta(f"⚔️ {nombre[i]} pasó a {' y '.join(nombre[j] for j in pasados)}", AMARILLO,
+                               x and x[0], ahora[i][0], con(x), [("Puesto", f"{puesto}.º"), ("Rango", rango(ahora[i]))]))
+    reciente = time.time() - 12 * 3600   # evita avisar de golpe partidas viejas atrasadas
+    for i, lista in juegos.items():
+        n = 0
+        for k, (mid, x) in enumerate(lista):
+            n = n + 1 if k and lista[k - 1][1][2] == x[2] else 1
+            if mid not in nuevas or x[12] < reciente:
+                continue
+            if x[11] > 0:
+                out.append(tarjeta(f"💥 ¡Pentakill de {nombre[i]}!", MORADO, x[0], None, con(x)))
+            if n in (5, 8) or (n >= 10 and n % 5 == 0):
+                out.append(tarjeta(f"{'🔥' if x[2] else '🧊'} {nombre[i]} lleva {n} {'victorias' if x[2] else 'derrotas'} seguidas",
+                                   VERDE if x[2] else ROJO, x[0], ahora[i][0], con(x)))
+    return out
+
+def avisar_discord(antes, players, ids_antes):
+    """Publica las noticias nuevas en Discord si existe el secret DISCORD_WEBHOOK."""
     url = os.environ.get("DISCORD_WEBHOOK", "").strip()
     if not url:
+        print("[i] Discord: sin DISCORD_WEBHOOK, no se envían avisos.")
         return
-    ligas = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"]
-    def elo(x):
-        t = ligas.index(x[0])
-        return 2800 + x[2] if t >= 7 else t * 400 + {"IV": 0, "III": 100, "II": 200, "I": 300}[x[1]] + x[2]
     try:
-        ahora = {p["id"]: (p["tier"], p["division"], p["lp"]) for p in players}
-        nombre = {p["id"]: p["name"] for p in players}
-        msgs = [f"{nombre[i]}: {antes[i][0]} {antes[i][1]} → {a[0]} {a[1]}" for i, a in ahora.items() if antes[i][:2] != a[:2]]
-        msgs += [f"{nombre[i]} pasó a {nombre[j]} en la tabla" for i in ahora for j in ahora
-                 if elo(antes[i]) < elo(antes[j]) and elo(ahora[i]) > elo(ahora[j])]
-        if msgs:
-            body = json.dumps({"content": "\n".join(msgs)[:1900]}).encode()
+        matches = json.loads(SEASON_FILE.read_text(encoding="utf-8"))["matches"] if SEASON_FILE.exists() else {}
+        nuevas = set(matches) - ids_antes if ids_antes else set()
+        tarjetas = noticias_discord(antes, players, matches, nuevas)
+        if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":   # botón "Run workflow": mensaje de prueba
+            tarjetas.insert(0, {"title": "✅ BetloteoQ conectado a Discord", "color": VERDE,
+                                "description": "Aquí llegarán los ascensos, descensos, adelantamientos, pentakills y rachas."})
+        for k in range(0, len(tarjetas), 10):   # Discord admite 10 tarjetas por mensaje
+            body = json.dumps({"username": "Noticiero BetloteoQ", "embeds": tarjetas[k:k + 10],
+                               "allowed_mentions": {"parse": []}}).encode()
             urllib.request.urlopen(urllib.request.Request(url, body, {"Content-Type": "application/json", "User-Agent": "soloq-bot"}), timeout=15)
+            time.sleep(1)
+        print(f"[i] Discord: {len(tarjetas)} avisos enviados.")
     except Exception as e:
         print(f"[!] No se pudo avisar a Discord: {e}")
 
@@ -458,8 +532,9 @@ def main():
 
     if not args.no_html:
         sync_with_html()
-    avisar_discord(antes, updated_players)
+    ids_antes = set(json.loads(SEASON_FILE.read_text(encoding="utf-8")).get("matches", {})) if SEASON_FILE.exists() else set()
     update_season(updated_players, api_key)
+    avisar_discord(antes, updated_players, ids_antes)
     print("\n[✓] ¡Todos los jugadores han sido procesados y guardados con éxito!")
 
 if __name__ == "__main__":
