@@ -232,6 +232,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `
 const renderBase = renderAll;
 function extras(){
   renderPuntos(); renderCampeones(); renderSemana(); vistaRol(); destacados(); destacadosExtra();
+  window.pintarDiario?.();
   const op = players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   $('#vsA').innerHTML = $('#vsB').innerHTML = op;
   if (players[1]) $('#vsB').value = players[1].id;
@@ -714,11 +715,14 @@ function renderPers(){
 }
 fetch('personalizadas.json?' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : []).then(d => { PERS = d; if (players.length) renderPers(); }).catch(() => {});
 
+document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="diario" aria-label="El diario"></section>');
+
 const pestanas = (function(){
   const main = document.querySelector('main');
   const titulo = t => [...main.querySelectorAll(':scope > section h2')].find(h => h.textContent.trim() === t)?.closest('main > section');
   const hojas = [
     ['inicio', 'Inicio', [main.querySelector('.portada'), $('#podium'), main.querySelector('.grid-a')]],
+    ['diario', '📰 El diario', [$('#diario')]],
     ['clasificacion', 'Clasificación', [titulo('Clasificación')]],
     ['puntos', 'Puntos', [titulo('Tabla por puntos'), titulo('Premio semanal')]],
     ['logros', 'Logros', [main.querySelector('.grid-b')]],
