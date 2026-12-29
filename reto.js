@@ -698,6 +698,14 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="
 <div id="equipos" aria-live="polite"></div></section>`);
 const jug = n => players.find(p => p.name === n);
 const media = l => l.reduce((s, n) => s + (jug(n)?._elo || 0), 0) / (l.length || 1);
+// fuerza para equilibrar: elo de SoloQ, corregido por cómo le va en las personalizadas
+const fuerza = n => {
+  const l = PERS.filter(m => m.azul.includes(n) || m.rojo.includes(n));
+  const balance = l.reduce((s, m) => s + (m[m.ganador].includes(n) ? 1 : -1), 0);
+  return (jug(n)?._elo || 0) + balance / (l.length + 4) * 600;
+};
+const nivel = l => l.reduce((s, n) => s + fuerza(n), 0) / (l.length || 1);
+const salidos = new Set();   // repartos parejos que ya salieron
 const ficha = (p, extra = '') => `<img src="${icon(p.profileIconId)}" alt=""><span><b>${esc(p.name)}</b><small>${esc(rankText(p.tier, p.division, p.lp))}</small></span>${extra}`;
 function armar(parejo){
   const l = players.map(p => p.name).filter(n => !fuera.has(n));
@@ -709,10 +717,17 @@ function armar(parejo){
     const op = [];
     for (let m = 0; m < 1 << l.length; m++) {
       const a = l.filter((_, i) => m >> i & 1);
-      if (a.length === mitad) op.push({a, d:Math.abs(media(a) - media(l.filter(n => !a.includes(n))))});
+      if (a.length !== mitad || (l.length % 2 === 0 && !(m & 1))) continue;   // cada reparto una sola vez, sin espejos
+      const b = l.filter(n => !a.includes(n));
+      op.push({a, b, d:Math.abs(nivel(a) - nivel(b)), clave:[[...a].sort().join(), [...b].sort().join()].sort().join('|')});
     }
     op.sort((x, y) => x.d - y.d);
-    azul = op[Math.floor(Math.random() * Math.min(6, op.length))].a;
+    const mejores = op.slice(0, 8);
+    let libres = mejores.filter(o => !salidos.has(o.clave));
+    if (!libres.length) { salidos.clear(); libres = mejores; }
+    const o = libres[Math.floor(Math.random() * libres.length)];
+    salidos.add(o.clave);
+    azul = Math.random() < .5 ? o.a : o.b;
   }
   $('#equipos').innerHTML = '<div class="versus">' + [['Equipo azul', azul], ['Equipo rojo', l.filter(n => !azul.includes(n))]].map(([t, eq], c) =>
     `<div class="bando"><b>${t}</b> <small class="muted">Elo medio: ${eloTexto(media(eq))}</small>${eq.map((n, i) => `<div class="sj" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</div>`).join('')}</div>`).join('') + '</div>';
