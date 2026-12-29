@@ -6,7 +6,7 @@
 const DIA = 864e5, LIMA = 5 * 36e5;
 const lima = (a, m, d) => Date.UTC(a, m - 1, d) + LIMA;           // 00:00 en Lima
 const PRIMERA = lima(2026, 10, 5), DIARIAS = lima(2026, 12, 28), ULTIMA = lima(2027, 1, 6);
-let modo = 'dia', sel = null;
+let modo = 'dia', sel = null, hoja = 'portada', quien = 0;
 
 function ediciones(){
   const semanas = [], dias = [];
@@ -51,7 +51,8 @@ function datos(ed){
 /* ---- imágenes ---- */
 /* recorte sin fondo (opcional): fotos/ID.png */
 const recorte = j => `<img class="recorte" src="fotos/${j.p.id}.png" alt="" onerror="this.remove()">`;
-const arte = n => `style="background-image:${fondos(n)}"`;
+/* arte centrado en el campeón; si no carga, queda el splash normal */
+const arte = n => `style="background-image:url('https://cdn.communitydragon.org/latest/champion/${champId(n) === 'Fiddlesticks' ? 9 : champId(n)}/splash-art/centered'),${fondos(n)}"`;
 const vertical = n => `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${champId(n)}_0.jpg`;
 const cara = (j, clase = '') => `<img class="cara ${clase}" src="fotos/${j.p.id}.jpg" alt="${esc(j.p.name)}" onerror="this.onerror=null;this.src='${icon(j.p.profileIconId)}'">`;
 const liga = e => e == null ? '' : ['IRON','BRONZE','SILVER','GOLD','PLATINUM','EMERALD','DIAMOND','MASTER'][e >= 2800 ? 7 : Math.max(0, Math.floor(e / 400))];
@@ -153,7 +154,7 @@ function policiales(D){
   const {j, x} = todas.sort((a, b) => b.x[5] - a.x[5] || a.x[4] - b.x[4])[0];
   const items = (x[13]?.[8] || []).filter(Boolean).map(i => `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="">`).join('');
   const pun = PUNS[x[0]]?.[x[2] ? 0 : 1] || `${nombreChamp(x[0]).toUpperCase()} VOLVIÓ A LA BASE ${x[5]} VECES`;
-  return `<article class="bl-caja policial"><h3 class="bl-cinta">NOCHE PARA EL OLVIDO</h3><div class="bl-saliente"><div class="fondo" ${arte(x[0])}></div>${cara(j, 'redonda')}<span class="sello">${x[5]} MUERTES</span></div>
+  return `<article class="bl-caja policial"><h3 class="bl-cinta">NOCHE PARA EL OLVIDO</h3><div class="bl-saliente"><div class="fondo" ${arte(x[0])}></div>${cara(j, 'redonda')}</div><span class="sello">${x[5]} MUERTES</span>
     <h4>¡${esc(pun)}!</h4><p>${nom(j)} terminó ${kda(x)} con ${esc(nombreChamp(x[0]))} en ${reloj(x[10])}${x[2] ? ', y aun así su equipo ganó' : ''}. Esto llevaba en el inventario:</p><div class="bl-items">${items || '<i>sin objetos</i>'}</div></article>`;
 }
 function crackYTronco(D, ed){
@@ -216,20 +217,20 @@ function pagina(ed){
       <div class="bl-precio"><span>N.º ${ed.num}</span><b>S/ 0.00</b><span>${cuando}</span></div><div class="bl-burbuja">QUEDAN<b>${faltan}</b>DÍAS</div></header>
     <div class="bl-cupon">✂ HOY ${elegir(['8 CUPONES DE REMAKE GRATIS', 'REGALAMOS MILES DE EXCUSAS', 'GRATIS: PÓSTER DE TU DERROTA', 'SORTEAMOS UN JUNGLA QUE SÍ AYUDA', 'VALE POR UN /ff A LOS 15'], ed.ini + 'k')} ✂</div>`;
   if (!a) return `<div class="bl-hoja">${mast}<div class="bl-vacio" ${arte('Teemo')}><h2>¡NADIE JUGÓ!</h2><p>${dia && Date.now() < ed.fin ? 'Por ahora. La edición se actualiza sola apenas alguien entre a la Grieta.' : 'La Grieta amaneció desierta. Se sospecha que salieron a tocar pasto.'}</p></div>${clasificados(ed)}</div>`;
-  const lado = (n, clase) => n ? `<article class="bl-lado ${clase}" onclick="openPlayer(${n.j.p.id})"><div class="bl-saliente"><div class="fondo" ${arte(n.champ)}></div>${cara(n.j, 'redonda')}${medalla(n.elo)}</div><span class="bl-etq">${n.etiqueta}</span><h3>${n.titulo}</h3><p>${n.bajada}</p></article>` : '';
+  const foto = (n, extra = '') => `<div class="bl-marco"><div class="bl-foto" ${arte(n.champ)}></div>${extra}</div>`;
+  const firma = (n, clase = '') => `<div class="bl-firma ${clase}">${cara(n.j)}<span><b>${esc(n.j.p.name)}</b><small>${n.j.s.g ? `${n.j.w}V ${n.j.l}D` : 'Sin partidas'}${n.j.despues == null ? '' : ' | ' + eloTexto(n.j.despues)}</small></span>${medalla(n.elo ?? n.j.despues)}</div>`;
+  const lado = (n, clase) => n ? `<article class="bl-lado ${clase}" onclick="openPlayer(${n.j.p.id})"><h3 class="bl-cinta">${n.etiqueta}</h3>${foto(n)}${firma(n)}<h4>${n.titulo}</h4><p>${n.bajada}</p></article>` : '';
   return `<div class="bl-hoja">${mast}
     <div class="bl-portada">
       <article class="bl-principal" onclick="openPlayer(${a.j.p.id})">
-        <span class="bl-etq grande">${a.etiqueta}</span>
-        <div class="bl-escena"><div class="bl-foto" ${arte(a.champ)}></div>${recorte(a.j)}
-          <div class="bl-sticker">${cara(a.j, 'inserto')}<b>${esc(a.j.p.name)}</b></div><img class="campeon-mini" src="${champImg(a.champ)}" alt="">${medalla(a.elo)}
-          <div class="bl-estrella">${a.j.s.g ? `${a.j.w}V<br>${a.j.l}D` : '¡OJO!'}</div></div>
+        <h3 class="bl-cinta">${a.etiqueta}</h3>
+        ${foto(a, recorte(a.j))}${firma(a, 'grande')}
         <h2>${a.titulo}</h2><p class="bl-bajada">${a.bajada}</p>${cronica(a, ed)}
         ${a.j.g.length ? `<div class="bl-tira">${a.j.g.slice(-10).map(x => `<span class="${x[2] ? 'v' : 'd'}"><img src="${champImg(x[0])}" alt="${esc(x[0])}"><small>${kda(x)}</small></span>`).join('')}</div>` : ''}
       </article>
-      <aside>${lado(b, 'amarillo')}${lado(c, 'morado')}</aside>
+      <aside>${lado(b, 'amarillo')}${lado(c, 'azul')}</aside>
     </div>
-    ${resto.length ? `<div class="bl-breves">${resto.slice(0, 3).map(n => `<article onclick="openPlayer(${n.j.p.id})"><div class="bl-saliente"><div class="fondo" ${arte(n.champ)}></div>${cara(n.j, 'redonda')}</div><h4>${n.titulo}</h4></article>`).join('')}</div>` : ''}
+    ${resto.length ? `<div class="bl-breves">${resto.slice(0, 3).map(n => `<article onclick="openPlayer(${n.j.p.id})">${foto(n)}${firma(n)}<h4>${n.titulo}</h4></article>`).join('')}</div>` : ''}
     <div class="bl-franja">${veces(D.partidas, 'PARTIDA', 'PARTIDAS')} · ${D.l.reduce((s, j) => s + j.g.reduce((t, x) => t + x[5], 0), 0).toLocaleString('es-PE')} MUERTES · ${D.l.filter(j => !j.s.g).length ? 'NO APARECIERON: ' + D.l.filter(j => !j.s.g).map(j => esc(j.p.name)).join(', ') : 'NADIE FALTÓ AL VICIO'}</div>
     <div class="bl-interior"><div>${crackYTronco(D, ed)}${policiales(D)}${clasificados(ed)}</div><div>${tablaEd(D)}${espectaculos(D, ed)}${obituario(D)}</div></div>
     ${horoscopo(D, ed)}
@@ -244,11 +245,16 @@ window.pintarDiario = function(){
   if (!E[modo].length) modo = 'sem';   // antes de la primera diaria se muestran las semanales
   const l = E[modo], i = l.findIndex(e => e.ini === sel), k = i < 0 ? l.length - 1 : i;
   const nombre = e => modo === 'dia' ? fecha(e.ini, {weekday:'short', day:'numeric', month:'short'}) : `Semana ${l.indexOf(e) + 1}: ${fecha(e.ini, {day:'numeric', month:'short'})} – ${fecha(e.fin - DIA, {day:'numeric', month:'short'})}`;
-  caja.innerHTML = `${E.dia.length ? '' : '<p class="note bl-aviso">La primera edición diaria sale hoy a la medianoche.</p>'}<nav class="bl-barra" aria-label="Ediciones">
+  const ed = l[k], D = datos(ed);
+  const cuerpo = hoja === 'portada' ? pagina(ed)
+    : Declaraciones.pintar({D, ed, ultima:k === l.length - 1, quien, cara, eloTexto, esc});
+  caja.innerHTML = `<div class="bl-hojas" role="group" aria-label="Páginas del diario"><button data-hoja="portada" aria-pressed="${hoja === 'portada'}">Portada</button><button data-hoja="prensa" aria-pressed="${hoja === 'prensa'}">Declaraciones</button></div>${E.dia.length ? '' : '<p class="note bl-aviso">La primera edición diaria sale hoy a la medianoche.</p>'}<nav class="bl-barra" aria-label="Ediciones">
       <button data-modo="dia" class="${modo === 'dia' ? 'activa' : ''}" ${E.dia.length ? '' : 'disabled title="La primera sale a medianoche"'}>Diarias</button><button data-modo="sem" class="${modo === 'sem' ? 'activa' : ''}">Semanales</button>
       <button data-ir="${k - 1}" ${k ? '' : 'disabled'} aria-label="Edición anterior">◀</button>
       <select aria-label="Elegir edición">${l.map((e, n) => `<option value="${n}" ${n === k ? 'selected' : ''}>${nombre(e)}</option>`).reverse().join('')}</select>
-      <button data-ir="${k + 1}" ${k < l.length - 1 ? '' : 'disabled'} aria-label="Edición siguiente">▶</button></nav>${pagina(l[k])}`;
+      <button data-ir="${k + 1}" ${k < l.length - 1 ? '' : 'disabled'} aria-label="Edición siguiente">▶</button></nav>${cuerpo}`;
+  caja.querySelectorAll('[data-hoja]').forEach(b => b.onclick = () => { hoja = b.dataset.hoja; pintarDiario(); });
+  caja.querySelectorAll('[data-quien]').forEach(b => b.onclick = () => { quien = +b.dataset.quien; pintarDiario(); });
   caja.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { modo = b.dataset.modo; sel = null; pintarDiario(); });
   caja.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { sel = l[+b.dataset.ir].ini; pintarDiario(); });
   caja.querySelector('select').onchange = e => { sel = l[+e.target.value].ini; pintarDiario(); };
