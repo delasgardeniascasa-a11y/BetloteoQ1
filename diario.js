@@ -49,14 +49,15 @@ function datos(ed){
     g.forEach(x => { if (x[2]) { v++; d = 0; } else { d++; v = 0; } rv = Math.max(rv, v); rd = Math.max(rd, d); });
     const antes = eloEn(p, Math.max(ed.ini, p._base?.t || ed.ini), todas);
     const despues = hasta >= Date.parse(FIN) ? p._elo : eloEn(p, hasta, todas);   // tras el cierre, igual que la web
-    return {p, g, s, w:s.w, l:s.g - s.w, rv, rd, antes, despues:despues ?? eloCercano(p, hasta), aprox:despues == null, dif:antes == null || despues == null ? null : despues - antes,
+    return {p, g, s, w:s.w, l:s.g - s.w, rv, rd, antes, despues:despues ?? eloCercano(p, hasta), aprox:despues == null,
+      previo:antes ?? eloCercano(p, Math.min(Math.max(ed.ini, p._base?.t || ed.ini), hasta)),   // para comparar líderes, con todos incluidos dif:antes == null || despues == null ? null : despues - antes,
       champ:g.length ? masUsado(g.map(x => x[0]))[0] : p.champions?.[0] || 'Teemo'};
   });
   const tabla = l.filter(j => j.despues != null).sort((a, b) => b.despues - a.despues);
   tabla.forEach((j, i) => j.puesto = i + 1);
   /* segundo torneo: la tabla por puntos, con las mismas fórmulas de la web, al inicio y al cierre de la edición */
   const puntosAl = (p, elo, t) => elo == null ? null : puntosReto({...p, _elo:elo}, t) + (bonosSemanales(t).total.get(p.id) || 0) + puntosPorRendimiento(p, t);
-  l.forEach(j => { j.pts = puntosAl(j.p, j.despues, hasta); j.ptsAntes = puntosAl(j.p, j.antes, Math.min(ed.ini, hasta)); });
+  l.forEach(j => { j.pts = puntosAl(j.p, j.despues, hasta); j.ptsAntes = puntosAl(j.p, j.previo, Math.min(ed.ini, hasta)); });
   const puntos = l.filter(j => j.pts != null).sort((a, b) => b.pts - a.pts);
   puntos.forEach((j, i) => j.puestoPts = i + 1);
   return {l, tabla, puntos, partidas:l.reduce((n, j) => n + j.s.g, 0)};
@@ -105,7 +106,7 @@ function noticiasDe(D, ed){
     const k = azar(j.p.id + tipo) % 97;
     out.push({tipo, peso, j, champ, bien, etiqueta, titulo:rota(titulos, k), bajada:rota(bajadas, k + 1), ...extra});
   };
-  const lider = D.tabla[0], antes = D.l.filter(j => j.antes != null).sort((a, b) => b.antes - a.antes);
+  const lider = D.tabla[0], antes = D.l.filter(j => j.previo != null).sort((a, b) => b.previo - a.previo);
   D.l.filter(j => j.s.g).forEach(j => {
     const n = esc(j.p.name), c = esc(nombreChamp(j.champ)), marca = `${j.w}V ${j.l}D`;
     const mejor = [...j.g].sort((a, b) => (b[4] + b[6]) / Math.max(1, b[5]) - (a[4] + a[6]) / Math.max(1, a[5]) || b[4] - a[4])[0];
@@ -113,7 +114,7 @@ function noticiasDe(D, ed){
     if (penta) nueva('penta', 1000, j, penta[0], true, '¡BOMBAZO!',
       [`¡PENTAKILL! ${n} LIMPIÓ LA GRIETA`, `¡CINCO DE CINCO! ${n} SE ROBÓ EL SHOW`, `¡NO QUEDÓ NADIE! ${n} FIRMÓ PENTAKILL`],
       [`Con ${esc(nombreChamp(penta[0]))} consiguió cinco bajas seguidas y cerró la partida ${kda(penta)}.`], {elo:j.despues});
-    if (lider === j && antes.length && antes[0] !== j && D.tabla.length === D.l.length) nueva('lider', 600, j, j.champ, true, 'NUEVO MANDAMÁS',
+    if (ed.ini > PRIMERA && lider === j && antes.length === D.l.length && antes[0] !== j) nueva('lider', 600, j, j.champ, true, 'NUEVO MANDAMÁS',
       [`¡LA CIMA TIENE NUEVO DUEÑO: ${n}!`, `¡${n} LE ARREBATÓ EL TRONO A ${esc(antes[0].p.name)}!`, `¡HAY NUEVO MANDAMÁS Y ES ${n}!`],
       [`Pasó al primer puesto con ${eloTexto(j.despues)}. ${esc(antes[0].p.name)} cedió la punta.`], {elo:j.despues});
     if (j.s.g >= 3 && j.w / j.s.g >= .75 && j.s.kda >= 3.5) nueva('domina', 420 + j.w * 10, j, j.champ, true, 'LA ROMPIÓ',
@@ -153,7 +154,7 @@ function noticiasDe(D, ed){
     [`Cierra la edición como líder con ${eloTexto(lider.despues)}. Los demás le tienen la mira puesta.`], {elo:lider.despues});
   const rey = D.puntos[0], reyAntes = D.l.filter(j => j.ptsAntes != null).sort((a, b) => b.ptsAntes - a.ptsAntes)[0];
   if (rey && D.puntos.length === D.l.length) {
-    const nuevo = reyAntes && reyAntes !== rey;
+    const nuevo = ed.ini > PRIMERA && reyAntes && reyAntes !== rey;
     nueva(nuevo ? 'liderPts' : 'tronoPts', nuevo ? 600 : 90, rey, rey.champ, true, nuevo ? 'NUEVO REY DE PUNTOS' : 'CORONA DE PUNTOS',
       nuevo ? [`¡${esc(rey.p.name)} SE SUBE AL TRONO DE LOS PUNTOS!`] : [`¡${esc(rey.p.name)} MANDA EN LOS PUNTOS!`, `¡${esc(rey.p.name)} NO SUELTA LA CORONA DE PUNTOS!`],
       [`Cierra la edición primero en el torneo por puntos con ${rey.pts.toLocaleString('es-PE')}.`], {elo:rey.despues});
@@ -203,7 +204,7 @@ function espectaculos(D, ed){
 function tablaEd(D, porPuntos){
   const orden = porPuntos ? D.puntos : D.tabla;
   if (orden.length < 3) return '';
-  const antes = D.l.filter(j => (porPuntos ? j.ptsAntes : j.antes) != null).sort((a, b) => porPuntos ? b.ptsAntes - a.ptsAntes : b.antes - a.antes);
+  const antes = D.l.filter(j => (porPuntos ? j.ptsAntes : j.previo) != null).sort((a, b) => porPuntos ? b.ptsAntes - a.ptsAntes : b.previo - a.previo);
   return `<article class="bl-caja"><h3 class="bl-cinta ${porPuntos ? 'azul' : 'verde'}">${porPuntos ? 'Torneo por puntos' : 'Torneo por elo'}</h3><ol class="bl-tabla">${orden.map((j, pos) => {
     const i = antes.indexOf(j), m = i < 0 || antes.length !== orden.length ? 0 : i - pos;
     return `<li onclick="openPlayer(${j.p.id})"><em>${pos + 1}</em>${cara(j)}<span><b>${esc(j.p.name)}</b><small>${porPuntos ? `${j.pts.toLocaleString('es-PE')} puntos` : eloTexto(j.despues)}${j.aprox ? ' *' : ''}</small></span>${porPuntos ? '' : medalla(j.despues)}<i class="${m > 0 ? 'up' : m < 0 ? 'down' : ''}">${m > 0 ? '▲' + m : m < 0 ? '▼' + -m : '='}</i></li>`; }).join('')}</ol>
