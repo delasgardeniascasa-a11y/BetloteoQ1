@@ -385,6 +385,9 @@ i.m.m1{background:var(--primero);color:#111;box-shadow:0 0 0 3px #ffe10040,0 0 1
 .noti{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
 .noti li.nt{background:#121212;border:1px solid #262626;border-top:3px solid var(--c);border-radius:16px;overflow:hidden;color:#f4f4f4}
 .noti li.note{grid-column:1/-1}
+.noti li.nt.hito{background:linear-gradient(#2a2008,#121212 75%);border:2px solid var(--c);box-shadow:0 0 18px #ffc53d55}
+.nt.hito .nt-tipo{background:var(--c);color:#111}
+.nt.hito h3 b,.nt.hito h3 .nw{color:var(--c)}
 .nt-foto{position:relative;min-height:150px;background:#1a1a1a center 22%/cover}
 .nt-tipo,.nt-foto time{position:absolute;top:10px;font:700 12px var(--font);background:#000b;border-radius:99px;padding:5px 11px}
 .nt-tipo{left:10px;color:var(--c)}.nt-foto time{right:10px}

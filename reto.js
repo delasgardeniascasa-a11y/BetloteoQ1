@@ -246,6 +246,7 @@ const renderBase = renderAll;
 function extras(){
   renderPuntos(); renderCampeones(); renderSemana(); vistaRol(); destacados(); destacadosExtra();
   window.pintarDiario?.();
+  window.pintarGala?.();
   const op = players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   $('#vsA').innerHTML = $('#vsB').innerHTML = op;
   if (players[1]) $('#vsB').value = players[1].id;
@@ -749,6 +750,9 @@ fetch('personalizadas.json?' + Date.now(), {cache:'no-store'}).then(r => r.ok ? 
 
 document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="diario" aria-label="El diario"></section>');
 
+document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="gala" aria-label="Gala de cierre"></section>');
+$('#podium').insertAdjacentHTML('afterend', '<section class="card" id="recta"></section>');
+
 const pestanas = (function(){
   const main = document.querySelector('main');
   const titulo = t => [...main.querySelectorAll(':scope > section h2')].find(h => h.textContent.trim() === t)?.closest('main > section');
@@ -761,6 +765,7 @@ const pestanas = (function(){
     ['campeones', 'Mejores campeones', [titulo('Mejores campeones')]],
     ['por-campeon', 'Por campeón', [titulo('Mejores por campeón')]],
     ['cara', 'Cara a cara', [titulo('Cara a cara')]],
+    ['gala', '🏆 Gala de cierre', [$('#gala')]],
     ['personalizadas', 'Personalizadas', [titulo('Partidas personalizadas')]],
   ];
   const usadas = new Set(hojas.flatMap(h => h[2]));
@@ -923,6 +928,29 @@ function noticias(){
       previo = e;
     });
   });
+  // hitos: cada 100 LP en Maestro; se repiten si pasó más de 3 días por debajo de la marca
+  // primero del reto: nadie (ni al empezar) había llegado antes a esa marca
+  const esPrimero = (marca, t) => !hist.some(([, h]) => h.some(e => e.t < t && e.elo >= 2800 + marca));
+  hist.forEach(([p, h]) => {
+    let desde = h.length ? h[0].t : 0;
+    h.forEach((e, i) => {
+      const marca100 = Math.floor((e.elo - 2800) / 100) * 100;
+      if (!i || marca100 < 100 || h[i - 1].elo >= 2800 + marca100) return;
+      let j = i - 1;   // última vez que estuvo en esa marca o más
+      while (j >= 0 && h[j].elo < 2800 + marca100) j--;
+      const repetido = j >= 0;
+      if (repetido && e.t - h[j + 1].t <= 3 * 864e5) return;   // volvió demasiado pronto
+      const l = partidas.get(p).filter(x => x[12] * 1000 > desde && x[12] * 1000 <= e.t);
+      const clave = [...partidas.get(p)].reverse().find(x => x[2] && x[12] * 1000 <= e.t);
+      const primero = !repetido && esPrimero(marca100, e.t);
+      const datos = [['Hito', `${marca100} LP`], ['Elo', medalla(e.elo)]];
+      if (l.length) datos.push(['Camino', balance(l)], ['KDA', num(resumen(l).kda, 2)]);
+      out.push({t:e.t, tipo:'hitos', hito:true, p, color:'#ffc53d', etiqueta:primero ? '👑 Primero del reto' : '★ Hito', emblema:'MASTER', champ:clave ? clave[0] : p.champions?.[0], pie:clave ? `Su última victoria: ${marca(clave)}` : '',
+        txt:`¡<b>${esc(p.name)}</b> ${primero ? 'es el primero del reto en llegar' : repetido ? 'volvió' : 'llegó'} a los <span class="nw">${marca100} LP</span> en Maestro!`,
+        resumen:l.length ? `${l.length} ${l.length === 1 ? 'partida' : 'partidas'} desde ${desde === h[0].t ? 'el primer registro' : 'su anterior hito'}. Lo que más jugó: ${esc(masJugado(l))}.` : '', datos, iconos:l.slice(-10)});
+      desde = e.t;
+    });
+  });
   // adelantamientos: tabla al cierre de cada día (hora de Lima)
   const dias = [...new Set(hist.flatMap(([, h]) => h.map(e => dia(e.t))))].sort(), actual = new Map();
   let antes = null;
@@ -972,7 +1000,7 @@ function noticias(){
 }
 function tarjetaNoticia(n, grande){
   const foto = p => `<img src="${icon(p.profileIconId)}" alt="${esc(p.name)}" title="${esc(p.name)}">`;
-  return `<li class="nt${grande ? ' grande' : ''}" style="--c:${n.color}">
+  return `<li class="nt${grande ? ' grande' : ''}${n.hito ? ' hito' : ''}" style="--c:${n.color}">
     <div class="nt-foto"${n.champ ? ` style="background-image:linear-gradient(transparent 30%,#121212),${fondos(n.champ)}"` : ''}>
       <span class="nt-tipo">${n.etiqueta}</span><time>${fechaCorta(n.t / 1000)}</time>
       <div class="nt-caras">${foto(n.p)}${(n.otros || []).length ? `<i>▲</i>${n.otros.slice(0, 3).map(foto).join('')}` : ''}${n.emblema ? cresta(n.emblema) : ''}</div></div>
@@ -984,7 +1012,7 @@ function tarjetaNoticia(n, grande){
 }
 function pintarNoticias(){
   const l = noticias().filter(n => filtroNoti === 'todo' || n.tipo === filtroNoti);
-  $('#notiFiltros').innerHTML = [['todo', 'Todo'], ['rangos', 'Rangos'], ['pasos', 'Adelantamientos'], ['pentas', 'Pentakills'], ['rachas', 'Rachas']]
+  $('#notiFiltros').innerHTML = [['todo', 'Todo'], ['hitos', '★ Hitos'], ['rangos', 'Rangos'], ['pasos', 'Adelantamientos'], ['pentas', 'Pentakills'], ['rachas', 'Rachas']]
     .map(([k, t]) => `<button class="${k === filtroNoti ? 'activa' : ''}" onclick="filtroNoti='${k}';verNoti=9;pintarNoticias()">${t}</button>`).join('');
   $('#notiLista').innerHTML = l.slice(0, verNoti).map((n, i) => tarjetaNoticia(n, !i)).join('') || '<li class="note">Todavía no hay noticias aquí.</li>';
   $('#notiMas').hidden = l.length <= verNoti;

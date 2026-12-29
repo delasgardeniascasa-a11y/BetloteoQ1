@@ -15,6 +15,7 @@ import os
 import sys
 import json
 import time
+from datetime import datetime
 import argparse
 import urllib.request
 import urllib.error
@@ -431,6 +432,20 @@ def noticias_discord(antes, players, matches, nuevas):
             x = ultima(i, sube)
             out.append(tarjeta(f"{'📈' if sube else '📉'} {nombre[i]} {'subió' if sube else 'bajó'} a {rango(b).split(' ·')[0]}",
                                VERDE if sube else ROJO, x and x[0], b[0], con(x), [("Antes", rango(a)), ("Ahora", rango(b))]))
+    for i in con_rango:   # hitos: cada 100 LP en Maestro; se repiten tras más de 3 días por debajo
+        h = [y for y in antes[i][3] if y[0] in LIGAS]
+        marca = (elo(ahora[i]) - 2800) // 100 * 100
+        if not h or marca < 100 or elo(antes[i]) >= 2800 + marca:
+            continue
+        j = max((k for k, y in enumerate(h) if elo(y) >= 2800 + marca), default=-1)
+        bajada = h[j + 1][3] if 0 <= j < len(h) - 1 else None
+        if j >= 0 and (not bajada or time.time() - datetime.fromisoformat(bajada.replace("Z", "+00:00")).timestamp() <= 3 * 86400):
+            continue
+        x = ultima(i, True)
+        primero = j < 0 and all((elo(y) - 2800) < marca for j in con_rango for y in antes[j][3] if y[0] in LIGAS)
+        accion = "es el primero del reto en llegar" if primero else "volvió" if j >= 0 else "llegó"
+        out.append(tarjeta(f"{'👑' if primero else '⭐'} HITO: ¡{nombre[i]} {accion} a los {marca} LP en Maestro!", 0xFFC53D,
+                           x and x[0], ahora[i][0], con(x), [("Rango", rango(ahora[i]))]))
     for i in con_rango:
         pasados = [j for j in con_rango if elo(antes[i]) < elo(antes[j]) and elo(ahora[i]) > elo(ahora[j])]
         if pasados:
@@ -508,7 +523,9 @@ def main():
     champ_map = get_champion_name_map()
     updated_players = []
     failures = 0
-    antes = {p["id"]: (p["tier"], p["division"], p["lp"]) for p in players}
+    antes = {p["id"]: (p["tier"], p["division"], p["lp"],
+                       [(h["tier"], h.get("division"), h.get("lp", 0), h.get("run")) for h in p.get("history", [])
+                        if h.get("run") != "start" and h.get("wins") is not None and h.get("tier")]) for p in players}
 
     for player in players:
         try:
