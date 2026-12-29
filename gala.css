@@ -1,28 +1,41 @@
 .pestanas a[href="#gala"]{border-color:#ffd36b;color:#ffd36b;animation:brillo 1.8s ease-in-out infinite}
 .pestanas a[href="#gala"].activa{background:#ffd36b;color:#111}
 @keyframes brillo{0%,100%{box-shadow:0 0 4px #ffd36b55}50%{box-shadow:0 0 20px #ffd36bcc}}
-.gala-sala{text-align:center;color:#f4ecd8;padding:48px 16px;border:1px solid #8a6d2f;outline:1px solid #8a6d2f55;outline-offset:6px;border-radius:6px;background:radial-gradient(ellipse at top,#2b2108,#0b0a08 65%);margin:8px 6px 26px}
-.gala-sala h2{font:700 clamp(36px,8vw,76px)/1.1 Georgia,serif;color:#ffd36b;margin:6px 0 18px;letter-spacing:.02em}
-.gala-sala .sobre{text-transform:uppercase;letter-spacing:.35em;font-size:12px;color:#b99a57}
-.candado{font-size:44px;margin-bottom:12px}
-.gala-reloj{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:26px 0}
-.gala-reloj div{min-width:min(150px,38vw);padding:18px 8px;border:1px solid #8a6d2f;border-radius:6px;background:#0d0b07}
-.gala-reloj b{display:block;font:700 clamp(48px,9vw,88px)/1 Georgia,serif;color:#ffd36b;font-variant-numeric:tabular-nums}
-.gala-reloj span{text-transform:uppercase;letter-spacing:.2em;font-size:11px;color:#b99a57}
-.cuando,.aviso{color:#b99a57;font-style:italic}
-.gala-podios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin:28px 0}
-.gala-sala h3{font:700 22px Georgia,serif;color:#f4ecd8;margin:0 0 16px}
-.gala-podio>div{display:flex;justify-content:center;align-items:flex-end;gap:8px}
-.gala-sala button{font:inherit;color:inherit;cursor:pointer;background:#141109;border:1px solid #4d3f1f;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;min-width:0;overflow-wrap:anywhere}
-.gala-podio button{flex:1;min-height:170px;justify-content:flex-end}
-.gala-podio .p1{min-height:240px;border-color:#ffd36b;box-shadow:0 0 30px #ffd36b44}
-.gala-sala button img{width:58px;height:58px;border-radius:50%;border:2px solid #8a6d2f}
-.gala-podio .p1 img{width:84px;height:84px;border-color:#ffd36b}
-.corona{font-size:30px}.gala-sala small{color:#b99a57}.gala-podio em{font:700 26px Georgia,serif;color:#ffd36b}
-.gala-premios{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45%,190px),1fr));gap:12px}
-.gala-premios button{animation:premio .6s both}
-.gala-premios i{font-style:normal;font-size:30px}.gala-premios span{font-size:13px;color:#ffd36b}
-@keyframes premio{from{opacity:0;transform:translateY(18px)}}
+.gala{font-family:Barlow,sans-serif;text-align:center;color:#f5efe0;background:#0a1428;border:1px solid #c89b3c;box-shadow:inset 0 0 0 5px #0a1428,inset 0 0 0 6px #c89b3c66;padding:14px 14px 40px;margin-bottom:24px}
+.gala h2,.gala h3{font-family:Marcellus,serif;font-weight:400}
+.gala-portada{display:grid;place-items:center;min-height:560px;background:#13234a center 25%/cover;position:relative;isolation:isolate}
+.gala-portada::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#0a1428d9 25%,#0a142866 60%,#0a1428f2),linear-gradient(transparent 60%,#0a1428)}
+.gala-portada>div{padding:36px 10px;max-width:100%}
+.copa{width:min(240px,62vw);filter:drop-shadow(0 0 22px #e3b65088)}
+.gala h2{font-size:clamp(42px,8vw,82px);line-height:1.05;margin:14px 0;background:linear-gradient(#fff6d5 30%,#e3b650 55%,#a9782a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gala p{font-size:18px;margin:0}
+.gala-reloj{display:grid;grid-template-columns:repeat(4,minmax(0,150px));justify-content:center;margin:26px 0;border-block:1px solid #c89b3c;padding:14px 0}
+.gala-reloj div+div{border-left:1px solid #c89b3c55}
+.gala-reloj b{display:block;font:400 clamp(40px,8vw,84px)/1.1 Marcellus,serif;color:#f6d98a;font-variant-numeric:lining-nums tabular-nums}
+.gala-reloj span{color:#b9c3da;font-size:15px}
+.gala .cuando{color:#c89b3c;font-size:15px}
+.gala h3{font-size:clamp(26px,4vw,36px);color:#f6d98a;margin:52px 0 22px;display:flex;align-items:center;gap:18px}
+.gala h3::before,.gala h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c89b3c)}
+.gala h3::after{transform:scaleX(-1)}
+.gala button{font:inherit;color:inherit;cursor:pointer;padding:0;background:#0f1d38;border:1px solid #c89b3c66;display:flex;flex-direction:column;align-items:center;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.gala button:hover,.gala button:focus-visible{border-color:#f6d98a}
+.gala .arte{display:block;width:100%;background:#1b2d55 center 20%/cover;filter:saturate(1.25)}
+.gala-podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:960px;margin:0 auto}
+.gala-podio .p1{grid-area:1/2;border:2px solid #f6d98a;box-shadow:0 0 34px #e3b65066}
+.gala-podio .p2{grid-area:1/1}.gala-podio .p3{grid-area:1/3}
+.gala-podio .arte{height:230px}.gala-podio .p1 .arte{height:320px}
+.gala .pie{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 8px 18px;width:100%}
+.gala .pie img{width:60px;height:60px;border-radius:50%;border:3px solid #c89b3c;margin-top:-30px;position:relative;background:#0a1428}
+.gala small{color:#c89b3c;font-size:14px}
+.gala b{font:400 22px/1.2 Marcellus,serif}
+.gala-premios{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.gala-premios button{padding-bottom:18px;gap:5px}
+.gala-premios .arte{height:130px}
+.gala-premios i{display:grid;place-items:center;width:52px;height:52px;margin-top:-31px;position:relative;border-radius:50%;background:linear-gradient(135deg,#fff3c4,#e3b650 45%,#8d6420);box-shadow:0 0 0 4px #0f1d38}
+.gala-premios svg{width:28px;height:28px;fill:none;stroke:#0a1428;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gala-premios button>span:last-child{color:#b9c3da;font-size:14px;padding:0 8px}
+@media(max-width:900px){.gala-premios{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.gala-podio{grid-template-columns:1fr 1fr}.gala-podio .p1{grid-area:1/1/2/3}.gala-podio .p2{grid-area:2/1}.gala-podio .p3{grid-area:2/2}.gala-podio .arte{height:150px}.gala-podio .p1 .arte{height:240px}}
 #recta.vacia{display:none}
 .recta-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
 .recta-cols ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
@@ -32,4 +45,4 @@
 .recta-cols img{width:34px;height:34px;border-radius:8px}
 .recta-cols span{flex:1;display:grid;min-width:0}.recta-cols small{color:#999}
 .recta-cols i{font-style:normal;font-size:12px;color:#ff9f43;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.pestanas a[href="#gala"],.gala-premios button{animation:none}}
+@media(prefers-reduced-motion:reduce){.pestanas a[href="#gala"]{animation:none}}
