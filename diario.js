@@ -32,20 +32,34 @@ function eloEn(p, t, partidas){
   return partidas.some(x => { const f = (x[12] + x[10]) * 1000; return f > u.t + 9e5 && f <= t; }) ? null : u.elo;
 }
 
+/* para las tablas nadie se queda fuera: si falta la medición exacta, se usa la más cercana a esa fecha */
+function eloCercano(p, t){
+  const m = realHistory(p).map(e => ({t:e.t, elo:e.elo}));
+  if (p._base) m.push({t:p._base.t, elo:p._base.elo});
+  m.push({t:Date.parse(p.lastSync) || Date.now(), elo:p._elo});
+  return m.sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0].elo;
+}
+
 function datos(ed){
-  const hasta = Math.min(ed.fin, Date.now());
+  const hasta = Math.min(ed.fin, Date.now(), Date.parse(FIN));   // nada cuenta después del cierre
   const l = players.map(p => {
     const todas = juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12]);
-    const g = todas.filter(x => x[12] * 1000 >= ed.ini && x[12] * 1000 < ed.fin), s = resumen(g);
+    const g = todas.filter(x => x[12] * 1000 >= ed.ini && x[12] * 1000 < Math.min(ed.fin, Date.parse(FIN))), s = resumen(g);
     let v = 0, d = 0, rv = 0, rd = 0;
     g.forEach(x => { if (x[2]) { v++; d = 0; } else { d++; v = 0; } rv = Math.max(rv, v); rd = Math.max(rd, d); });
-    const antes = eloEn(p, Math.max(ed.ini, p._base?.t || ed.ini), todas), despues = eloEn(p, hasta, todas);
-    return {p, g, s, w:s.w, l:s.g - s.w, rv, rd, antes, despues, dif:antes == null || despues == null ? null : despues - antes,
+    const antes = eloEn(p, Math.max(ed.ini, p._base?.t || ed.ini), todas);
+    const despues = hasta >= Date.parse(FIN) ? p._elo : eloEn(p, hasta, todas);   // tras el cierre, igual que la web
+    return {p, g, s, w:s.w, l:s.g - s.w, rv, rd, antes, despues:despues ?? eloCercano(p, hasta), aprox:despues == null, dif:antes == null || despues == null ? null : despues - antes,
       champ:g.length ? masUsado(g.map(x => x[0]))[0] : p.champions?.[0] || 'Teemo'};
   });
   const tabla = l.filter(j => j.despues != null).sort((a, b) => b.despues - a.despues);
   tabla.forEach((j, i) => j.puesto = i + 1);
-  return {l, tabla, partidas:l.reduce((n, j) => n + j.s.g, 0)};
+  /* segundo torneo: la tabla por puntos, con las mismas fórmulas de la web, al inicio y al cierre de la edición */
+  const puntosAl = (p, elo, t) => elo == null ? null : puntosReto({...p, _elo:elo}, t) + (bonosSemanales(t).total.get(p.id) || 0) + puntosPorRendimiento(p, t);
+  l.forEach(j => { j.pts = puntosAl(j.p, j.despues, hasta); j.ptsAntes = puntosAl(j.p, j.antes, Math.min(ed.ini, hasta)); });
+  const puntos = l.filter(j => j.pts != null).sort((a, b) => b.pts - a.pts);
+  puntos.forEach((j, i) => j.puestoPts = i + 1);
+  return {l, tabla, puntos, partidas:l.reduce((n, j) => n + j.s.g, 0)};
 }
 
 /* ---- imágenes ---- */
@@ -137,6 +151,13 @@ function noticiasDe(D, ed){
   if (lider) nueva('trono', 90, lider, lider.champ, true, 'EL TRONO',
     [`¡${esc(lider.p.name)} NO SUELTA LA PUNTA!`, `¡${esc(lider.p.name)} MIRA A TODOS DESDE ARRIBA!`, `¡EL PUNTERO NO AFLOJA: ${esc(lider.p.name)}!`],
     [`Cierra la edición como líder con ${eloTexto(lider.despues)}. Los demás le tienen la mira puesta.`], {elo:lider.despues});
+  const rey = D.puntos[0], reyAntes = D.l.filter(j => j.ptsAntes != null).sort((a, b) => b.ptsAntes - a.ptsAntes)[0];
+  if (rey && D.puntos.length === D.l.length) {
+    const nuevo = reyAntes && reyAntes !== rey;
+    nueva(nuevo ? 'liderPts' : 'tronoPts', nuevo ? 600 : 90, rey, rey.champ, true, nuevo ? 'NUEVO REY DE PUNTOS' : 'CORONA DE PUNTOS',
+      nuevo ? [`¡${esc(rey.p.name)} SE SUBE AL TRONO DE LOS PUNTOS!`] : [`¡${esc(rey.p.name)} MANDA EN LOS PUNTOS!`, `¡${esc(rey.p.name)} NO SUELTA LA CORONA DE PUNTOS!`],
+      [`Cierra la edición primero en el torneo por puntos con ${rey.pts.toLocaleString('es-PE')}.`], {elo:rey.despues});
+  }
   return out.sort((a, b) => b.peso - a.peso);
 }
 /* cuerpo de la nota principal: apertura, cifras confirmadas y remate */
@@ -179,13 +200,14 @@ function espectaculos(D, ed){
     <h4>${bien ? `¡AMPAY EN LA GRIETA! ${esc(a.p.name)} Y ${esc(b.p.name)}` : `¡QUÉ PIÑA LA DUPLA ${esc(a.p.name)} Y ${esc(b.p.name)}!`}</h4>
     <p>Fueron vistos juntos en ${n} partidas: ${veces(w, 'ganada', 'ganadas')} y ${veces(n - w, 'perdida', 'perdidas')}. ${bien ? 'La dupla salió redondita.' : 'Esta vez la química no alcanzó.'}</p></article>`;
 }
-function tablaEd(D){
-  if (D.tabla.length < 3) return '';
-  const antes = D.l.filter(j => j.antes != null).sort((a, b) => b.antes - a.antes);
-  return `<article class="bl-caja"><h3 class="bl-cinta verde">LA TABLA DE LA VERGÜENZA Y LA GLORIA</h3><ol class="bl-tabla">${D.tabla.map(j => {
-    const i = antes.indexOf(j), m = i < 0 || antes.length !== D.tabla.length ? 0 : i + 1 - j.puesto;
-    return `<li onclick="openPlayer(${j.p.id})"><em>${j.puesto}</em>${cara(j)}<span><b>${esc(j.p.name)}</b><small>${eloTexto(j.despues)}</small></span>${medalla(j.despues)}<i class="${m > 0 ? 'up' : m < 0 ? 'down' : ''}">${m > 0 ? '▲' + m : m < 0 ? '▼' + -m : '='}</i></li>`; }).join('')}</ol>
-    ${D.tabla.length < D.l.length ? '<p class="mini-nota">Faltan jugadores: el bot no midió su rango en esas fechas.</p>' : ''}</article>`;
+function tablaEd(D, porPuntos){
+  const orden = porPuntos ? D.puntos : D.tabla;
+  if (orden.length < 3) return '';
+  const antes = D.l.filter(j => (porPuntos ? j.ptsAntes : j.antes) != null).sort((a, b) => porPuntos ? b.ptsAntes - a.ptsAntes : b.antes - a.antes);
+  return `<article class="bl-caja"><h3 class="bl-cinta ${porPuntos ? 'azul' : 'verde'}">${porPuntos ? 'Torneo por puntos' : 'Torneo por elo'}</h3><ol class="bl-tabla">${orden.map((j, pos) => {
+    const i = antes.indexOf(j), m = i < 0 || antes.length !== orden.length ? 0 : i - pos;
+    return `<li onclick="openPlayer(${j.p.id})"><em>${pos + 1}</em>${cara(j)}<span><b>${esc(j.p.name)}</b><small>${porPuntos ? `${j.pts.toLocaleString('es-PE')} puntos` : eloTexto(j.despues)}${j.aprox ? ' *' : ''}</small></span>${porPuntos ? '' : medalla(j.despues)}<i class="${m > 0 ? 'up' : m < 0 ? 'down' : ''}">${m > 0 ? '▲' + m : m < 0 ? '▼' + -m : '='}</i></li>`; }).join('')}</ol>
+    ${orden.some(j => j.aprox) ? '<p class="mini-nota">* Calculado con la medición del bot más cercana al cierre.</p>' : ''}</article>`;
 }
 function obituario(D){
   const j = D.l.filter(j => j.dif < 0).sort((a, b) => a.dif - b.dif)[0];
@@ -212,7 +234,7 @@ function pagina(ed){
   const [a, b, c, ...resto] = top;
   const cuando = dia ? fecha(ed.ini, {weekday:'long', day:'numeric', month:'long', year:'numeric'})
     : `Semana del ${fecha(ed.ini, {day:'numeric', month:'short'})} al ${fecha(ed.fin - DIA, {day:'numeric', month:'short', year:'numeric'})}`;
-  const faltan = Math.max(0, Math.ceil((Date.parse(FIN) - Math.min(ed.ini, Date.now())) / DIA));
+  const faltan = Math.max(0, Math.ceil((Date.parse(FIN) - Math.min(ed.fin, Date.now())) / DIA));
   const mast = `<header class="bl-mast"><div class="bl-logo"><small>EL DIARIO CHICHA DEL RETO</small><b>EL BETLOTERO</b></div>
       <div class="bl-precio"><span>N.º ${ed.num}</span><b>S/ 0.00</b><span>${cuando}</span></div><div class="bl-burbuja">QUEDAN<b>${faltan}</b>DÍAS</div></header>
     <div class="bl-cupon">✂ HOY ${elegir(['8 CUPONES DE REMAKE GRATIS', 'REGALAMOS MILES DE EXCUSAS', 'GRATIS: PÓSTER DE TU DERROTA', 'SORTEAMOS UN JUNGLA QUE SÍ AYUDA', 'VALE POR UN /ff A LOS 15'], ed.ini + 'k')} ✂</div>`;
@@ -232,7 +254,8 @@ function pagina(ed){
     </div>
     ${resto.length ? `<div class="bl-breves">${resto.slice(0, 3).map(n => `<article onclick="openPlayer(${n.j.p.id})">${foto(n)}${firma(n)}<h4>${n.titulo}</h4></article>`).join('')}</div>` : ''}
     <div class="bl-franja">${veces(D.partidas, 'PARTIDA', 'PARTIDAS')} · ${D.l.reduce((s, j) => s + j.g.reduce((t, x) => t + x[5], 0), 0).toLocaleString('es-PE')} MUERTES · ${D.l.filter(j => !j.s.g).length ? 'NO APARECIERON: ' + D.l.filter(j => !j.s.g).map(j => esc(j.p.name)).join(', ') : 'NADIE FALTÓ AL VICIO'}</div>
-    <div class="bl-interior"><div>${crackYTronco(D, ed)}${policiales(D)}${clasificados(ed)}</div><div>${tablaEd(D)}${espectaculos(D, ed)}${obituario(D)}</div></div>
+    <h3 class="bl-dos">Dos torneos, dos coronas</h3><div class="bl-interior">${tablaEd(D)}${tablaEd(D, true)}</div>
+    <div class="bl-interior"><div>${crackYTronco(D, ed)}${policiales(D)}</div><div>${espectaculos(D, ed)}${obituario(D)}${clasificados(ed)}</div></div>
     ${horoscopo(D, ed)}
     <p class="bl-pie">Diario de humor entre amigos. Las cifras y jugadas salen del reto; el horóscopo y los clasificados son puro floro.</p></div>`;
 }
@@ -261,4 +284,8 @@ window.pintarDiario = function(){
 };
 document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">');
 pintarDiario();
+/* si la página quedó abierta, al cambiar el día en Lima se recarga sola y trae la edición nueva */
+const hoy = () => fecha(Date.now() - 10 * 6e4);   // 10 min de margen para que pase el bot
+const abierto = hoy();
+setInterval(() => { if (hoy() !== abierto && !document.hidden) location.reload(); }, 5 * 6e4);
 })();

@@ -125,3 +125,5 @@
   .bl-mast{grid-template-columns:minmax(0,1fr) 100px}.bl-logo{grid-column:1/-1;border-right:0;border-bottom:var(--marco)}
   .bl-hojas button{flex:1;padding:8px}
 }
+
+.bl-hoja h3.bl-dos{font-size:clamp(24px,5vw,40px);background:var(--tinta);color:var(--ama);padding:8px;border:var(--marco);box-shadow:var(--sombra)}

@@ -128,17 +128,30 @@ function vistaRol(){
 }
 /* Bono semanal: los 4 que más puntos ganaron en cada semana ya cerrada (lunes a domingo, hora de Lima) */
 const BONOS = [500, 300, 200, 100];
-function bonosSemanales(){
+function bonosSemanales(hasta = Date.now()){
+  hasta = Math.min(hasta, Date.parse(FIN));
   const total = new Map(players.map(p => [p.id, 0])), semana = 7 * 864e5, semanas = [];
   const primer = Date.UTC(2026, 9, 5, 5);   // lunes 5 de octubre, 00:00 en Lima
-  for (let ini = primer; ini + semana <= Date.now(); ini += semana) {
+  for (let ini = primer; ini + semana <= hasta; ini += semana) {
     const ganadores = players.map(p => {
       const h = realHistory(p), a = h.filter(e => e.t <= ini).pop() || h[0], b = h.filter(e => e.t <= ini + semana).pop();
       const t = a && b ? acumulado(b.elo) - acumulado(a.elo) : 0;
       return {p, pts:Math.round(t < 0 ? t / 3 : t)};
     }).filter(x => x.pts > 0).sort((x, y) => y.pts - x.pts).slice(0, BONOS.length);
     ganadores.forEach((x, i) => total.set(x.p.id, total.get(x.p.id) + BONOS[i]));
-    semanas.push({ini, ganadores});
+    semanas.push({ini, fin:ini + 6 * 864e5, bonos:BONOS, ganadores});
+  }
+  /* última semana (lunes 4 al miércoles 6 de enero): bono doble, se paga al cerrar el reto */
+  const cierre = Date.parse(FIN), lunes = Date.UTC(2027, 0, 4, 5);
+  if (hasta >= cierre) {
+    const dobles = BONOS.map(b => b * 2);
+    const ganadores = players.map(p => {
+      const h = realHistory(p), a = h.filter(e => e.t <= lunes).pop() || h[0], b = h.filter(e => e.t <= cierre + 864e5).pop();   // el historial ya viene cortado al cierre
+      const t = a && b ? acumulado(b.elo) - acumulado(a.elo) : 0;
+      return {p, pts:Math.round(t < 0 ? t / 3 : t)};
+    }).filter(x => x.pts > 0).sort((x, y) => y.pts - x.pts).slice(0, dobles.length);
+    ganadores.forEach((x, i) => total.set(x.p.id, total.get(x.p.id) + dobles[i]));
+    semanas.push({ini:lunes, fin:cierre, bonos:dobles, ganadores});
   }
   return {total, semanas};
 }
@@ -147,11 +160,11 @@ function renderHistorial(semanas){
   const sel = $('#selSem');
   const ver = () => {
     const g = semanas[sel.value]?.ganadores || [];
-    $('#histSem').innerHTML = g.length ? g.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${quien(x.p)}</td><td class="num">${x.pts.toLocaleString('es-PE')}</td><td class="num pts">+${BONOS[i]}</td></tr>`).join('')
+    $('#histSem').innerHTML = g.length ? g.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${quien(x.p)}</td><td class="num">${x.pts.toLocaleString('es-PE')}</td><td class="num pts">+${semanas[sel.value].bonos[i]}</td></tr>`).join('')
       : '<tr><td colspan="4">Nadie sumó puntos esta semana.</td></tr>';
   };
   const previa = sel.value;
-  sel.innerHTML = semanas.map(({ini}, i) => `<option value="${i}">Semana ${i + 1}: ${dia(ini)} – ${dia(ini + 6 * 864e5)}</option>`).reverse().join('');
+  sel.innerHTML = semanas.map(({ini, fin}, i) => `<option value="${i}">Semana ${i + 1}: ${dia(ini)} – ${dia(fin)}</option>`).reverse().join('');
   sel.value = previa || String(semanas.length - 1);
   sel.onchange = ver;
   ver();
@@ -244,7 +257,7 @@ renderAll = function(){
   renderBase(); extras();   // primero pinta lo que ya hay
   fetch('season.json?' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(s => {
     if (!s) return;
-    SEASON = s; aplicarRoles(); renderBase(); extras();
+    SEASON = s; congelar(); aplicarRoles(); renderBase(); extras();
   }).catch(() => {});
 };
 
@@ -257,6 +270,25 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="
 /* Fin del reto y premio: rellena estas dos líneas para que aparezcan arriba */
 const FIN = '2027-01-06T21:59:00-05:00';
 const PREMIO = 'Cherri OWO';
+/* Al pasar la hora de cierre, todo queda como estaba: no cuentan las partidas empezadas después.
+   De cada jugador se toma su última medición antes de volver a jugar (como máximo un día después del cierre). */
+function congelar(){
+  const fin = Date.parse(FIN);
+  if (!(Date.now() > fin)) return;
+  players.forEach(p => {
+    const nuevas = Object.values(SEASON.matches).map(m => m[p.id]).filter(x => x && x[12] * 1000 >= fin).map(x => x[12] * 1000);
+    const corte = Math.min(fin + 864e5, ...nuevas);
+    const h = (p.history || []).filter(e => Date.parse(e.run) <= corte).sort((a, b) => Date.parse(a.run) - Date.parse(b.run));
+    const u = h[h.length - 1];
+    if (!u) return;
+    Object.assign(p, {tier:u.tier, division:u.division, lp:u.lp, wins:u.wins, losses:u.losses, history:h});
+    delete p.recent;
+  });
+  Object.entries(SEASON.matches).forEach(([id, m]) => {
+    Object.keys(m).forEach(k => { if (m[k][12] * 1000 >= fin) delete m[k]; });
+    if (!Object.keys(m).length) delete SEASON.matches[id];
+  });
+}
 if (FIN || PREMIO) {
   const ms = FIN ? new Date(FIN) - Date.now() : null;
   const resta = ms == null ? '' : ms > 0 ? `Quedan ${Math.floor(ms / 864e5)} días y ${Math.floor(ms / 36e5) % 24} h` : 'Reto terminado';
@@ -321,8 +353,8 @@ function bonoRendimiento(partidas){
 /* ---- Rendimiento en la tabla por puntos: todas las partidas del reto, mismas metas ----
    En cada línea se compara lo conseguido con la suma de las metas de cada partida (según su campeón),
    así una sola partida rara no dispara el resultado. 100 puntos por unidad, tope ±1000, desde 20 partidas. */
-function puntosPorRendimiento(p){
-  const todas = juegos(p.id).filter(x => x.length >= 12 && ROL[x[1]] && CLASES.campeones[x[0]]);
+function puntosPorRendimiento(p, hasta = Infinity){
+  const todas = juegos(p.id).filter(x => !(x[12] * 1000 >= hasta) && x.length >= 12 && ROL[x[1]] && CLASES.campeones[x[0]]);
   if (todas.length < 20) return 0;
   let total = 0;
   Object.entries(ROL).forEach(([pos, rol]) => {
@@ -373,9 +405,9 @@ function extraVencidos(partidas){
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length / 20 : 0;
 }
 /* tabla por puntos: valor de tus rivales comparado con el tuyo, desde 20 partidas con rivales conocidos */
-function puntosReto(p){
+function puntosReto(p, hasta = Infinity){
   const pts = puntosDe(p), lp = lpPorPartida(p);
-  const g = juegos(p.id).filter(x => lp.has(x) && valorPartida(x) != null);
+  const g = juegos(p.id).filter(x => !(x[12] * 1000 >= hasta) && lp.has(x) && valorPartida(x) != null);
   if (g.length < 20) return pts;
   let r = g.reduce((a, x) => a + valorPartida(x), 0) / g.reduce((a, x) => a + valorRival(lp.get(x).elo), 0);
   const propio = g.reduce((a, x) => a + lp.get(x).elo, 0) / g.length;
@@ -761,7 +793,7 @@ etiquetar();
 /* ============ Cómo se puntúa: nota corta debajo de cada tabla ============ */
 [['#tbody', 'Ordenada por rango actual: liga, división y LP (o según el orden que elijas).'],
  ['#ptsBody', '<b>Total = puntos por subir + bono semanal + rendimiento.</b> Subir en ligas altas vale más y bajar resta solo un tercio; el rango de tus rivales ajusta esos puntos. El rendimiento suma o resta según tu KDA, daño, farmeo y visión frente a las metas de tu rol y campeón.'],
- ['#histSem', 'Al cerrar cada semana, los 4 que más puntos ganaron reciben +500, +300, +200 y +100.'],
+ ['#histSem', 'Al cerrar cada semana, los 4 que más puntos ganaron reciben +500, +300, +200 y +100. La última semana (4 al 6 de enero) paga el doble: +1000, +600, +400 y +200.'],
  ['#semBody', 'Puntos ganados por subir desde el lunes. No incluye rendimiento.'],
  ['#campBody', '<b>Puntos = winrate + partidas jugadas + elo + LP ganados + rendimiento + rivales vencidos.</b> Se necesitan 10 partidas con el campeón. El rendimiento compara tu KDA, daño, farmeo y visión con metas fijas según rol y campeón.'],
  ['#porCampBody', 'Mismo puntaje que en Mejores campeones, comparando a quienes usan el mismo campeón.'],
