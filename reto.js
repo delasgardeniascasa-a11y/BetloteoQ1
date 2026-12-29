@@ -687,7 +687,9 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="
 .acc button:first-child{background:var(--gold);color:#111}
 .versus{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .bando{border:1px solid var(--line-2);border-top:3px solid var(--blue);padding:12px;border-radius:3px}.bando+.bando{border-top-color:var(--down)}
-.bando .sj{margin-top:8px;cursor:default;animation:entra .4s both}
+.bando .sj{margin-top:8px;width:100%;cursor:grab;color:inherit;font:inherit}.bando .sj.entrando{animation:entra .4s both}
+.bando .sj.marcado{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.bando img{pointer-events:none}
+.prom{font-size:24px;font-weight:800;margin-top:4px}.dif{font-size:17px}
 @keyframes entra{from{opacity:0;transform:translateY(14px)}}
 </style>
 <h3>Tabla general</h3><div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>PJ</th><th>V / D</th><th>Winrate</th><th>KDA</th><th>K / D / A</th><th>Oro medio</th></tr></thead><tbody id="persTabla"></tbody></table></div>
@@ -702,7 +704,7 @@ const media = l => l.reduce((s, n) => s + (jug(n)?._elo || 0), 0) / (l.length ||
 const fuerza = n => {
   const l = PERS.filter(m => m.azul.includes(n) || m.rojo.includes(n));
   const balance = l.reduce((s, m) => s + (m[m.ganador].includes(n) ? 1 : -1), 0);
-  return (jug(n)?._elo || 0) + balance / (l.length + 4) * 600;
+  return (jug(n)?._elo || 0) + balance / (l.length + 4) * 150;
 };
 const nivel = l => l.reduce((s, n) => s + fuerza(n), 0) / (l.length || 1);
 const salidos = new Set();   // repartos parejos que ya salieron
@@ -729,9 +731,45 @@ function armar(parejo){
     salidos.add(o.clave);
     azul = Math.random() < .5 ? o.a : o.b;
   }
-  $('#equipos').innerHTML = '<div class="versus">' + [['Equipo azul', azul], ['Equipo rojo', l.filter(n => !azul.includes(n))]].map(([t, eq], c) =>
-    `<div class="bando"><b>${t}</b> <small class="muted">Elo medio: ${eloTexto(media(eq))}</small>${eq.map((n, i) => `<div class="sj" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</div>`).join('')}</div>`).join('') + '</div>';
+  bandos = [azul, l.filter(n => !azul.includes(n))];
+  elegido = null;
+  pintarEquipos(true);
 }
+let bandos = [[], []], elegido = null;   // equipos en pantalla y jugador marcado para mover
+function pintarEquipos(animar){
+  const dif = Math.round(media(bandos[0]) - media(bandos[1]));
+  const vacio = bandos.some(e => !e.length);
+  $('#equipos').innerHTML = `<p class="note">Toca un jugador y luego otro del equipo rival para intercambiarlos, o toca el otro equipo para pasarlo. También puedes arrastrar.</p>
+    <p class="dif">${vacio ? 'Un equipo está vacío.' : dif ? `El equipo ${dif > 0 ? 'azul' : 'rojo'} está <b>${Math.abs(dif)} LP</b> por encima en promedio.` : '<b>Equipos parejos:</b> mismo elo promedio.'}</p>
+    <div class="versus">${bandos.map((eq, c) => `<div class="bando" data-c="${c}"><b>Equipo ${c ? 'rojo' : 'azul'}</b> <small class="muted">${eq.length} ${eq.length === 1 ? 'jugador' : 'jugadores'}</small>
+      <div class="prom">${eq.length ? eloTexto(media(eq)) : 'Sin jugadores'}</div>${eq.map((n, i) => `<button class="sj${n === elegido ? ' marcado' : ''}${animar ? ' entrando' : ''}" draggable="true" data-n="${esc(n)}" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</button>`).join('')}</div>`).join('')}</div>`;
+}
+// mueve a n al bando c; si se suelta sobre un rival (con), se intercambian
+function mover(n, c, con){
+  const desde = bandos[0].includes(n) ? 0 : 1;
+  if (desde !== c) {
+    const i = bandos[desde].indexOf(n);
+    if (con) { bandos[c][bandos[c].indexOf(con)] = n; bandos[desde][i] = con; }
+    else { bandos[desde].splice(i, 1); bandos[c].push(n); }
+  }
+  elegido = null;
+  pintarEquipos(false);
+}
+$('#equipos').onclick = e => {
+  const caja = e.target.closest('.bando');
+  if (!caja) return;
+  const n = e.target.closest('.sj')?.dataset.n, c = +caja.dataset.c;
+  if (elegido && !bandos[c].includes(elegido)) mover(elegido, c, n);
+  else if (n) { elegido = elegido === n ? null : n; pintarEquipos(false); }
+};
+$('#equipos').ondragstart = e => { const b = e.target.closest('.sj'); if (b) e.dataTransfer.setData('text/plain', b.dataset.n); };
+$('#equipos').ondragover = e => { if (e.target.closest('.bando')) e.preventDefault(); };
+$('#equipos').ondrop = e => {
+  const caja = e.target.closest('.bando'), n = e.dataTransfer.getData('text/plain');
+  if (!caja || !bandos.flat().includes(n)) return;
+  e.preventDefault();
+  mover(n, +caja.dataset.c, e.target.closest('.sj')?.dataset.n);
+};
 $('#azar').onclick = () => armar(false);
 $('#parejo').onclick = () => armar(true);
 $('#presentes').onclick = e => {
