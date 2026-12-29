@@ -11,7 +11,8 @@ let modo = 'dia', sel = null;
 function ediciones(){
   const semanas = [], dias = [];
   for (let t = PRIMERA; t < DIARIAS; t += 7 * DIA) semanas.push({ini:t, fin:t + 7 * DIA});
-  for (let t = DIARIAS; t <= Math.min(Date.now(), ULTIMA); t += DIA) dias.push({ini:t, fin:t + DIA});
+  const corte = Math.max(0, ...players.map(p => Date.parse(p.lastSync) || 0));   // última pasada del bot
+  for (let t = DIARIAS; t <= ULTIMA && t + DIA <= corte; t += DIA) dias.push({ini:t, fin:t + DIA});
   [...semanas, ...dias].forEach((e, i) => e.num = i + 1);
   return {sem:semanas, dia:dias};
 }
@@ -48,8 +49,6 @@ function datos(ed){
 }
 
 /* ---- imágenes ---- */
-/* figura del campeón con bordes difuminados: se monta encima del marco */
-const figura = (n, clase = '') => `<img class="figura ${clase}" src="${vertical(n)}" alt="" onerror="this.remove()">`;
 /* recorte sin fondo (opcional): fotos/ID.png */
 const recorte = j => `<img class="recorte" src="fotos/${j.p.id}.png" alt="" onerror="this.remove()">`;
 const arte = n => `style="background-image:${fondos(n)}"`;
@@ -154,7 +153,7 @@ function policiales(D){
   const {j, x} = todas.sort((a, b) => b.x[5] - a.x[5] || a.x[4] - b.x[4])[0];
   const items = (x[13]?.[8] || []).filter(Boolean).map(i => `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="">`).join('');
   const pun = PUNS[x[0]]?.[x[2] ? 0 : 1] || `${nombreChamp(x[0]).toUpperCase()} VOLVIÓ A LA BASE ${x[5]} VECES`;
-  return `<article class="bl-caja policial"><h3 class="bl-cinta">NOCHE PARA EL OLVIDO</h3><div class="bl-saliente"><div class="fondo" ${arte(x[0])}></div>${figura(x[0])}${cara(j, 'redonda')}<span class="sello">${x[5]} MUERTES</span></div>
+  return `<article class="bl-caja policial"><h3 class="bl-cinta">NOCHE PARA EL OLVIDO</h3><div class="bl-saliente"><div class="fondo" ${arte(x[0])}></div>${cara(j, 'redonda')}<span class="sello">${x[5]} MUERTES</span></div>
     <h4>¡${esc(pun)}!</h4><p>${nom(j)} terminó ${kda(x)} con ${esc(nombreChamp(x[0]))} en ${reloj(x[10])}${x[2] ? ', y aun así su equipo ganó' : ''}. Esto llevaba en el inventario:</p><div class="bl-items">${items || '<i>sin objetos</i>'}</div></article>`;
 }
 function crackYTronco(D, ed){
@@ -162,7 +161,7 @@ function crackYTronco(D, ed){
   if (l.length < 2) return '';
   const nota = j => j.w / j.s.g * 3 + Math.min(6, j.s.kda);
   l.sort((a, b) => nota(b) - nota(a));
-  const ficha = (j, titulo, clase, frase) => `<div class="ficha ${clase}">${figura(j.champ)}${cara(j, 'redonda')}<h4>${titulo}</h4><b>${esc(j.p.name)}</b><span>${j.w}V ${j.l}D · KDA ${num(j.s.kda, 2)}</span><p>${frase}</p></div>`;
+  const ficha = (j, titulo, clase, frase) => `<div class="ficha ${clase}">${cara(j, 'redonda')}<h4>${titulo}</h4><b>${esc(j.p.name)}</b><span>${j.w}V ${j.l}D · KDA ${num(j.s.kda, 2)}</span><p>${frase}</p></div>`;
   return `<article class="bl-caja"><h3 class="bl-cinta azul">DEPORTES</h3><div class="duelo">
     ${ficha(l[0], '👑 EL TROME', 'crack', ['Se puso el equipo al hombro.', 'Estuvo fino de principio a fin.', 'Metió su buena chamba.', 'Se ganó los aplausos.'][ed.num % 4])}
     ${ficha(l[l.length - 1], '🔧 EN EL TALLER', 'tronco', ['Toca ponerse las pilas.', 'La revancha espera.', 'No fue su mejor fecha.', 'A levantar cabeza.'][ed.num % 4])}</div></article>`;
@@ -213,16 +212,16 @@ function pagina(ed){
   const cuando = dia ? fecha(ed.ini, {weekday:'long', day:'numeric', month:'long', year:'numeric'})
     : `Semana del ${fecha(ed.ini, {day:'numeric', month:'short'})} al ${fecha(ed.fin - DIA, {day:'numeric', month:'short', year:'numeric'})}`;
   const faltan = Math.max(0, Math.ceil((Date.parse(FIN) - Math.min(ed.ini, Date.now())) / DIA));
-  const mast = `<header class="bl-mast">${figura(elegir(['Teemo', 'Jinx', 'Draven', 'Ziggs', 'Lulu'], ed.ini), 'mascota')}<div class="bl-logo"><small>EL DIARIO CHICHA DEL RETO</small><b>EL BETLOTERO</b></div>
+  const mast = `<header class="bl-mast"><div class="bl-logo"><small>EL DIARIO CHICHA DEL RETO</small><b>EL BETLOTERO</b></div>
       <div class="bl-precio"><span>N.º ${ed.num}</span><b>S/ 0.00</b><span>${cuando}</span></div><div class="bl-burbuja">QUEDAN<b>${faltan}</b>DÍAS</div></header>
     <div class="bl-cupon">✂ HOY ${elegir(['8 CUPONES DE REMAKE GRATIS', 'REGALAMOS MILES DE EXCUSAS', 'GRATIS: PÓSTER DE TU DERROTA', 'SORTEAMOS UN JUNGLA QUE SÍ AYUDA', 'VALE POR UN /ff A LOS 15'], ed.ini + 'k')} ✂</div>`;
   if (!a) return `<div class="bl-hoja">${mast}<div class="bl-vacio" ${arte('Teemo')}><h2>¡NADIE JUGÓ!</h2><p>${dia && Date.now() < ed.fin ? 'Por ahora. La edición se actualiza sola apenas alguien entre a la Grieta.' : 'La Grieta amaneció desierta. Se sospecha que salieron a tocar pasto.'}</p></div>${clasificados(ed)}</div>`;
-  const lado = (n, clase) => n ? `<article class="bl-lado ${clase}" onclick="openPlayer(${n.j.p.id})"><div class="bl-saliente"><div class="fondo" ${arte(n.champ)}></div>${figura(n.champ)}${cara(n.j, 'redonda')}${medalla(n.elo)}</div><span class="bl-etq">${n.etiqueta}</span><h3>${n.titulo}</h3><p>${n.bajada}</p></article>` : '';
+  const lado = (n, clase) => n ? `<article class="bl-lado ${clase}" onclick="openPlayer(${n.j.p.id})"><div class="bl-saliente"><div class="fondo" ${arte(n.champ)}></div>${cara(n.j, 'redonda')}${medalla(n.elo)}</div><span class="bl-etq">${n.etiqueta}</span><h3>${n.titulo}</h3><p>${n.bajada}</p></article>` : '';
   return `<div class="bl-hoja">${mast}
     <div class="bl-portada">
       <article class="bl-principal" onclick="openPlayer(${a.j.p.id})">
         <span class="bl-etq grande">${a.etiqueta}</span>
-        <div class="bl-escena"><div class="bl-foto" ${arte(a.champ)}></div>${figura(a.champ, 'gigante')}${recorte(a.j)}
+        <div class="bl-escena"><div class="bl-foto" ${arte(a.champ)}></div>${recorte(a.j)}
           <div class="bl-sticker">${cara(a.j, 'inserto')}<b>${esc(a.j.p.name)}</b></div><img class="campeon-mini" src="${champImg(a.champ)}" alt="">${medalla(a.elo)}
           <div class="bl-estrella">${a.j.s.g ? `${a.j.w}V<br>${a.j.l}D` : '¡OJO!'}</div></div>
         <h2>${a.titulo}</h2><p class="bl-bajada">${a.bajada}</p>${cronica(a, ed)}
@@ -230,7 +229,7 @@ function pagina(ed){
       </article>
       <aside>${lado(b, 'amarillo')}${lado(c, 'morado')}</aside>
     </div>
-    ${resto.length ? `<div class="bl-breves">${resto.slice(0, 3).map(n => `<article onclick="openPlayer(${n.j.p.id})"><div class="bl-saliente"><div class="fondo" ${arte(n.champ)}></div>${figura(n.champ)}${cara(n.j, 'redonda')}</div><h4>${n.titulo}</h4></article>`).join('')}</div>` : ''}
+    ${resto.length ? `<div class="bl-breves">${resto.slice(0, 3).map(n => `<article onclick="openPlayer(${n.j.p.id})"><div class="bl-saliente"><div class="fondo" ${arte(n.champ)}></div>${cara(n.j, 'redonda')}</div><h4>${n.titulo}</h4></article>`).join('')}</div>` : ''}
     <div class="bl-franja">${veces(D.partidas, 'PARTIDA', 'PARTIDAS')} · ${D.l.reduce((s, j) => s + j.g.reduce((t, x) => t + x[5], 0), 0).toLocaleString('es-PE')} MUERTES · ${D.l.filter(j => !j.s.g).length ? 'NO APARECIERON: ' + D.l.filter(j => !j.s.g).map(j => esc(j.p.name)).join(', ') : 'NADIE FALTÓ AL VICIO'}</div>
     <div class="bl-interior"><div>${crackYTronco(D, ed)}${policiales(D)}${clasificados(ed)}</div><div>${tablaEd(D)}${espectaculos(D, ed)}${obituario(D)}</div></div>
     ${horoscopo(D, ed)}
@@ -242,11 +241,11 @@ window.pintarDiario = function(){
   if (!caja || !players.length) return;
   if (!Object.keys(SEASON.matches).length) { caja.innerHTML = '<p class="note">Imprimiendo el diario…</p>'; return; }
   const E = ediciones();
-  if (!E[modo].length) modo = 'sem';
+  if (!E[modo].length) modo = 'sem';   // antes de la primera diaria se muestran las semanales
   const l = E[modo], i = l.findIndex(e => e.ini === sel), k = i < 0 ? l.length - 1 : i;
   const nombre = e => modo === 'dia' ? fecha(e.ini, {weekday:'short', day:'numeric', month:'short'}) : `Semana ${l.indexOf(e) + 1}: ${fecha(e.ini, {day:'numeric', month:'short'})} – ${fecha(e.fin - DIA, {day:'numeric', month:'short'})}`;
-  caja.innerHTML = `<nav class="bl-barra" aria-label="Ediciones">
-      <button data-modo="dia" class="${modo === 'dia' ? 'activa' : ''}">Diarias</button><button data-modo="sem" class="${modo === 'sem' ? 'activa' : ''}">Semanales</button>
+  caja.innerHTML = `${E.dia.length ? '' : '<p class="note bl-aviso">La primera edición diaria sale hoy a la medianoche.</p>'}<nav class="bl-barra" aria-label="Ediciones">
+      <button data-modo="dia" class="${modo === 'dia' ? 'activa' : ''}" ${E.dia.length ? '' : 'disabled title="La primera sale a medianoche"'}>Diarias</button><button data-modo="sem" class="${modo === 'sem' ? 'activa' : ''}">Semanales</button>
       <button data-ir="${k - 1}" ${k ? '' : 'disabled'} aria-label="Edición anterior">◀</button>
       <select aria-label="Elegir edición">${l.map((e, n) => `<option value="${n}" ${n === k ? 'selected' : ''}>${nombre(e)}</option>`).reverse().join('')}</select>
       <button data-ir="${k + 1}" ${k < l.length - 1 ? '' : 'disabled'} aria-label="Edición siguiente">▶</button></nav>${pagina(l[k])}`;
