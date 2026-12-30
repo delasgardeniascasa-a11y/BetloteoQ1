@@ -398,7 +398,7 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1647839549",
@@ -471,16 +471,16 @@
     "role": "JGL",
     "tier": "SILVER",
     "division": "I",
-    "lp": 76,
-    "wins": 526,
-    "losses": 524,
+    "lp": 52,
+    "wins": 527,
+    "losses": 526,
     "champions": [
       "Warwick",
       "Sylas",
       "Viego"
     ],
     "profileIconId": 7210,
-    "streak": -1,
+    "streak": -2,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/BlackMarvel-paint",
     "opgg": "https://www.op.gg/summoners/las/BlackMarvel-paint",
     "history": [
@@ -1401,6 +1401,15 @@
         "elo": 1176,
         "wins": 526,
         "losses": 524
+      },
+      {
+        "run": "2026-12-30T12:31:58Z",
+        "tier": "SILVER",
+        "division": "I",
+        "lp": 52,
+        "elo": 1152,
+        "wins": 527,
+        "losses": 526
       }
     ],
     "baseline": {
@@ -1411,8 +1420,26 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
+      {
+        "id": "LA2_1648094447",
+        "win": false,
+        "remake": false,
+        "ts": 1798619214661
+      },
+      {
+        "id": "LA2_1648091389",
+        "win": false,
+        "remake": false,
+        "ts": 1798617089072
+      },
+      {
+        "id": "LA2_1648089476",
+        "win": true,
+        "remake": false,
+        "ts": 1798614584764
+      },
       {
         "id": "LA2_1647864064",
         "win": false,
@@ -1448,24 +1475,6 @@
         "win": false,
         "remake": false,
         "ts": 1798496374561
-      },
-      {
-        "id": "LA2_1647633140",
-        "win": true,
-        "remake": false,
-        "ts": 1798447986762
-      },
-      {
-        "id": "LA2_1647632008",
-        "win": true,
-        "remake": false,
-        "ts": 1798445357148
-      },
-      {
-        "id": "LA2_1647624855",
-        "win": false,
-        "remake": false,
-        "ts": 1798443474654
       }
     ],
     "puuid": "hjAf_PCWu3DxKMGAPJ7EeH1wHJZqaVQWB8VCrEiuGDOLg36rXuGqAuFO1c6jYCCj1lF9jn7h5ZfHaQ"
@@ -1815,7 +1824,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1647645530",
@@ -2441,7 +2450,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1647893148",
@@ -2716,7 +2725,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2928,7 +2937,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -3047,7 +3056,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -4681,7 +4690,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1647925612",
@@ -5415,7 +5424,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1647475651",
@@ -5861,7 +5870,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-30T05:00:30Z",
+    "lastSync": "2026-12-30T12:31:58Z",
     "recent": [
       {
         "id": "LA2_1647940192",
