@@ -1,41 +1,29 @@
-.pestanas a[href="#gala"]{border-color:#ffd36b;color:#ffd36b;animation:brillo 1.8s ease-in-out infinite}
-.pestanas a[href="#gala"].activa{background:#ffd36b;color:#111}
-@keyframes brillo{0%,100%{box-shadow:0 0 4px #ffd36b55}50%{box-shadow:0 0 20px #ffd36bcc}}
-.gala{font-family:Barlow,sans-serif;text-align:center;color:#f5efe0;background:#0a1428;border:1px solid #c89b3c;box-shadow:inset 0 0 0 5px #0a1428,inset 0 0 0 6px #c89b3c66;padding:14px 14px 40px;margin-bottom:24px}
-.gala h2,.gala h3{font-family:Marcellus,serif;font-weight:400}
-.gala-portada{display:grid;place-items:center;min-height:560px;background:#13234a center 25%/cover;position:relative;isolation:isolate}
-.gala-portada::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#0a1428d9 25%,#0a142866 60%,#0a1428f2),linear-gradient(transparent 60%,#0a1428)}
-.gala-portada>div{padding:36px 10px;max-width:100%}
-.copa{width:min(240px,62vw);filter:drop-shadow(0 0 22px #e3b65088)}
-.gala h2{font-size:clamp(42px,8vw,82px);line-height:1.05;margin:14px 0;background:linear-gradient(#fff6d5 30%,#e3b650 55%,#a9782a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.gala p{font-size:18px;margin:0}
-.gala-reloj{display:grid;grid-template-columns:repeat(4,minmax(0,150px));justify-content:center;margin:26px 0;border-block:1px solid #c89b3c;padding:14px 0}
-.gala-reloj div+div{border-left:1px solid #c89b3c55}
-.gala-reloj b{display:block;font:400 clamp(40px,8vw,84px)/1.1 Marcellus,serif;color:#f6d98a;font-variant-numeric:lining-nums tabular-nums}
-.gala-reloj span{color:#b9c3da;font-size:15px}
-.gala .cuando{color:#c89b3c;font-size:15px}
-.gala h3{font-size:clamp(26px,4vw,36px);color:#f6d98a;margin:52px 0 22px;display:flex;align-items:center;gap:18px}
-.gala h3::before,.gala h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c89b3c)}
-.gala h3::after{transform:scaleX(-1)}
-.gala button{font:inherit;color:inherit;cursor:pointer;padding:0;background:#0f1d38;border:1px solid #c89b3c66;display:flex;flex-direction:column;align-items:center;min-width:0;overflow:hidden;overflow-wrap:anywhere}
-.gala button:hover,.gala button:focus-visible{border-color:#f6d98a}
-.gala .arte{display:block;width:100%;background:#1b2d55 center 20%/cover;filter:saturate(1.25)}
-.gala-podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:960px;margin:0 auto}
-.gala-podio .p1{grid-area:1/2;border:2px solid #f6d98a;box-shadow:0 0 34px #e3b65066}
-.gala-podio .p2{grid-area:1/1}.gala-podio .p3{grid-area:1/3}
-.gala-podio .arte{height:230px}.gala-podio .p1 .arte{height:320px}
-.gala .pie{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 8px 18px;width:100%}
-.gala .pie img{width:60px;height:60px;border-radius:50%;border:3px solid #c89b3c;margin-top:-30px;position:relative;background:#0a1428}
-.gala small{color:#c89b3c;font-size:14px}
-.gala b{font:400 22px/1.2 Marcellus,serif}
-.gala-premios{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.gala-premios button{padding-bottom:18px;gap:5px}
-.gala-premios .arte{height:130px}
-.gala-premios i{display:grid;place-items:center;width:52px;height:52px;margin-top:-31px;position:relative;border-radius:50%;background:linear-gradient(135deg,#fff3c4,#e3b650 45%,#8d6420);box-shadow:0 0 0 4px #0f1d38}
-.gala-premios svg{width:28px;height:28px;fill:none;stroke:#0a1428;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.gala-premios button>span:last-child{color:#b9c3da;font-size:14px;padding:0 8px}
-@media(max-width:900px){.gala-premios{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.gala-podio{grid-template-columns:1fr 1fr}.gala-podio .p1{grid-area:1/1/2/3}.gala-podio .p2{grid-area:2/1}.gala-podio .p3{grid-area:2/2}.gala-podio .arte{height:150px}.gala-podio .p1 .arte{height:240px}}
+.pestanas a[href="#gala"]{border-color:var(--gold);color:var(--gold);animation:brillo 1.8s ease-in-out infinite}
+.pestanas a[href="#gala"].activa{background:var(--gold);color:#111}
+@keyframes brillo{0%,100%{box-shadow:0 0 4px #ffa36655}50%{box-shadow:0 0 18px #ffa366bb}}
+#gala{color:#f4f4f4}
+#gala h3{font-size:18px;margin:26px 0 12px;padding-bottom:8px;border-bottom:1px solid #222}
+#gala button{font:inherit;color:inherit;cursor:pointer;border:0;text-align:left;min-width:0}
+.gala-espera{text-align:center;background:#121212;border:1px solid #262626;border-top:3px solid var(--gold);border-radius:16px;padding:40px 14px;color:var(--muted)}
+.gala-reloj{display:grid;grid-template-columns:repeat(4,minmax(0,140px));justify-content:center;gap:10px;margin:18px 0}
+.gala-reloj div{background:#080808;border:1px solid #262626;border-radius:10px;padding:18px 4px}
+.gala-reloj b{display:block;font-size:clamp(34px,7vw,64px);font-weight:800;line-height:1.1;color:#f4f4f4}
+.gala-campeones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px}
+.gala-card{background:#121212;border:1px solid #262626;border-top:3px solid var(--primero);border-radius:16px;overflow:hidden}
+#gala .gala-foto{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:100%;height:260px;padding:12px;background:#1a1a1a center 22%/cover;box-shadow:inset 0 -130px 70px -40px #121212}
+.gala-foto>span{background:#000c;color:var(--primero);border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px}
+.gala-foto strong{display:flex;align-items:center;gap:12px}
+.gala-foto img{width:56px;height:56px;border-radius:12px;border:2px solid var(--primero)}
+.gala-foto b{font-size:24px;display:grid}.gala-foto small{font-size:15px;color:var(--primero)}
+.gala-card ol{list-style:none;margin:0;padding:6px 12px 12px}
+.gala-card li{display:grid;grid-template-columns:24px 28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #222;cursor:pointer}
+.gala-card li img{width:28px;height:28px;border-radius:7px}
+.gala-card em{font-style:normal;color:var(--muted);text-align:center}.gala-card li span{color:var(--muted);font-size:13px}
+.gala-premios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px}
+.gala-premios button{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;background:#131313;border-left:4px solid var(--gold)!important;border-radius:10px}
+.gala-premios .arte{flex:none;width:76px;height:60px;border-radius:8px;background:#1a1a1a center 20%/cover}
+.quien{flex:1;display:grid;min-width:0}.quien small{color:var(--gold);font-weight:700;font-size:12px}.quien b{font-size:17px;overflow-wrap:anywhere}
+.dato{text-align:right;font-weight:700;font-size:14px;max-width:42%}
 #recta.vacia{display:none}
 .recta-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
 .recta-cols ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}

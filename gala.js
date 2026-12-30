@@ -2,7 +2,6 @@
    Ensayo privado: abrir la web con ?ensayo al final de la dirección, antes de #gala. */
 (function(){
 const caja = document.querySelector('#gala'), recta = document.querySelector('#recta');
-document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Barlow:wght@400;500;700&display=swap">');
 const ensayo = new URLSearchParams(location.search).has('ensayo');
 const abierta = () => ensayo || Date.now() >= Date.parse(FIN);
 const foto = p => `<img src="${icon(p.profileIconId)}" alt="">`;
@@ -26,18 +25,6 @@ function pintarRecta(){
 /* arte del campeón (si no carga el centrado, queda el splash normal) */
 const splash = n => n ? `style="background-image:url('https://cdn.communitydragon.org/latest/champion/${champId(n) === 'Fiddlesticks' ? 9 : champId(n)}/splash-art/centered'),${fondos(n)}"` : '';
 const favorito = (p, i = 0) => { const l = champsDe(p.id); return l[i]?.n || l[0]?.n || (p.champions || [])[0]; };
-const ICONOS = {
-  cohete:'M12 2c4 3 5 8 3 13H9C7 10 8 5 12 2Zm-3 10-4 4 1 4 3-3m8-5 4 4-1 4-3-3M10 19l2 3 2-3M12 7v3',
-  diana:'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l8-8m0 0h-4m4 0v4',
-  mando:'M7 7h10c4 0 6 11 3 11-2 0-3-3-4-3H8c-1 0-2 3-4 3-3 0-1-11 3-11Zm1 3v4m-2-2h4m6-1h.1m2 2h.1',
-  llama:'M12 2c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-3 0-6 2-10Z',
-  luna:'M20 15A9 9 0 1 1 10 3a7 7 0 0 0 10 12Z',
-  estrella:'M12 2l3 7 7 .5-5.500 4.500 2 7.500-6.500-4-6.500 4 2-7.500L2 9.500 9 9Z',
-  espadas:'M4 4l11 11m-2 3 5-5m-2 2 5 5M20 4 9 15m2 3-5-5m2 2-5 5M4 4v3m0-3h3m13 0v3m0-3h-3',
-  calavera:'M12 3c-5 0-8 3-8 8 0 3 2 4 3 5v4h10v-4c1-1 3-2 3-5 0-5-3-8-8-8ZM9 11h.1m6 0h.1M10 20v-3m4 3v-3',
-  escudo:'M12 2 4 5v7c0 5 4 8 8 10 4-2 8-5 8-10V5Zm-3 10 2 2 4-4',
-  ojo:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'};
-
 function premios(){
   const datos = players.map(p => {
     const g = validas(p); let v = 0, d = 0, mv = 0, md = 0, cv, cd;
@@ -65,21 +52,11 @@ function premios(){
   ].filter(Boolean);
 }
 
-/* copa con laureles, dibujada en SVG */
-function trofeo(){
-  const hojas = [-1, 1].map(s => Array.from({length:9}, (_, i) => {
-    const a = (25 + i * 15) * Math.PI / 180, x = 120 + s * 96 * Math.sin(a), y = 92 + 80 * Math.cos(a), giro = s * (90 - 25 - i * 15);
-    return [-1, 1].map(l => `<ellipse cx="${x}" cy="${y + l * 6}" rx="13" ry="4.500" transform="rotate(${giro + l * 28} ${x} ${y + l * 6})"/>`).join('');
-  }).join('')).join('');
-  return `<svg class="copa" viewBox="0 0 240 190" aria-hidden="true"><defs><linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#e3b650"/><stop offset=".6" stop-color="#8d6420"/><stop offset=".8" stop-color="#f6d98a"/><stop offset="1" stop-color="#a9782a"/></linearGradient></defs>
-    <g fill="url(#oro)">${hojas}<path d="M76 26h88c0 50-14 76-36 84v26c0 8 8 12 20 14v10H92v-10c12-2 20-6 20-14v-26C90 102 76 76 76 26Z"/><rect x="80" y="164" width="80" height="18" rx="2"/></g>
-    <path d="M78 40H56c0 28 14 44 36 48M162 40h22c0 28-14 44-36 48" fill="none" stroke="url(#oro)" stroke-width="8" stroke-linecap="round"/>
-    <path d="M120 42l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z" fill="#0a1428"/><path d="M86 32c2 34 8 52 18 62" fill="none" stroke="#fff8dc" stroke-width="3" opacity=".7"/></svg>`;
-}
-
-function podio(titulo, l, texto){
-  return `<h3>${titulo}</h3><div class="gala-podio">${l.slice(0, 3).map((x, i) =>
-    `<button class="p${i + 1}" onclick="openPlayer(${x.p.id})"><span class="arte" ${splash(favorito(x.p))}></span><span class="pie">${foto(x.p)}<small>${['Campeón', 'Segundo lugar', 'Tercer lugar'][i]}</small><b>${esc(x.p.name)}</b><span>${texto(x.v)}</span></span></button>`).join('')}</div>`;
+function campeon(titulo, l, texto){
+  if (!l.length) return '';
+  const g = l[0].p;
+  return `<article class="gala-card"><button class="gala-foto" ${splash(favorito(g))} onclick="openPlayer(${g.id})"><span>${titulo}</span><strong>${foto(g)}<b>${esc(g.name)}<small>${texto(l[0].v)}</small></b></strong></button>
+    <ol>${l.slice(1).map((x, i) => `<li onclick="openPlayer(${x.p.id})"><em>${i + 2}</em>${foto(x.p)}<b>${esc(x.p.name)}</b><span>${texto(x.v)}</span></li>`).join('')}</ol></article>`;
 }
 
 function reloj(){
@@ -91,17 +68,19 @@ function reloj(){
 
 function pintar(){
   pintarRecta();
-  const portada = extra => `<header class="gala-portada" ${splash('Leona')}><div>${trofeo()}<h2>Gala de cierre</h2>${extra}</div></header>`;
+  const marco = (nota, cuerpo) => { caja.innerHTML = `<div class="card-h"><div><h2>Gala de cierre</h2><p>${nota}</p></div></div>${cuerpo}`; };
   if (!abierta()) {
-    caja.innerHTML = `<div class="gala">${portada(`<p>Los sobres siguen sellados. Se abren en</p><div class="gala-reloj" role="timer"></div><p class="cuando">Miércoles 6 de enero de 2027, 9:59 p. m. (hora de Lima)</p>`)}</div>`;
+    marco('Los premios del reto se revelan cuando termine la cuenta regresiva.', `<div class="gala-espera"><p>🔒 Faltan</p><div class="gala-reloj" role="timer"></div><p>Miércoles 6 de enero de 2027, 9:59 p. m. (hora de Lima)</p></div>`);
     reloj(); return;
   }
-  if (!players.length || !Object.keys(SEASON.matches).length) { caja.innerHTML = `<div class="gala">${portada('<p>Abriendo los sobres…</p>')}</div>`; return; }
+  if (!players.length || !Object.keys(SEASON.matches).length) return marco('Abriendo los sobres…', '');
   const provisional = Math.max(...players.map(p => Date.parse(p.lastSync) || 0)) < Date.parse(FIN);
-  caja.innerHTML = `<div class="gala">${portada(`<p>${ensayo ? 'Ensayo con las cifras de hoy. Todavía no son las finales.' : provisional ? 'Resultados provisionales: falta la última actualización del bot.' : 'BetloteoQ, del 7 de octubre al 6 de enero'}</p>`)}
-    ${podio('Torneo por elo', porElo(), eloTexto)}${podio('Torneo por puntos', porPuntos(), v => `${miles(v)} puntos`)}
-    <h3>Premios de la noche</h3><div class="gala-premios">${premios().map(x =>
-      `<button onclick="openPlayer(${x.p.id})"><span class="arte" ${splash(x.champ)}></span><i><svg viewBox="0 0 24 24"><path d="${ICONOS[x.icono]}"/></svg></i><small>${x.titulo}</small><b>${esc(x.p.name)}</b><span>${esc(x.v)}</span></button>`).join('')}</div></div>`;
+  const todos = premios(), malos = ['La noche más larga', 'El donador oficial'];
+  const bloque = (titulo, l) => `<h3>${titulo}</h3><div class="gala-premios">${l.map(x =>
+    `<button onclick="openPlayer(${x.p.id})"><span class="arte" ${splash(x.champ)}></span><span class="quien"><small>${x.titulo}</small><b>${esc(x.p.name)}</b></span><span class="dato">${esc(x.v)}</span></button>`).join('')}</div>`;
+  marco(ensayo ? 'Ensayo con las cifras de hoy. Todavía no son las finales.' : provisional ? 'Resultados provisionales: falta la última actualización del bot.' : 'Resultados finales, del 7 de octubre al 6 de enero.',
+    `<h3>Campeones</h3><div class="gala-campeones">${campeon('👑 Campeón por elo', porElo(), eloTexto)}${campeon('👑 Campeón por puntos', porPuntos(), v => `${miles(v)} puntos`)}</div>
+    ${bloque('Méritos', todos.filter(x => !malos.includes(x.titulo)))}${bloque('Para el recuerdo', todos.filter(x => malos.includes(x.titulo)))}`);
 }
 
 window.pintarGala = pintar;
