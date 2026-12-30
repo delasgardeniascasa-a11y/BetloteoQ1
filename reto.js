@@ -826,7 +826,7 @@ const pestanas = (function(){
     ['campeones', 'Mejores campeones', [titulo('Mejores campeones')]],
     ['por-campeon', 'Por campeón', [titulo('Mejores por campeón')]],
     ['cara', 'Cara a cara', [titulo('Cara a cara')]],
-    ['gala', '🏆 Gala de cierre', [$('#gala')]],
+    ['gala', 'Gala de cierre', [$('#gala')]],
     ['personalizadas', 'Personalizadas', [titulo('Partidas personalizadas')]],
   ];
   const usadas = new Set(hojas.flatMap(h => h[2]));
