@@ -707,6 +707,10 @@ const fuerza = n => {
   return (jug(n)?._elo || 0) + balance / (l.length + 4) * 150;
 };
 const nivel = l => l.reduce((s, n) => s + fuerza(n), 0) / (l.length || 1);
+// hándicap: LP de ventaja que se le suma al equipo que tiene más gente. 4v3 = peso / 3, 5v4 = peso / 4
+let pesoHandicap = 1200;
+const ventaja = (mio, rival) => mio > rival && rival ? Math.round(pesoHandicap * (mio - rival) / rival) : 0;
+const poder = (a, b) => nivel(a) + ventaja(a.length, b.length);
 const salidos = new Set();   // repartos parejos que ya salieron
 const ficha = (p, extra = '') => `<img src="${icon(p.profileIconId)}" alt=""><span><b>${esc(p.name)}</b><small>${esc(rankText(p.tier, p.division, p.lp))}</small></span>${extra}`;
 function armar(parejo){
@@ -721,7 +725,7 @@ function armar(parejo){
       const a = l.filter((_, i) => m >> i & 1);
       if (a.length !== mitad || (l.length % 2 === 0 && !(m & 1))) continue;   // cada reparto una sola vez, sin espejos
       const b = l.filter(n => !a.includes(n));
-      op.push({a, b, d:Math.abs(nivel(a) - nivel(b)), clave:[[...a].sort().join(), [...b].sort().join()].sort().join('|')});
+      op.push({a, b, d:Math.abs(poder(a, b) - poder(b, a)), clave:[[...a].sort().join(), [...b].sort().join()].sort().join('|')});
     }
     op.sort((x, y) => x.d - y.d);
     const mejores = op.slice(0, 8);
@@ -737,12 +741,15 @@ function armar(parejo){
 }
 let bandos = [[], []], elegido = null;   // equipos en pantalla y jugador marcado para mover
 function pintarEquipos(animar){
-  const dif = Math.round(media(bandos[0]) - media(bandos[1]));
+  const extra = [0, 1].map(c => ventaja(bandos[c].length, bandos[1 - c].length));
+  const dif = Math.round(media(bandos[0]) + extra[0] - media(bandos[1]) - extra[1]);
+  const impar = extra[0] || extra[1];
+  const ajuste = impar ? `<p class="note">Un equipo tiene más gente: se le suman <b>${impar} LP</b> de ventaja. Peso del hándicap: <select id="peso">${[[800, 'Suave'], [1200, 'Normal'], [1600, 'Fuerte']].map(([v, t]) => `<option value="${v}"${v === pesoHandicap ? ' selected' : ''}>${t}</option>`).join('')}</select></p>` : '';
   const vacio = bandos.some(e => !e.length);
   $('#equipos').innerHTML = `<p class="note">Toca un jugador y luego otro del equipo rival para intercambiarlos, o toca el otro equipo para pasarlo. También puedes arrastrar.</p>
-    <p class="dif">${vacio ? 'Un equipo está vacío.' : dif ? `El equipo ${dif > 0 ? 'azul' : 'rojo'} está <b>${Math.abs(dif)} LP</b> por encima en promedio.` : '<b>Equipos parejos:</b> mismo elo promedio.'}</p>
+    <p class="dif">${vacio ? 'Un equipo está vacío.' : dif ? `El equipo ${dif > 0 ? 'azul' : 'rojo'} está <b>${Math.abs(dif)} LP</b> por encima${impar ? ' contando el hándicap' : ' en promedio'}.` : '<b>Equipos parejos.</b>'}</p>${ajuste}
     <div class="versus">${bandos.map((eq, c) => `<div class="bando" data-c="${c}"><b>Equipo ${c ? 'rojo' : 'azul'}</b> <small class="muted">${eq.length} ${eq.length === 1 ? 'jugador' : 'jugadores'}</small>
-      <div class="prom">${eq.length ? eloTexto(media(eq)) : 'Sin jugadores'}</div>${eq.map((n, i) => `<button class="sj${n === elegido ? ' marcado' : ''}${animar ? ' entrando' : ''}" draggable="true" data-n="${esc(n)}" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</button>`).join('')}</div>`).join('')}</div>`;
+      <div class="prom">${eq.length ? eloTexto(media(eq)) : 'Sin jugadores'}</div>${extra[c] ? `<small class="muted">Con hándicap pesa como ${eloTexto(media(eq) + extra[c])}</small>` : ''}${eq.map((n, i) => `<button class="sj${n === elegido ? ' marcado' : ''}${animar ? ' entrando' : ''}" draggable="true" data-n="${esc(n)}" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</button>`).join('')}</div>`).join('')}</div>`;
 }
 // mueve a n al bando c; si se suelta sobre un rival (con), se intercambian
 function mover(n, c, con){
@@ -762,6 +769,7 @@ $('#equipos').onclick = e => {
   if (elegido && !bandos[c].includes(elegido)) mover(elegido, c, n);
   else if (n) { elegido = elegido === n ? null : n; pintarEquipos(false); }
 };
+$('#equipos').onchange = e => { if (e.target.id === 'peso') { pesoHandicap = +e.target.value; pintarEquipos(false); } };
 $('#equipos').ondragstart = e => { const b = e.target.closest('.sj'); if (b) e.dataTransfer.setData('text/plain', b.dataset.n); };
 $('#equipos').ondragover = e => { if (e.target.closest('.bando')) e.preventDefault(); };
 $('#equipos').ondrop = e => {

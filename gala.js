@@ -33,31 +33,49 @@ function premios(){
     return {p, n:g.length, mv, md, cv, cd, kills:suma(4), muertes:suma(5), pentas:suma(11), kda:s.kda, vis:g.length ? suma(9) / (suma(10) / 60) : 0,
       cp:g.find(x => x[11] > 0)?.[0], ck:top(x => x[4]), cm:top(x => x[5]), ci:top(x => (x[4] + x[6]) / Math.max(1, x[5])), co:top(x => x[9])};
   });
-  const gana = (icono, titulo, f, champ, texto, min = 1) => {
-    const x = datos.filter(d => d.n >= min && f(d) > 0).sort((a, b) => f(b) - f(a))[0];
-    return x && {icono, titulo, p:x.p, champ:champ(x) || favorito(x.p), v:texto(x)};
+  const fila = (p, v) => ({p, v});
+  const gana = (titulo, emoji, color, f, champ, texto, min = 1) => {
+    const l = datos.filter(d => d.n >= min && f(d) > 0).sort((a, b) => f(b) - f(a)).slice(0, 5);
+    return l.length && {titulo, emoji, color, champ:champ(l[0]) || favorito(l[0].p), top:l.map(d => fila(d.p, texto(d)))};
   };
-  const c = rankingCampeones()[0], sube = [...players].sort((a, b) => b._gain - a._gain)[0];
+  const c = rankingCampeones().slice(0, 5), sube = [...players].sort((a, b) => b._gain - a._gain).slice(0, 5);
+  const tabla = (titulo, emoji, color, l, texto) => ({titulo, emoji, color, champ:favorito(l[0].p), top:l.slice(0, 5).map(x => fila(x.p, texto(x.v)))});
   return [
-    sube && {icono:'cohete', titulo:'El cohete', p:sube, champ:favorito(sube, 1), v:`${fmtSigned(sube._gain)} LP en el reto`},
-    c && {icono:'diana', titulo:'Maestro de su campeón', p:c.p, champ:c.n, v:`${wr(c.s)} de victorias en ${c.s.g} partidas`},
-    gana('mando', 'El más vicioso', d => d.n, d => favorito(d.p), d => `${d.n} partidas`),
-    gana('llama', 'Racha de fuego', d => d.mv, d => d.cv, d => `${d.mv} victorias seguidas`),
-    gana('luna', 'La noche más larga', d => d.md, d => d.cd, d => `${d.md} derrotas seguidas`),
-    gana('estrella', 'Rey de las pentakills', d => d.pentas, d => d.cp, d => `${d.pentas} ${d.pentas === 1 ? 'pentakill' : 'pentakills'}`),
-    gana('espadas', 'El carnicero', d => d.kills, d => d.ck, d => `${miles(d.kills)} asesinatos`),
-    gana('calavera', 'El donador oficial', d => d.muertes, d => d.cm, d => `${miles(d.muertes)} muertes`),
-    gana('escudo', 'El intocable', d => d.kda, d => d.ci, d => `KDA de ${num(d.kda, 2)}`, 20),
-    gana('ojo', 'Ojo de halcón', d => d.vis, d => d.co, d => `${num(d.vis, 2)} de visión por minuto`, 20),
+    gana('El donador oficial', '💀', '#ff4d6d', d => d.muertes, d => d.cm, d => `${miles(d.muertes)} muertes`),
+    gana('La noche más larga', '🌧️', '#6c8cff', d => d.md, d => d.cd, d => `${d.md} derrotas seguidas`),
+    gana('El más vicioso', '🎮', '#b06cff', d => d.n, d => favorito(d.p), d => `${d.n} partidas`),
+    gana('El carnicero', '⚔️', '#ff7a2f', d => d.kills, d => d.ck, d => `${miles(d.kills)} asesinatos`),
+    gana('Rey de las pentakills', '💥', '#ff3fa4', d => d.pentas, d => d.cp, d => `${d.pentas} ${d.pentas === 1 ? 'pentakill' : 'pentakills'}`),
+    gana('Ojo de halcón', '👁️', '#22d3ee', d => d.vis, d => d.co, d => `${num(d.vis, 2)} de visión por minuto`, 20),
+    gana('El intocable', '🛡️', '#2dd4a0', d => d.kda, d => d.ci, d => `KDA de ${num(d.kda, 2)}`, 20),
+    gana('Racha de fuego', '🔥', '#ff5a36', d => d.mv, d => d.cv, d => `${d.mv} victorias seguidas`),
+    c.length && {titulo:'Maestro de su campeón', emoji:'🎯', color:'#a3e635', champ:c[0].n, top:c.map(x => fila(x.p, `${x.n} · ${wr(x.s)} en ${x.s.g}`))},
+    sube.length && {titulo:'El cohete', emoji:'🚀', color:'#38bdf8', champ:favorito(sube[0], 1), top:sube.map(p => fila(p, `${fmtSigned(p._gain)} LP`))},
+    tabla('Campeón por puntos', '🏅', '#ffa366', porPuntos(), v => `${miles(v)} puntos`),
+    tabla('Campeón por elo', '👑', '#ffe100', porElo(), eloTexto),
   ].filter(Boolean);
 }
 
-function campeon(titulo, l, texto){
-  if (!l.length) return '';
-  const g = l[0].p;
-  return `<article class="gala-card"><button class="gala-foto" ${splash(favorito(g))} onclick="openPlayer(${g.id})"><span>${titulo}</span><strong>${foto(g)}<b>${esc(g.name)}<small>${texto(l[0].v)}</small></b></strong></button>
-    <ol>${l.slice(1).map((x, i) => `<li onclick="openPlayer(${x.p.id})"><em>${i + 2}</em>${foto(x.p)}<b>${esc(x.p.name)}</b><span>${texto(x.v)}</span></li>`).join('')}</ol></article>`;
+/* recorrido: -1 = portada sellada, 0..n-1 = premios, n = resumen */
+let paso = -1, visto = false;
+function escena(){
+  const l = premios(), n = l.length, x = l[paso];
+  const boton = (accion, texto, clase = '') => `<button class="gbtn ${clase}" data-ir="${accion}">${texto}</button>`;
+  if (paso < 0) return `<div class="escena" style="--c:#ffe100"><div class="emoji">🎁</div><h3>La gala está por empezar</h3><p>${n} premios sellados. Los campeones se revelan al final.</p>${boton(0, 'Abrir la gala', 'principal')}</div>`;
+  if (paso >= n) return `<div class="escena" style="--c:#ffe100"><h3>Todos los ganadores</h3><div class="resumen">${l.map(y => `<button style="--c:${y.color}" onclick="openPlayer(${y.top[0].p.id})"><i>${y.emoji}</i><small>${y.titulo}</small>${foto(y.top[0].p)}<b>${esc(y.top[0].p.name)}</b></button>`).join('')}</div>${boton(-1, 'Ver otra vez')}</div>`;
+  const barra = `<div class="puntos" aria-label="Premio ${paso + 1} de ${n}">${l.map((y, i) => `<span class="${i <= paso ? 'on' : ''}"></span>`).join('')}</div>`;
+  const cuerpo = visto ? `<ol class="top">${x.top.map((t, i) => `<li class="p${i + 1}" style="animation-delay:${(x.top.length - 1 - i) * .55}s" onclick="openPlayer(${t.p.id})"><em>${i + 1}</em>${foto(t.p)}<b>${esc(t.p.name)}</b><span>${esc(t.v)}</span></li>`).join('')}</ol>`
+    : `<button class="sobre" data-ir="ver"><span>❓</span>Toca para revelar</button>`;
+  return `<div class="escena" style="--c:${x.color}">${barra}<div class="banner" ${splash(visto ? x.champ : '')}><span class="emoji">${x.emoji}</span></div><h3>${x.titulo}</h3>${cuerpo}
+    <nav>${paso ? boton(paso - 1, '← Anterior') : ''}${visto ? boton(paso + 1, paso === n - 1 ? 'Ver resumen' : 'Siguiente →', 'principal') : ''}</nav></div>`;
 }
+caja.addEventListener('click', e => {
+  const ir = e.target.closest('[data-ir]')?.dataset.ir;
+  if (ir === undefined) return;
+  if (ir === 'ver') visto = true; else { paso = +ir; visto = false; }
+  pintar();
+  caja.scrollIntoView({block:'start'});
+});
 
 function reloj(){
   const falta = Math.max(0, Date.parse(FIN) - Date.now());
@@ -75,12 +93,7 @@ function pintar(){
   }
   if (!players.length || !Object.keys(SEASON.matches).length) return marco('Abriendo los sobres…', '');
   const provisional = Math.max(...players.map(p => Date.parse(p.lastSync) || 0)) < Date.parse(FIN);
-  const todos = premios(), malos = ['La noche más larga', 'El donador oficial'];
-  const bloque = (titulo, l) => `<h3>${titulo}</h3><div class="gala-premios">${l.map(x =>
-    `<button onclick="openPlayer(${x.p.id})"><span class="arte" ${splash(x.champ)}></span><span class="quien"><small>${x.titulo}</small><b>${esc(x.p.name)}</b></span><span class="dato">${esc(x.v)}</span></button>`).join('')}</div>`;
-  marco(ensayo ? 'Ensayo con las cifras de hoy. Todavía no son las finales.' : provisional ? 'Resultados provisionales: falta la última actualización del bot.' : 'Resultados finales, del 7 de octubre al 6 de enero.',
-    `<h3>Campeones</h3><div class="gala-campeones">${campeon('👑 Campeón por elo', porElo(), eloTexto)}${campeon('👑 Campeón por puntos', porPuntos(), v => `${miles(v)} puntos`)}</div>
-    ${bloque('Méritos', todos.filter(x => !malos.includes(x.titulo)))}${bloque('Para el recuerdo', todos.filter(x => malos.includes(x.titulo)))}`);
+  marco(ensayo ? 'Ensayo con las cifras de hoy. Todavía no son las finales.' : provisional ? 'Resultados provisionales: falta la última actualización del bot.' : 'Resultados finales, del 7 de octubre al 6 de enero.', escena());
 }
 
 window.pintarGala = pintar;
