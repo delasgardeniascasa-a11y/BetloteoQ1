@@ -1,0 +1,56 @@
+/* ============ Sistema de diseño BetloteoQ ============
+   Se carga al final. Reglas y uso en DISENO.md. Colores, tamaños y radios salen SOLO de aquí. */
+:root,:root[data-theme]{
+  --bg:#0a0a0c; --panel:#131316; --panel-2:#1b1b20; --line:#2a2a31; --line-2:#3a3a43;
+  --text:#f4f4f5; --muted:#adadb6; --dim:#8b8b95;
+  --gold:#ffa366; --gold-soft:#ffa3661f; --primero:#ffe100;
+  --up:#35c788; --down:#ff5d6c; --blue:#4aa8ff;
+  --r-s:8px; --r-m:12px; --r-pill:999px; --radius:12px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px;
+  --fs-xs:12px; --fs-s:13px; --fs-m:15px; --fs-l:18px; --fs-xl:26px;
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --titulo:'Schibsted Grotesk',system-ui,sans-serif; --mono:var(--titulo);
+  --topbar:79px;
+}
+body{background:var(--bg)!important;font-family:var(--font)!important}
+h1,h2,h3,h4,.num,th,strong{font-family:var(--titulo)}
+html{scroll-padding-top:calc(var(--topbar) + 72px)}
+html:has(dialog[open]){overflow:hidden}
+:focus-visible{outline:3px solid var(--blue)!important;outline-offset:2px}
+
+/* texto pequeño: nunca menos de 12px ni gris ilegible */
+.pl .links a,.pl small,.ctx,.rec small,.noti small,.jug small,.logro u,.datos span,.kpi-s{font-size:var(--fs-xs)!important}
+.pl .links a,.logro u,.rec em,footer{color:var(--dim)!important}
+
+/* un mismo radio en todas las superficies */
+.kpi,.rec,.logro,.noti li.nt,.por-camp article,.vs-marcador,.vs-stat,.partida,.portada,.top3,.campeon,.marco,
+#pers .pm,#pers .sj,#pers .bando,#pers .acc button{border-radius:var(--r-m)!important}
+.btn,.field,.seg,.pl img{border-radius:var(--r-s)!important}
+
+/* navegación: siempre a mano */
+.pestanas{position:sticky;top:var(--topbar);z-index:19;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.pestanas{gap:6px}
+.pestanas a{min-height:40px;display:inline-flex;align-items:center;padding-inline:13px}
+@media(max-width:600px){.pestanas{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:48px}}
+
+/* objetivos táctiles */
+.seg button,.noti-filtros button,.noti-mas,.ui-chip,.ui-mas{min-height:36px}
+
+/* componentes comunes */
+.ui-subnav{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0 0 var(--s-4)}
+.ui-chip,.ui-mas{font:600 var(--fs-s) var(--font);color:var(--text);background:var(--panel-2);border:1px solid var(--line-2);border-radius:var(--r-pill);padding:var(--s-2) var(--s-4);cursor:pointer}
+.ui-chip:hover,.ui-mas:hover{border-color:var(--gold);color:var(--gold)}
+.ui-mas{display:block;margin:var(--s-3) auto}
+[data-tandas]>[hidden]{display:none!important}
+number-flow{font-variant-numeric:tabular-nums}
+
+/* arreglos */
+.usados{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s-3);margin:var(--s-2) 0}
+.usados b{flex-basis:100%}
+.usados .chip{margin:0}
+.card .tw.marco{margin:0;padding:0;max-width:100%}
+.como{max-width:75ch}
+@media(max-width:600px){
+  .card .tw table:not(.stats) tbody td .chapa,.card .tw table:not(.stats) tbody td .elo{flex-wrap:wrap;white-space:normal;max-width:100%}
+  .card .tw table:not(.stats) #tbody td{overflow-wrap:anywhere}
+}

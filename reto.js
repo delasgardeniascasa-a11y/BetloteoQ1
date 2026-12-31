@@ -59,7 +59,7 @@ function tablaStats(filas){
   const max = Math.max(1, ...filas.map(([, x]) => x.dmg || 0));
   return `<div class="tw marco"><table class="stats"><thead><tr><th>Campeón</th><th>PJ</th><th>WR</th><th>KDA</th><th>K / D / A</th><th>CS/min</th><th>Daño/min</th><th>Visión</th></tr></thead><tbody>${filas.map(([n, x]) => {
     const pc = Math.round(x.w / x.g * 100);
-    return `<tr><td><span class="cn"><img src="${champImg(n)}" alt="">${esc(n)}</span></td><td>${x.g}</td><td><em class="pill ${pc >= 50 ? 'bien' : 'mal'}">${pc}%</em></td><td class="${x.kda >= 3 ? 'oro' : x.kda >= 2 ? 'up' : 'down'}">${num(x.kda, 2)}</td><td><span class="up">${num(x.k)}</span> / <span class="down">${num(x.d)}</span> / <span class="azul">${num(x.a)}</span></td><td>${num(x.cs)}</td><td>${num(x.dmg, 0)}<span class="mini"><i style="width:${(x.dmg || 0) / max * 100}%"></i></span></td><td>${num(x.vis)}</td></tr>`; }).join('')}</tbody></table></div>`;
+    return `<tr><td><span class="cn"><img src="${champImg(n)}" alt="">${esc(nombreChamp(n))}</span></td><td>${x.g}</td><td><em class="pill ${pc >= 50 ? 'bien' : 'mal'}">${pc}%</em></td><td class="${x.kda >= 3 ? 'oro' : x.kda >= 2 ? 'up' : 'down'}">${num(x.kda, 2)}</td><td><span class="up">${num(x.k)}</span> / <span class="down">${num(x.d)}</span> / <span class="azul">${num(x.a)}</span></td><td>${num(x.cs)}</td><td>${num(x.dmg, 0)}<span class="mini"><i style="width:${(x.dmg || 0) / max * 100}%"></i></span></td><td>${num(x.vis)}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 const abrirBase = openPlayer;
 openPlayer = function(id){
@@ -191,7 +191,7 @@ const arte = p => { const c = champsDe(p.id)[0]?.n || (p.champions || [])[0];
 function detalleCruces(a, b){
   const ids = Object.keys(SEASON.matches).filter(id => SEASON.matches[id][a.id] && SEASON.matches[id][b.id]);
   const item = i => i ? `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="">` : '<i></i>';
-  const icono = n => `<img src="${champImg(n)}" alt="${esc(n)}" title="${esc(n)}">`;
+  const icono = n => `<img src="${champImg(n)}" alt="${esc(nombreChamp(n))}" title="${esc(nombreChamp(n))}">`;
   const bloque = (titulo, mismo) => {
     const l = ids.filter(id => (SEASON.matches[id][a.id][3] === SEASON.matches[id][b.id][3]) === mismo)
       .sort((x, y) => (SEASON.duelos?.[y]?.t || 0) - (SEASON.duelos?.[x]?.t || 0) || y.localeCompare(x));
@@ -207,7 +207,7 @@ function detalleCruces(a, b){
         `<tr class="${q[11] ? 'reto' : ''}"><td>${icono(q[1])} ${esc(q[0])}</td><td>${q[4]}/${q[5]}/${q[6]}</td><td>${q[7]}</td><td>${q[8].toLocaleString('es-PE')}</td><td>${(q[9] / 1000).toFixed(1)}k</td><td class="items">${q[10].map(item).join('')}</td></tr>`).join('')}</tbody></table></div>`;
       return `<details class="partida ${x[2] ? 'gano' : 'perdio'}"><summary><em>${mismo ? (x[2] ? 'Victoria' : 'Derrota') : `Ganó ${esc(x[2] ? a.name : b.name)}`}<small>${fecha}</small></em>${mini(a, x)}${mini(b, y)}</summary>${d ? equipo(100) + equipo(200) : '<p class="note">El marcador completo aparecerá tras la próxima corrida.</p>'}</details>`;
     };
-    return `<h3>${titulo} (${l.length})</h3>${tablaStats(filas)}${usados(a)}${usados(b)}${l.map(partida).join('')}`;
+    return `<h3>${titulo} (${l.length})</h3>${tablaStats(filas)}${usados(a)}${usados(b)}<div data-tandas="10">${l.map(partida).join('')}</div>`;
   };
   return bloque('Como rivales', false) + bloque('En el mismo equipo', true);
 }
@@ -222,7 +222,7 @@ function renderVs(){
   const barra = (nombre, x, y, fx = v => v) => { const min = Math.min(x, y, 0), X = x - min, Y = y - min, t = X + Y || 1;
     return `<div class="vs-stat"><div><b class="${x > y ? 'gana' : ''}">${fx(x)}</b><span>${nombre}</span><b class="${y > x ? 'gana' : ''}">${fx(y)}</b></div>
     <div class="vs-barra"><i style="width:${X / t * 100}%"></i><i style="width:${Y / t * 100}%"></i></div></div>`; };
-  const champs = p => champsDe(p.id).slice(0, 5).map(x => `<li><img src="${champImg(x.n)}" alt=""><div><span>${esc(x.n)}</span><div class="wr-mini"><i style="width:${x.w / x.g * 100}%"></i></div></div><em>${x.g} partidas<br>${pct(x.w / x.g * 100)}</em></li>`).join('') || '<li>Aún sin partidas cargadas</li>';
+  const champs = p => champsDe(p.id).slice(0, 5).map(x => `<li><img src="${champImg(x.n)}" alt=""><div><span>${esc(nombreChamp(x.n))}</span><div class="wr-mini"><i style="width:${x.w / x.g * 100}%"></i></div></div><em>${x.g} partidas<br>${pct(x.w / x.g * 100)}</em></li>`).join('') || '<li>Aún sin partidas cargadas</li>';
   $('#vsBody').innerHTML = `<div class="vs-duelo">${lado(a, 'izq')}<strong>VS</strong>${lado(b, 'der')}</div>
     <div class="vs-marcador"><b>${c.ga}</b><p>${c.contra ? `${c.contra} enfrentamientos en SoloQ` : 'Sin enfrentamientos registrados'}<small>${c.juntos ? `Juntos: ${c.juntos} partidas, ${pct(c.gj / c.juntos * 100)} ganadas` : 'No han jugado en el mismo equipo'}</small></p><b>${c.contra - c.ga}</b></div>
     ${barra('Elo', a._elo, b._elo, eloShort)}${barra('Puntos del reto', puntosReto(a), puntosReto(b))}${barra('LP en el reto', a._gain, b._gain, fmtSigned)}
@@ -465,7 +465,7 @@ function fichaPuntos(f){
     ['Rendimiento', f.bono, `KDA ${num(f.s.kda, 2)} · ${num(f.s.cs)} CS/min · ${num(f.s.dmg, 0)} daño/min`, '#b57bff'],
     ['Rivales vencidos', f.extra, f.riv == null ? 'sin datos de rivales' : `rivales de ${eloTexto(f.riv)} de media`, '#ffc14d']];
   const max = Math.max(1, ...lista.map(x => Math.abs(x[1])));
-  return `<header style="background-image:linear-gradient(transparent 10%,#101010),${fondos(f.n)}"><div><h3>${esc(f.n)}</h3><span>${esc(f.p.name)} · puesto ${CAMP.indexOf(f) + 1}</span></div><strong>${f.score.toFixed(1)}</strong></header>
+  return `<header style="background-image:linear-gradient(transparent 10%,#101010),${fondos(f.n)}"><div><h3>${esc(nombreChamp(f.n))}</h3><span>${esc(f.p.name)} · puesto ${CAMP.indexOf(f) + 1}</span></div><strong>${f.score.toFixed(1)}</strong></header>
     <ul>${lista.map(([t, v, det, c]) => `<li><span>${t}<small>${det}</small></span><b class="${v < 0 ? 'down' : ''}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}</b><i><u style="width:${Math.abs(v) / max * 100}%;background:${v < 0 ? '#ff5d6c' : c}"></u></i></li>`).join('')}</ul>
     <button class="ver-perfil" onclick="openPlayer(${f.p.id})">Ver perfil de ${esc(f.p.name)}</button>`;
 }
@@ -493,9 +493,9 @@ function renderCampeones(){
   CAMP = todos;
   const tocar = i => `data-camp="${i}" tabindex="0" onclick="elegirCampeon(${i})" onkeydown="if(event.key==='Enter')elegirCampeon(${i})"`;
   const carta = (f, i) => `<div class="campeon" ${tocar(i)} style="background-image:linear-gradient(transparent 45%,#000),${fondos(f.n)}">
-    <i class="m m${i + 1}">${i + 1}</i><h3>${esc(f.n)}</h3><span>${esc(f.p.name)}</span>${movimiento(antes, f, i + 1)}<div class="pts">${f.score.toFixed(1)}</div><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
-  const fila = f => { const i = todos.indexOf(f); return `<li ${tocar(i)}><em>${i + 1}${movimiento(antes, f, i + 1)}</em><img src="${champImg(f.n)}" alt=""><span><b>${esc(f.n)}</b><small>${esc(f.p.name)}</small></span><span class="d"><b>${wr(f.s)}</b><small>${f.s.g} PJ</small></span><span class="d kd"><b>${num(f.s.kda, 2)}</b><small>KDA</small></span><strong>${f.score.toFixed(1)}</strong></li>`; };
-  const lista = l => `<ol class="camp-lista">${l.map(fila).join('')}</ol>`;
+    <i class="m m${i + 1}">${i + 1}</i><h3>${esc(nombreChamp(f.n))}</h3><span>${esc(f.p.name)}</span>${movimiento(antes, f, i + 1)}<div class="pts">${f.score.toFixed(1)}</div><p><b>${wr(f.s)}</b> winrate · ${f.s.g} partidas</p></div>`;
+  const fila = f => { const i = todos.indexOf(f); return `<li ${tocar(i)}><em>${i + 1}${movimiento(antes, f, i + 1)}</em><img src="${champImg(f.n)}" alt=""><span><b>${esc(nombreChamp(f.n))}</b><small>${esc(f.p.name)}</small></span><span class="d"><b>${wr(f.s)}</b><small>${f.s.g} PJ</small></span><span class="d kd"><b>${num(f.s.kda, 2)}</b><small>KDA</small></span><strong>${f.score.toFixed(1)}</strong></li>`; };
+  const lista = l => `<ol class="camp-lista" data-tandas="12">${l.map(fila).join('')}</ol>`;
   renderPorCampeon(todos);
   $('#campBody').innerHTML = todos.length ? `<p class="note">Toca un campeón para ver cómo se calculan sus puntos.</p><div class="camp-doble"><div><div class="podio">${todos.slice(0, 3).map(carta).join('')}</div>${lista(todos.slice(3))}
     <details class="mas"><summary>Ver el mejor campeón de cada jugador</summary>${lista(players.map(p => todos.find(f => f.p.id === p.id)).filter(Boolean).sort((a, b) => b.score - a.score))}</details></div>
@@ -511,7 +511,7 @@ function renderPorCampeon(todos){
   const g = new Map();
   todos.forEach(f => g.set(f.n, [...(g.get(f.n) || []), f]));   // ya vienen ordenados por puntaje
   const l = [...g].filter(([, v]) => v.length >= 2).sort((a, b) => b[1].length - a[1].length || b[1][0].score - a[1][0].score);
-  $('#porCampBody').innerHTML = l.length ? `<div class="por-camp">${l.map(([n, v]) => `<article><header style="background-image:linear-gradient(transparent 20%,#000e),${fondos(n)}"><h3>${esc(n)}</h3><span>${v.length} jugadores</span></header><ol>${v.map((f, i) =>
+  $('#porCampBody').innerHTML = l.length ? `<div class="por-camp">${l.map(([n, v]) => `<article><header style="background-image:linear-gradient(transparent 20%,#000e),${fondos(n)}"><h3>${esc(nombreChamp(n))}</h3><span>${v.length} jugadores</span></header><ol>${v.map((f, i) =>
     `<li onclick="openPlayer(${f.p.id})"><em>${i + 1}</em><div><b>${esc(f.p.name)}</b><small>${wr(f.s)} winrate · ${f.s.g} partidas</small></div><strong>${f.score.toFixed(1)}</strong></li>`).join('')}</ol></article>`).join('')}</div>`
     : '<p class="note">Todavía no hay campeones que 2 jugadores hayan usado 10 veces o más.</p>';
 }
@@ -561,7 +561,7 @@ openPlayer = function(id){
   const e = extraDe(juegos(id));
   if (e) html += `<h3>Impacto y visión</h3><p class="datos">${[['Oro/min', num(e.oro, 0)], ['Daño recibido/min', num(e.tanque, 0)], ['Daño a objetivos', num(e.obj, 0)], ['Solo kills', num(e.solo)], ['Primera sangre', num(e.fb, 0) + '%'], ['Dobles', e.dobles], ['Triples', e.triples], ['Cuádruples', e.quadras], ['Wards puestos', num(e.wp)], ['Wards destruidos', num(e.wk)]].map(([t, v]) => `<span>${t}<b>${v}</b></span>`).join('')}</p>`;
   const builds = champsDe(id).filter(c => c.g >= 10).slice(0, 8).map(c => [c.n, buildDe(juegos(id).filter(x => x[0] === c.n))]).filter(x => x[1]);
-  if (builds.length) html += `<h3>Builds más usadas</h3>${builds.map(([n, b]) => `<p class="fila-build"><img src="${champImg(n)}" alt=""> <b>${esc(n)}</b> ${b}</p>`).join('')}`;
+  if (builds.length) html += `<h3>Builds más usadas</h3>${builds.map(([n, b]) => `<p class="fila-build"><img src="${champImg(n)}" alt=""> <b>${esc(nombreChamp(n))}</b> ${b}</p>`).join('')}`;
   const h = habitos(id), ORDEN = ['Madrugada (0-6)', 'Mañana (6-12)', 'Tarde (12-18)', 'Noche (18-24)', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const tabla = c => Object.entries(c).filter(([, v]) => v[0] >= 10).sort((x, y) => ORDEN.indexOf(x[0]) - ORDEN.indexOf(y[0])).map(([k, v]) => { const pc = Math.round(v[1] / v[0] * 100); return `<span>${k}<b class="${pc >= 50 ? 'up' : 'down'}">${pc}%</b>${v[0]} PJ</span>`; }).join('');
   if (h.n >= 10) html += `<h3>Cuándo rinde más</h3><p class="datos">${tabla(h.horas)}</p><p class="datos">${tabla(h.dias)}</p>
@@ -749,7 +749,7 @@ function pintarEquipos(animar){
   $('#equipos').innerHTML = `<p class="note">Toca un jugador y luego otro del equipo rival para intercambiarlos, o toca el otro equipo para pasarlo. También puedes arrastrar.</p>
     <p class="dif">${vacio ? 'Un equipo está vacío.' : dif ? `El equipo ${dif > 0 ? 'azul' : 'rojo'} está <b>${Math.abs(dif)} LP</b> por encima${impar ? ' contando el hándicap' : ' en promedio'}.` : '<b>Equipos parejos.</b>'}</p>${ajuste}
     <div class="versus">${bandos.map((eq, c) => `<div class="bando" data-c="${c}"><b>Equipo ${c ? 'rojo' : 'azul'}</b> <small class="muted">${eq.length} ${eq.length === 1 ? 'jugador' : 'jugadores'}</small>
-      <div class="prom">${eq.length ? eloTexto(media(eq)) : 'Sin jugadores'}</div>${extra[c] ? `<small class="muted">Con hándicap pesa como ${eloTexto(media(eq) + extra[c])}</small>` : ''}${eq.map((n, i) => `<button class="sj${n === elegido ? ' marcado' : ''}${animar ? ' entrando' : ''}" draggable="true" data-n="${esc(n)}" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</button>`).join('')}</div>`).join('')}</div>`;
+      <div class="prom">${eq.length ? eloTexto(media(eq)) : 'Sin jugadores'}</div>${elegido && !eq.includes(elegido) ? '<button type="button" class="ui-chip">Pasar aquí</button>' : ''}${extra[c] ? `<small class="muted">Con hándicap pesa como ${eloTexto(media(eq) + extra[c])}</small>` : ''}${eq.map((n, i) => `<button class="sj${n === elegido ? ' marcado' : ''}${animar ? ' entrando' : ''}" draggable="true" data-n="${esc(nombreChamp(n))}" style="animation-delay:${(i * 2 + c) * .25}s">${ficha(jug(n))}</button>`).join('')}</div>`).join('')}</div>`;
 }
 // mueve a n al bando c; si se suelta sobre un rival (con), se intercambian
 function mover(n, c, con){
@@ -801,8 +801,8 @@ function renderPers(){
   }).join('');
   $('#persHist').innerHTML = [...PERS].reverse().map(m => {
     const g = m[m.ganador], p = m[m.ganador === 'azul' ? 'rojo' : 'azul'];
-    const caras = (l, c) => l.map(n => `<img class="${c}" src="${m.champ[n]}" alt="${esc(n)}" title="${esc(n)}">`).join('');
-    const equipo = (l, c, titulo) => `<div class="eq ${c}"><b>${titulo}</b><div class="scroll">${l.map(n => `<div class="pf"><img src="${m.champ[n]}" alt=""><span><b>${esc(n)}</b><small>Nivel ${m.nivel[n]}</small></span><b class="num">${m.kda[n].join(' / ')}</b><img class="obj" src="${m.items[n]}" alt="Objetos"><span class="num">${(m.oro[n] / 1000).toFixed(1)}k</span></div>`).join('')}</div></div>`;
+    const caras = (l, c) => l.map(n => `<img class="${c}" src="${m.champ[n]}" alt="${esc(nombreChamp(n))}" title="${esc(nombreChamp(n))}">`).join('');
+    const equipo = (l, c, titulo) => `<div class="eq ${c}"><b>${titulo}</b><div class="scroll">${l.map(n => `<div class="pf"><img src="${m.champ[n]}" alt=""><span><b>${esc(nombreChamp(n))}</b><small>Nivel ${m.nivel[n]}</small></span><b class="num">${m.kda[n].join(' / ')}</b><img class="obj" src="${m.items[n]}" alt="Objetos"><span class="num">${(m.oro[n] / 1000).toFixed(1)}k</span></div>`).join('')}</div></div>`;
     const kills = l => l.reduce((s, n) => s + m.kda[n][0], 0);
     return `<details class="pm"><summary><span><b>ARAM Caos</b><small>${m.fecha.split('-').reverse().join('/')} · ${m.duracion}</small></span><span class="caras">${caras(g, '')}<span>vs</span>${caras(p, 'l')}</span><b class="num"><span class="up">${kills(g)}</span> - <span class="down">${kills(p)}</span></b></summary>${equipo(g, '', 'Victoria')}${equipo(p, 'l', 'Derrota')}</details>`;
   }).join('') || '<p class="note">Aún no hay partidas registradas.</p>';
@@ -890,7 +890,7 @@ function tarjeta(titulo, filas, color){
 const idDePartida = () => new Map(Object.entries(SEASON.matches).flatMap(([id, m]) => Object.values(m).map(x => [x, id])));
 const fechaCorta = t => new Date(t * 1000).toLocaleDateString('es-PE', {day:'numeric', month:'short', timeZone:'America/Lima'});
 const reloj = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const miniCampeon = n => `<img src="${champImg(n)}" alt="${esc(n)}" title="${esc(n)}">`;
+const miniCampeon = n => `<img src="${champImg(n)}" alt="${esc(nombreChamp(n))}" title="${esc(nombreChamp(n))}">`;
 function cartaRecord(titulo, l, color){
   if (!l.length) return '';
   const abrir = f => f.id ? `onclick="verPartida('${f.id}',${f.p.id})"` : `onclick="openPlayer(${f.p.id})"`, [r, ...resto] = l;
@@ -903,7 +903,7 @@ function cartaRecord(titulo, l, color){
 function records(){
   const ids = idDePartida();
   const todas = players.flatMap(p => juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).map(x => ({p, x, id:ids.get(x)})));   // sin remakes
-  const fila = ({p, x, id}, v) => ({p, id, v, champ:x[0], ctx:`${esc(x[0])} · ${fechaCorta(x[12])} · ${x[2] ? 'victoria' : 'derrota'}`});
+  const fila = ({p, x, id}, v) => ({p, id, v, champ:x[0], ctx:`${esc(nombreChamp(x[0]))} · ${fechaCorta(x[12])} · ${x[2] ? 'victoria' : 'derrota'}`});
   const top = (titulo, f, texto, color, menor) => cartaRecord(titulo, [...todas].sort((a, b) => (menor ? f(a.x) - f(b.x) : f(b.x) - f(a.x)) || a.x[12] - b.x[12])
     .slice(0, 4).map(e => fila(e, texto(e.x))), color);
   const kda = x => (x[4] + x[6]) / Math.max(1, x[5]);
@@ -972,7 +972,7 @@ function noticias(){
   const signo = v => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v))}`;
   const balance = l => { const w = l.filter(x => x[2]).length; return `${w}V ${l.length - w}D`; };
   const masJugado = l => masUsado(l.map(x => x[0]))[0];
-  const marca = x => `${esc(x[0])} · ${x[4]}/${x[5]}/${x[6]}`;
+  const marca = x => `${esc(nombreChamp(x[0]))} · ${x[4]}/${x[5]}/${x[6]}`;
   const medalla = e => `<span class="medalla">${cresta(tierDe(e))}${eloTexto(e)}</span>`;
   const partidas = new Map(players.map(p => [p, juegos(p.id).filter(x => x.length >= 13 && x[10] >= 600).sort((a, b) => a[12] - b[12])]));
   hist.forEach(([p, h]) => {
@@ -985,7 +985,7 @@ function noticias(){
       if (l.length) datos.push(['Camino', balance(l)], ['KDA', num(s.kda, 2)]);
       out.push({t:e.t, tipo:'rangos', p, color:sube ? '#35c788' : '#ff5d6c', etiqueta:sube ? 'Ascenso' : 'Descenso', emblema:tierDe(e.elo), champ:clave ? clave[0] : p.champions?.[0], pie:clave ? `${sube ? 'Subió' : 'Bajó'} con ${marca(clave)}` : '',
         txt:`<b>${esc(p.name)}</b> ${sube ? 'subió' : 'bajó'} a ${cresta(tierDe(e.elo))}<span class="nw">${liga(e.elo) >= 2800 ? 'Maestro' : eloTexto(liga(e.elo))}</span>`,
-        resumen:l.length ? `${l.length} ${l.length === 1 ? 'partida' : 'partidas'} desde ${previo === h[0] ? 'el primer registro' : 'su anterior cambio de división'}. Lo que más jugó: ${esc(masJugado(l))}.` : '', datos, iconos:l.slice(-10)});
+        resumen:l.length ? `${l.length} ${l.length === 1 ? 'partida' : 'partidas'} desde ${previo === h[0] ? 'el primer registro' : 'su anterior cambio de división'}. Lo que más jugó: ${esc(nombreChamp(masJugado(l)))}.` : '', datos, iconos:l.slice(-10)});
       previo = e;
     });
   });
@@ -1008,7 +1008,7 @@ function noticias(){
       if (l.length) datos.push(['Camino', balance(l)], ['KDA', num(resumen(l).kda, 2)]);
       out.push({t:e.t, tipo:'hitos', hito:true, p, color:'#ffc53d', etiqueta:primero ? '👑 Primero del reto' : '★ Hito', emblema:'MASTER', champ:clave ? clave[0] : p.champions?.[0], pie:clave ? `Su última victoria: ${marca(clave)}` : '',
         txt:`¡<b>${esc(p.name)}</b> ${primero ? 'es el primero del reto en llegar' : repetido ? 'volvió' : 'llegó'} a los <span class="nw">${marca100} LP</span> en Maestro!`,
-        resumen:l.length ? `${l.length} ${l.length === 1 ? 'partida' : 'partidas'} desde ${desde === h[0].t ? 'el primer registro' : 'su anterior hito'}. Lo que más jugó: ${esc(masJugado(l))}.` : '', datos, iconos:l.slice(-10)});
+        resumen:l.length ? `${l.length} ${l.length === 1 ? 'partida' : 'partidas'} desde ${desde === h[0].t ? 'el primer registro' : 'su anterior hito'}. Lo que más jugó: ${esc(nombreChamp(masJugado(l)))}.` : '', datos, iconos:l.slice(-10)});
       desde = e.t;
     });
   });
@@ -1040,7 +1040,7 @@ function noticias(){
       if (x[11] > 0) {
         const min = x[10] / 60;
         out.push({t:x[12] * 1000, tipo:'pentas', p, id:ids.get(x), color:'#b57bff', etiqueta:'Pentakill', champ:x[0],
-          txt:`¡Pentakill de <b>${esc(p.name)}</b> con ${esc(x[0])}!`,
+          txt:`¡Pentakill de <b>${esc(p.name)}</b> con ${esc(nombreChamp(x[0]))}!`,
           pie:`Con ${marca(x)}`,
           resumen:`${x[2] ? 'Victoria' : 'Derrota'} en ${reloj(x[10])}${ROL[x[1]] ? ` jugando ${ROL[x[1]]}` : ''}.`,
           datos:[['K / D / A', `${x[4]}/${x[5]}/${x[6]}`], ['Daño', x[8].toLocaleString('es-PE')], ['CS', `${x[7]} (${(x[7] / min).toFixed(1)}/min)`], ['Visión', x[9]]],
@@ -1053,7 +1053,7 @@ function noticias(){
         if (conLp.length === r.length) datos.push(['LP aprox.', signo(conLp.reduce((t, y) => t + lp.get(y).lp, 0))]);
         out.push({t:x[12] * 1000, tipo:'rachas', p, color:x[2] ? '#35c788' : '#ff5d6c', etiqueta:x[2] ? 'Racha ganadora' : 'Mala racha', champ:x[0], pie:`La última fue con ${marca(x)}`,
           txt:`<b>${esc(p.name)}</b> ${x[2] ? 'encadenó' : 'sufrió'} ${n} ${x[2] ? 'victorias' : 'derrotas'} seguidas`,
-          resumen:`Entre el ${fechaCorta(r[0][12])} y el ${fechaCorta(x[12])}. Lo que más jugó: ${esc(masJugado(r))}.`, datos, iconos:r.slice(-12)});
+          resumen:`Entre el ${fechaCorta(r[0][12])} y el ${fechaCorta(x[12])}. Lo que más jugó: ${esc(nombreChamp(masJugado(r)))}.`, datos, iconos:r.slice(-12)});
       }
     });
   });
@@ -1068,7 +1068,7 @@ function tarjetaNoticia(n, grande){
     ${n.pie ? `<div class="nt-pie">${n.champ ? miniCampeon(n.champ) : ''}${n.pie}</div>` : ''}
     <div class="nt-txt"><h3>${n.txt}</h3>${n.resumen ? `<p>${n.resumen}</p>` : ''}
       <dl>${n.datos.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      ${n.iconos?.length ? `<div class="nt-juegos">${n.iconos.map(x => `<span class="${x[2] ? 'v' : 'd'}" title="${esc(x[0])} ${x[4]}/${x[5]}/${x[6]} · ${x[2] ? 'victoria' : 'derrota'}">${miniCampeon(x[0])}</span>`).join('')}</div>` : ''}
+      ${n.iconos?.length ? `<div class="nt-juegos">${n.iconos.map(x => `<span class="${x[2] ? 'v' : 'd'}" title="${esc(nombreChamp(x[0]))} ${x[4]}/${x[5]}/${x[6]} · ${x[2] ? 'victoria' : 'derrota'}">${miniCampeon(x[0])}</span>`).join('')}</div>` : ''}
       ${n.build || ''}</div></li>`;
 }
 function pintarNoticias(){

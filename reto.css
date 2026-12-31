@@ -1,6 +1,4 @@
 /* Estilo de tabla de torneo: plano, denso, sin brillos */
-@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap');
-:root{--font:'IBM Plex Sans',sans-serif!important;--mono:'Schibsted Grotesk',sans-serif!important}
 body::before,body::after,.card::before,.card::after,.kpi::before,.kpi::after,.pod::before,.pod::after,.eyebrow{display:none!important}
 .card,.kpi,.pod{border-radius:3px!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important}
 .rv{opacity:1!important;transform:none!important}
@@ -68,7 +66,6 @@ table.stats td,table.stats th{padding:6px 8px;white-space:nowrap}
 .build img{width:26px;height:26px}
 .build i{width:10px}
 
-:root,:root[data-theme]{--bg:#080808!important;--panel:#0d0d0d!important;--panel-2:#121212!important;--line:#222!important;--line-2:#2f2f2f!important;--text:#f4f4f4!important;--muted:#9a9a9a!important;--gold:#ffa366!important;--gold-soft:#ffa36618!important;--font:'Schibsted Grotesk',sans-serif!important;--mono:'Schibsted Grotesk',sans-serif!important}
 body{background:#080808!important;font-variant-numeric:tabular-nums}
 .card{border:0!important;background:transparent!important}
 th{font-family:'Schibsted Grotesk'!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important}
