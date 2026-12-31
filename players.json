@@ -407,7 +407,7 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1648233967",
@@ -1438,7 +1438,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1648191984",
@@ -1851,7 +1851,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1648201305",
@@ -1924,8 +1924,8 @@
     "role": "ADC",
     "tier": "MASTER",
     "division": "I",
-    "lp": 537,
-    "wins": 263,
+    "lp": 538,
+    "wins": 264,
     "losses": 249,
     "champions": [
       "Fiddlesticks",
@@ -1933,7 +1933,7 @@
       "Mordekaiser"
     ],
     "profileIconId": 7144,
-    "streak": 5,
+    "streak": 6,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Brynden+Rivers-Rave",
     "opgg": "https://www.op.gg/summoners/las/Brynden%20Rivers-Rave",
     "history": [
@@ -2485,6 +2485,15 @@
         "elo": 3337,
         "wins": 263,
         "losses": 249
+      },
+      {
+        "run": "2026-12-31T06:17:20Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 538,
+        "elo": 3338,
+        "wins": 264,
+        "losses": 249
       }
     ],
     "baseline": {
@@ -2495,8 +2504,14 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
+      {
+        "id": "LA2_1648315373",
+        "win": true,
+        "remake": false,
+        "ts": 1798697680915
+      },
       {
         "id": "LA2_1648164350",
         "win": true,
@@ -2550,12 +2565,6 @@
         "win": false,
         "remake": false,
         "ts": 1798437261913
-      },
-      {
-        "id": "LA2_1647605688",
-        "win": false,
-        "remake": false,
-        "ts": 1798435115562
       }
     ],
     "puuid": "fS5gmFsKo4Hlrj6HK5dnMnp8vAxR5VF8m9ML09u8qtqaAmE5sgmtFN9B76PG0em6HE82zBxBfiRKQQ"
@@ -2770,7 +2779,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2982,7 +2991,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -3101,7 +3110,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -3174,16 +3183,16 @@
     "role": "JGL",
     "tier": "MASTER",
     "division": "I",
-    "lp": 220,
+    "lp": 200,
     "wins": 566,
-    "losses": 546,
+    "losses": 547,
     "champions": [
       "Sylas",
       "Briar",
       "LeeSin"
     ],
     "profileIconId": 6283,
-    "streak": 4,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/MAESTRO+POCHI-POOM",
     "opgg": "https://www.op.gg/summoners/las/MAESTRO%20POCHI-POOM",
     "history": [
@@ -4743,6 +4752,15 @@
         "elo": 3020,
         "wins": 566,
         "losses": 546
+      },
+      {
+        "run": "2026-12-31T06:17:20Z",
+        "tier": "MASTER",
+        "division": "I",
+        "lp": 200,
+        "elo": 3000,
+        "wins": 566,
+        "losses": 547
       }
     ],
     "baseline": {
@@ -4753,8 +4771,14 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
+      {
+        "id": "LA2_1648299143",
+        "win": false,
+        "remake": false,
+        "ts": 1798693464198
+      },
       {
         "id": "LA2_1648204768",
         "win": true,
@@ -4808,12 +4832,6 @@
         "win": true,
         "remake": false,
         "ts": 1798534516494
-      },
-      {
-        "id": "LA2_1647838338",
-        "win": false,
-        "remake": false,
-        "ts": 1798521354367
       }
     ],
     "puuid": "a_9W_Kq5wN1eHr3jIobFl-s-YQOAlRqSVhsItAGd4jzTUmfPbO7cysGmfxxo8so74_PDb8l9EFbgOA"
@@ -5487,7 +5505,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1647475651",
@@ -5942,7 +5960,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-31T05:01:14Z",
+    "lastSync": "2026-12-31T06:17:20Z",
     "recent": [
       {
         "id": "LA2_1648266904",
