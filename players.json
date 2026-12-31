@@ -7,16 +7,16 @@
     "role": "TOP",
     "tier": "GOLD",
     "division": "II",
-    "lp": 37,
+    "lp": 17,
     "wins": 468,
-    "losses": 465,
+    "losses": 466,
     "champions": [
       "Sett",
       "Garen",
       "Pantheon"
     ],
     "profileIconId": 6923,
-    "streak": 1,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Lobo-HMBLE",
     "opgg": "https://www.op.gg/summoners/las/Lobo-HMBLE",
     "history": [
@@ -397,6 +397,15 @@
         "elo": 1437,
         "wins": 468,
         "losses": 465
+      },
+      {
+        "run": "2026-12-31T22:27:46Z",
+        "tier": "GOLD",
+        "division": "II",
+        "lp": 17,
+        "elo": 1417,
+        "wins": 468,
+        "losses": 466
       }
     ],
     "baseline": {
@@ -407,8 +416,14 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
+      {
+        "id": "LA2_1648404919",
+        "win": false,
+        "remake": false,
+        "ts": 1798750665268
+      },
       {
         "id": "LA2_1648233967",
         "win": true,
@@ -456,18 +471,6 @@
         "win": true,
         "remake": false,
         "ts": 1798343591441
-      },
-      {
-        "id": "LA2_1645751480",
-        "win": true,
-        "remake": false,
-        "ts": 1797745630954
-      },
-      {
-        "id": "LA2_1645525353",
-        "win": true,
-        "remake": false,
-        "ts": 1797658418787
       }
     ],
     "puuid": "zhG2-2OeP5cuuj23crfMkxaBPqAngvMwwQa_6WqNE0Yx0tDMQKHYVGYA6wxiV0R5EryTQWj05KMP2g"
@@ -1456,7 +1459,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1648329802",
@@ -1869,7 +1872,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1648201305",
@@ -2540,7 +2543,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1648332303",
@@ -2815,7 +2818,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -3027,7 +3030,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -3146,7 +3149,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -4807,7 +4810,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1648299143",
@@ -5541,7 +5544,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1647475651",
@@ -5996,7 +5999,7 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-31T16:37:27Z",
+    "lastSync": "2026-12-31T22:27:46Z",
     "recent": [
       {
         "id": "LA2_1648266904",
