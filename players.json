@@ -7,8 +7,8 @@
     "role": "TOP",
     "tier": "GOLD",
     "division": "II",
-    "lp": 17,
-    "wins": 467,
+    "lp": 37,
+    "wins": 468,
     "losses": 465,
     "champions": [
       "Sett",
@@ -16,7 +16,7 @@
       "Pantheon"
     ],
     "profileIconId": 6923,
-    "streak": -2,
+    "streak": 1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Lobo-HMBLE",
     "opgg": "https://www.op.gg/summoners/las/Lobo-HMBLE",
     "history": [
@@ -388,6 +388,15 @@
         "elo": 1417,
         "wins": 467,
         "losses": 465
+      },
+      {
+        "run": "2026-12-31T05:01:14Z",
+        "tier": "GOLD",
+        "division": "II",
+        "lp": 37,
+        "elo": 1437,
+        "wins": 468,
+        "losses": 465
       }
     ],
     "baseline": {
@@ -398,8 +407,14 @@
       "wins": 384,
       "losses": 388
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
+      {
+        "id": "LA2_1648233967",
+        "win": true,
+        "remake": false,
+        "ts": 1798683504263
+      },
       {
         "id": "LA2_1647839549",
         "win": false,
@@ -453,12 +468,6 @@
         "win": true,
         "remake": false,
         "ts": 1797658418787
-      },
-      {
-        "id": "LA2_1645512786",
-        "win": true,
-        "remake": false,
-        "ts": 1797656110052
       }
     ],
     "puuid": "zhG2-2OeP5cuuj23crfMkxaBPqAngvMwwQa_6WqNE0Yx0tDMQKHYVGYA6wxiV0R5EryTQWj05KMP2g"
@@ -1429,7 +1438,7 @@
       "wins": 405,
       "losses": 393
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1648191984",
@@ -1842,7 +1851,7 @@
       "wins": 119,
       "losses": 101
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1648201305",
@@ -2486,7 +2495,7 @@
       "wins": 202,
       "losses": 196
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1648164350",
@@ -2761,7 +2770,7 @@
       "wins": 66,
       "losses": 47
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1635879805",
@@ -2973,7 +2982,7 @@
       "wins": 3,
       "losses": 5
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1641751545",
@@ -3092,7 +3101,7 @@
       "wins": 11,
       "losses": 6
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1631159808",
@@ -4744,7 +4753,7 @@
       "wins": 310,
       "losses": 291
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1648204768",
@@ -5478,7 +5487,7 @@
       "wins": 301,
       "losses": 286
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
       {
         "id": "LA2_1647475651",
@@ -5550,17 +5559,17 @@
     "region": "las",
     "role": "SUP",
     "tier": "DIAMOND",
-    "division": "III",
-    "lp": 8,
+    "division": "IV",
+    "lp": 87,
     "wins": 184,
-    "losses": 166,
+    "losses": 167,
     "champions": [
       "Sett",
       "Malphite",
       "Akali"
     ],
     "profileIconId": 3166,
-    "streak": 1,
+    "streak": -1,
     "leagueOfGraphs": "https://www.leagueofgraphs.com/summoner/las/Lanoni-2403",
     "opgg": "https://www.op.gg/summoners/las/Lanoni-2403",
     "history": [
@@ -5914,6 +5923,15 @@
         "elo": 2508,
         "wins": 184,
         "losses": 166
+      },
+      {
+        "run": "2026-12-31T05:01:14Z",
+        "tier": "DIAMOND",
+        "division": "IV",
+        "lp": 87,
+        "elo": 2487,
+        "wins": 184,
+        "losses": 167
       }
     ],
     "baseline": {
@@ -5924,8 +5942,14 @@
       "wins": 137,
       "losses": 122
     },
-    "lastSync": "2026-12-31T01:12:02Z",
+    "lastSync": "2026-12-31T05:01:14Z",
     "recent": [
+      {
+        "id": "LA2_1648266904",
+        "win": false,
+        "remake": false,
+        "ts": 1798688514824
+      },
       {
         "id": "LA2_1647940192",
         "win": true,
@@ -5979,12 +6003,6 @@
         "win": false,
         "remake": false,
         "ts": 1798144110630
-      },
-      {
-        "id": "LA2_1646739988",
-        "win": true,
-        "remake": false,
-        "ts": 1798141705408
       }
     ],
     "puuid": "wUmg4CMMYSX5IE5byK4OOSpHZcEtv3nnTy7AjJwAEFSl41HzuwWyV_RmO-zHLGzwyIjrv8LxmdF0zQ"
