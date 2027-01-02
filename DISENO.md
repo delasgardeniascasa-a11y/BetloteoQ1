@@ -5,7 +5,7 @@
 |---|---|
 | `ui.css` | Colores, tipografías, radios, espacios y componentes comunes. |
 | `ui.js` | Comportamientos comunes: teclado, listas por tandas, índice, reloj, nombres de campeón. Se carga antes de `reto.js`. |
-| `temporada.html`, `.js`, `.css` | Temporada 2027. La de 2026 sigue en `index.html?temporada=2026`. |
+| `temporada.js`, `temporada.css` | Cambio de temporada y apartado «Partidas». 2027 usa la misma página; 2026 queda en `index.html?temporada=2026`. |
 | `reto.css`, `gala.css`, `diario.css` | La maquetación y el estilo propio de cada apartado. |
 
 ## Reglas

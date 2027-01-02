@@ -2,6 +2,7 @@
    Ensayo privado: abrir la web con ?ensayo al final de la dirección, antes de #gala. */
 (function(){
 const caja = document.querySelector('#gala'), recta = document.querySelector('#recta');
+if (TEMP.nueva) { recta?.remove(); return; }   // la gala y la recta final son del reto 2026
 const ensayo = new URLSearchParams(location.search).has('ensayo');
 const abierta = () => ensayo || Date.now() >= Date.parse(FIN);
 const foto = p => `<img src="${icon(p.profileIconId)}" alt="">`;

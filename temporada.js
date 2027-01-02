@@ -1,109 +1,90 @@
-/* ============ Temporada 2027: todo sale de players.json y season.json, contando desde el cierre de 2026 ============ */
-(function(){
-const prueba = new URLSearchParams(location.search).get('prueba');   // ?prueba=2026-12-20 para ver la página con datos ya jugados
-const CORTE = Date.parse(prueba ? prueba + 'T00:00:00-05:00' : '2027-01-06T21:59:00-05:00');
-const LIGAS = ['IRON','BRONZE','SILVER','GOLD','PLATINUM','EMERALD','DIAMOND','MASTER','GRANDMASTER','CHALLENGER'];
-const NOMBRE = ['Hierro','Bronce','Plata','Oro','Platino','Esmeralda','Diamante','Maestro','Gran Maestro','Retador'];
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let version = '15.24.1';
-const champ = n => `<img src="https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${n === 'FiddleSticks' ? 'Fiddlesticks' : n}.png" alt="${esc(nombreChamp(n))}" title="${esc(nombreChamp(n))}" loading="lazy">`;
-const jug = p => `<span class="t-j"><img src="https://ddragon.leagueoflegends.com/cdn/${version}/img/profileicon/${p.profileIconId || 1}.png" alt="" loading="lazy">${esc(p.name)}</span>`;
-const pct = (w, n) => n ? Math.round(w / n * 100) + '%' : '—';
-const kda = l => { const d = l.reduce((s, x) => s + x[5], 0); return l.length ? (l.reduce((s, x) => s + x[4] + x[6], 0) / Math.max(1, d)).toFixed(2) : '—'; };
-const fecha = t => new Date(t).toLocaleString('es-PE', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'America/Lima'});
-const vacio = '<p class="t-nota">Todavía no hay partidas de la temporada nueva.</p>';
+/* ============ Temporadas: la misma página sirve para 2026 y 2027. Se carga en el <head> ============
+   index.html?temporada=2026  → el reto 2026, guardado tal como quedó
+   index.html?temporada=2027  → la temporada nueva (portada automática desde el 8 de enero)
+   index.html?prueba=2026-12-20 → vista de prueba de 2027 usando partidas ya jugadas desde esa fecha */
+const TEMP = (() => {
+  const q = new URLSearchParams(location.search), prueba = q.get('prueba'), pedida = q.get('temporada');
+  const nueva = !!prueba || pedida === '2027' || (pedida !== '2026' && !q.has('ensayo') && Date.now() >= Date.parse('2027-01-08T00:00:00-05:00'));
+  const cierre = '2027-01-06T21:59:00-05:00';
+  const corte = Date.parse(prueba ? prueba + 'T00:00:00-05:00' : cierre);
+  const d = new Date((prueba ? corte : Date.parse('2027-01-07T00:00:00-05:00')) - 5 * 36e5);
+  const dia = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) + 5 * 36e5;   // primer día, 00:00 en Lima
+  return {nueva, prueba, corte, dia, cierre, lunes:dia - (d.getUTCDay() + 6) % 7 * 864e5,
+    inicio:nueva ? corte / 1000 : 1791360780, fin:nueva ? '2027-12-31T23:59:00-05:00' : cierre};
+})();
 
-function preparar(players, season){
-  const filas = Object.entries(season.matches || {});
-  return players.map(p => {
-    // partidas nuevas, de la más reciente a la más antigua
-    const g = filas.map(([id, m]) => m[p.id] && {id, x:m[p.id]}).filter(f => f && f.x[12] * 1000 >= CORTE).sort((a, b) => b.x[12] - a.x[12]);
-    const l = g.map(f => f.x);
-    // el rango solo vale si se midió después de su primera partida nueva
-    const desde = l.length ? (l[l.length - 1][12] + l[l.length - 1][10]) * 1000 : Infinity;
-    const r = (p.history || []).filter(e => Date.parse(e.run) >= desde && LIGAS.includes(e.tier)).sort((a, b) => Date.parse(a.run) - Date.parse(b.run)).pop();
-    let elo = -1;
-    if (r) { const t = LIGAS.indexOf(r.tier); elo = t >= 7 ? 2800 + r.lp : t * 400 + {IV:0, III:100, II:200, I:300}[r.division] + r.lp; }
-    let racha = 0;
-    while (racha < l.length && l[racha][2] === l[0][2]) racha++;
-    return {...p, g, l, r, elo, racha, v:l.filter(x => x[2]).length};
+/* En la temporada nueva cada jugador arranca en Hierro IV y solo cuentan las partidas nuevas */
+TEMP.preparar = async function(players){
+  const s = await fetch('season.json?' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const partidas = Object.values(s?.matches || {});
+  players.forEach(p => {
+    const l = partidas.map(m => m[p.id]).filter(x => x && x[12] * 1000 >= TEMP.corte).sort((a, b) => a[12] - b[12]);
+    const h = (p.history || []).filter(e => e.tier && e.wins != null).sort((a, b) => Date.parse(a.run) - Date.parse(b.run));
+    const desde = l.length ? (l[0][12] + l[0][10]) * 1000 : Infinity;
+    if (TEMP.prueba) {   // la prueba usa los rangos reales de esa fecha
+      const antes = h.filter(e => Date.parse(e.run) <= TEMP.corte).pop() || h[0];
+      p.baseline = antes; p.history = h.filter(e => e.run >= (antes?.run || ''));
+    } else {
+      p.baseline = {run:new Date(TEMP.corte).toISOString(), tier:'IRON', division:'IV', lp:0, wins:0, losses:0};
+      p.history = h.filter(e => Date.parse(e.run) >= desde);
+      const u = p.history[p.history.length - 1] || p.baseline;
+      Object.assign(p, {tier:u.tier, division:u.division, lp:u.lp, wins:u.wins, losses:u.losses});
+    }
+    if (p.recent) p.recent = p.recent.filter(r => r.ts >= TEMP.corte);
+    let n = 0; while (p.recent && n < p.recent.length && p.recent[n].win === p.recent[0].win) n++;
+    p.streak = p.recent?.[0]?.win ? n : -n;
   });
-}
+};
 
-function tabla(ps){
-  const orden = [...ps].sort((a, b) => b.elo - a.elo || b.v - a.v || a.l.length - b.l.length);
-  $('#tabla').innerHTML = `<table><thead><tr><th>#</th><th>Jugador</th><th>Rango</th><th>V / D</th><th>Winrate</th><th>KDA</th><th>Racha</th><th>Últimas 5</th><th>Campeones</th></tr></thead><tbody>${orden.map((p, i) => {
-    const t = p.r ? LIGAS.indexOf(p.r.tier) : -1;
-    const rango = p.r ? `<span class="t-r"><img src="https://wsrv.nl/?url=raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-${p.r.tier.toLowerCase()}.png&trim=10&w=64" alt="">${NOMBRE[t]}${t < 7 ? ' ' + p.r.division : ''} · ${p.r.lp} LP</span>` : 'Sin clasificar';
-    const usados = {}; p.l.forEach(x => usados[x[0]] = (usados[x[0]] || 0) + 1);
-    return `<tr><td>${i + 1}</td><td>${jug(p)}</td><td>${rango}</td><td>${p.v} / ${p.l.length - p.v}</td><td>${pct(p.v, p.l.length)}</td><td>${kda(p.l)}</td>
-      <td class="${!p.l.length ? '' : p.l[0][2] ? 'up' : 'down'}">${p.racha ? p.racha + (p.l[0][2] ? ' V' : ' D') : '—'}</td>
-      <td class="t-form">${p.l.slice(0, 5).map(x => `<i class="${x[2] ? 'g' : ''}" title="${x[2] ? 'Victoria' : 'Derrota'}"></i>`).join('') || '—'}</td>
-      <td class="t-champs">${Object.entries(usados).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => champ(n)).join('')}</td></tr>`;
-  }).join('')}</tbody></table>`;
-}
-
-function records(ps){
-  const todas = ps.flatMap(p => p.l.map(x => ({p, x})));
-  if (!todas.length) return $('#rec').innerHTML = vacio;
-  const top = (titulo, valor, texto = valor) => {
-    const m = todas.reduce((a, b) => valor(b.x) > valor(a.x) ? b : a);
-    return valor(m.x) > 0 ? `<article><small>${titulo}</small><b>${texto(m.x)}</b>${esc(m.p.name)}<small>con ${esc(nombreChamp(m.x[0]))} · ${fecha(m.x[12] * 1000)}</small></article>` : '';
-  };
-  const serie = (titulo, gano) => {
-    let mejor = {n:0};
-    ps.forEach(p => { let n = 0; p.l.forEach(x => { n = !!x[2] === gano ? n + 1 : 0; if (n > mejor.n) mejor = {n, p}; }); });
-    return mejor.n > 1 ? `<article><small>${titulo}</small><b>${mejor.n}</b>${esc(mejor.p.name)}<small>partidas seguidas</small></article>` : '';
-  };
-  const n = v => v.toLocaleString('es-PE');
-  $('#rec').innerHTML = top('Más asesinatos', x => x[4]) + top('Más asistencias', x => x[6]) + top('Más muertes 💀', x => x[5])
-    + top('Más daño a campeones', x => x[8], x => n(x[8])) + top('Más súbditos', x => x[7]) + top('Más visión', x => x[9])
-    + top('Pentakills en una partida', x => x[11]) + serie('Mejor racha de victorias', true) + serie('Peor racha de derrotas 💀', false);
-}
-
-function campeones(ps){
-  const m = new Map();
-  ps.forEach(p => p.l.forEach(x => { const k = p.id + x[0], c = m.get(k) || {p, n:x[0], l:[]}; c.l.push(x); m.set(k, c); }));
-  const f = [...m.values()].sort((a, b) => b.l.length - a.l.length || b.l.filter(x => x[2]).length - a.l.filter(x => x[2]).length);
-  $('#champs').innerHTML = f.length ? `<table><thead><tr><th>Campeón</th><th>Jugador</th><th>Partidas</th><th>Winrate</th><th>KDA</th></tr></thead><tbody data-tandas="10">${f.map(c =>
-    `<tr><td class="t-champs">${champ(c.n)}${esc(nombreChamp(c.n))}</td><td>${esc(c.p.name)}</td><td>${c.l.length}</td><td>${pct(c.l.filter(x => x[2]).length, c.l.length)}</td><td>${kda(c.l)}</td></tr>`).join('')}</tbody></table>` : vacio;
-}
-
-function cara(ps){
-  const a = $('#a'), b = $('#b');
-  a.innerHTML = b.innerHTML = ps.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  b.selectedIndex = 1;
-  const ver = () => {
-    const [p, q] = [a, b].map(s => ps.find(x => x.id == s.value));
-    if (p === q) return $('#vs').innerHTML = '<p class="t-nota">Elige dos jugadores distintos.</p>';
-    const otras = new Map(q.g.map(f => [f.id, f.x])), j = p.g.filter(f => otras.has(f.id));
-    const contra = j.filter(f => otras.get(f.id)[3] !== f.x[3]), juntos = j.filter(f => otras.get(f.id)[3] === f.x[3]);
-    const gp = contra.filter(f => f.x[2]).length, gj = juntos.filter(f => f.x[2]).length;
-    $('#vs').innerHTML = j.length ? `<div class="t-grid"><article><small>Como rivales</small><b>${gp} – ${contra.length - gp}</b>${esc(p.name)} vs ${esc(q.name)}</article>
-      <article><small>En el mismo equipo</small><b>${juntos.length}</b>${gj} victorias · ${juntos.length - gj} derrotas</article></div>` : '<p class="t-nota">Todavía no coincidieron en una partida.</p>';
-  };
-  a.onchange = b.onchange = ver; ver();
-}
-
-function partidas(ps){
-  const f = ps.flatMap(p => p.l.map(x => ({p, x}))).sort((a, b) => b.x[12] - a.x[12]).slice(0, 60);
-  $('#lista').innerHTML = f.length ? `<div data-tandas="10">${f.map(({p, x}) => `<div class="t-p"><span class="t-champs">${champ(x[0])}</span><span><b>${esc(p.name)}</b><small>${esc(nombreChamp(x[0]))} · ${x[4]}/${x[5]}/${x[6]} · ${fecha(x[12] * 1000)}</small></span><b class="${x[2] ? 'up' : 'down'}">${x[2] ? 'Victoria' : 'Derrota'}</b></div>`).join('')}</div>` : vacio;
-}
-
-const json = u => fetch(u, {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
-(async () => {
-  try {
-    const [players, season, v] = await Promise.all([json('players.json?' + Date.now()), json('season.json?' + Date.now()),
-      json('https://ddragon.leagueoflegends.com/api/versions.json').catch(() => null)]);
-    if (v) version = v[0];
-    const ps = preparar(players, season);
-    tabla(ps); records(ps); campeones(ps); cara(ps); partidas(ps);
-    const ultima = Math.max(0, ...players.map(p => Date.parse(p.lastSync) || 0));
-    $('#estado').textContent = (prueba ? 'VISTA DE PRUEBA · ' : '') + (ultima ? 'Actualizado: ' + fecha(ultima) : 'SoloQ entre amigos · LAS');
-  } catch (e) {
-    $('#estado').textContent = 'No se pudieron cargar los datos. Recarga la página.';
-    console.error(e);
+/* Rótulos y botón para pasar de una temporada a otra */
+addEventListener('DOMContentLoaded', () => {
+  const ir = document.querySelector('#irTemporada');
+  if (ir && (TEMP.nueva || Date.now() >= Date.parse(TEMP.cierre))) {
+    ir.hidden = false;
+    ir.href = 'index.html?temporada=' + (TEMP.nueva ? '2026' : '2027');
+    ir.textContent = TEMP.nueva ? '🏆 2026' : '2027 →';
   }
-})();
-})();
+  if (!TEMP.nueva) return;
+  document.title = 'BetloteoQ · Temporada 2027';
+  const sub = document.querySelector('.sub');
+  if (sub) sub.textContent = (TEMP.prueba ? 'VISTA DE PRUEBA. ' : '') + 'Temporada 2027 de SoloQ entre los 10 amigos: rango, LP, winrate y evolución del Elo.';
+});
+
+/* ============ Apartado «Partidas»: los 10 jugadores y los LP de cada una ============ */
+/* La API de Riot no da los LP por partida: salen de comparar dos lecturas del bot */
+function lpDePartidas(p){
+  const out = new Map(), estimado = lpPorPartida(p);
+  if (!p._base) return out;
+  const m = [p._base, ...realHistory(p).filter(e => e.t > p._base.t)], g = juegos(p.id);
+  g.forEach(x => {
+    const fin = (x[12] + x[10]) * 1000, i = m.findIndex(e => e.t >= fin);
+    if (i < 1) return;
+    const a = m[i - 1], b = m[i], solo = g.filter(y => { const f = (y[12] + y[10]) * 1000; return f > a.t && f <= b.t; }).length === 1;
+    if (solo && b.wins + b.losses - a.wins - a.losses === 1) out.set(x, {v:Math.round(b.elo - a.elo), exacto:true});
+    else if (estimado.has(x)) out.set(x, {v:Math.round(estimado.get(x).lp), exacto:false});
+  });
+  return out;
+}
+window.pintarPartidas = function(){
+  const caja = document.querySelector('#partidas');
+  if (!caja || !players.length) return;
+  const lp = new Map(players.map(p => [p.id, lpDePartidas(p)]));
+  const lista = Object.entries(SEASON.matches).filter(([, m]) => Object.values(m).some(x => x[12] >= TEMP.inicio))
+    .sort((a, b) => Object.values(b[1])[0][12] - Object.values(a[1])[0][12]);
+  const objeto = i => i ? `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="" loading="lazy">` : '<i></i>';
+  const textoLp = v => !v ? '<em class="pt-lp">LP pendiente</em>'
+    : `<em class="pt-lp ${v.v >= 0 ? 'sube' : 'baja'}">${v.exacto ? '' : '≈ '}${v.v >= 0 ? '+' : ''}${v.v} LP</em>`;
+  const partida = ([id, m]) => {
+    const d = SEASON.duelos?.[id], uno = Object.values(m)[0];
+    const nuestros = Object.entries(m).map(([pid, x]) => { const p = byId(+pid); return p ? `<span class="pt-j">${miniCampeon(x[0])}<span><b>${esc(p.name)}</b>
+      <small><strong class="${x[2] ? 'sube' : 'baja'}">${x[2] ? 'Victoria' : 'Derrota'}</strong> · ${x[4]}/${x[5]}/${x[6]}</small>${textoLp(lp.get(p.id).get(x))}</span></span>` : ''; }).join('');
+    const equipo = t => { const l = d.p.filter(q => q[2] === t);
+      return `<h4 class="${l[0]?.[3] ? 'gano' : 'perdio'}">${l[0]?.[3] ? 'Victoria' : 'Derrota'} · equipo ${t === 100 ? 'azul' : 'rojo'}</h4>${l.map(q =>
+        `<div class="jug ${q[11] ? 'yo' : ''}">${miniCampeon(q[1])}<span><b>${esc(q[0])}</b><small>${q[7]} CS · ${q[8].toLocaleString('es-PE')} daño · ${(q[9] / 1000).toFixed(1)}k oro</small></span><strong>${q[4]}/${q[5]}/${q[6]}</strong><div class="objs">${q[10].map(objeto).join('')}</div></div>`).join('')}`; };
+    return `<details class="pt"><summary><small>${new Date(uno[12] * 1000).toLocaleString('es-PE', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'America/Lima'})} · ${reloj(uno[10])}</small><div class="pt-nuestros">${nuestros}</div><u>Ver los 10 jugadores</u></summary>
+      ${d ? equipo(100) + equipo(200) : '<p class="note">Los 10 jugadores aparecerán cuando el bot descargue esta partida.</p>'}</details>`;
+  };
+  const abiertas = new Set([...caja.querySelectorAll('details[open]')].map(x => x.dataset.id));
+  caja.innerHTML = `<div class="card-h"><div><h2>Partidas</h2><p>Todas las SoloQ de la temporada. «≈» significa LP estimados.</p></div></div>
+    ${lista.length ? `<div data-tandas="10">${lista.map(partida).join('')}</div>` : '<p class="note">Todavía no hay partidas en esta temporada.</p>'}`;
+};

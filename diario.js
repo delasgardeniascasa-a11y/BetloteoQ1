@@ -5,7 +5,7 @@
 (function(){
 const DIA = 864e5, LIMA = 5 * 36e5;
 const lima = (a, m, d) => Date.UTC(a, m - 1, d) + LIMA;           // 00:00 en Lima
-const PRIMERA = lima(2026, 10, 5), DIARIAS = lima(2026, 12, 28), ULTIMA = lima(2027, 1, 6);
+const PRIMERA = TEMP.nueva ? TEMP.dia : lima(2026, 10, 5), DIARIAS = TEMP.nueva ? TEMP.dia : lima(2026, 12, 28), ULTIMA = TEMP.nueva ? lima(2027, 12, 31) : lima(2027, 1, 6);
 let modo = 'dia', sel = null, hoja = 'portada', quien = 0;
 
 function ediciones(){
@@ -237,7 +237,7 @@ function pagina(ed){
     : `Semana del ${fecha(ed.ini, {day:'numeric', month:'short'})} al ${fecha(ed.fin - DIA, {day:'numeric', month:'short', year:'numeric'})}`;
   const faltan = Math.max(0, Math.ceil((Date.parse(FIN) - Math.min(ed.fin, Date.now())) / DIA));
   const mast = `<header class="bl-mast"><div class="bl-logo"><small>EL DIARIO CHICHA DEL RETO</small><b>EL BETLOTERO</b></div>
-      <div class="bl-precio"><span>N.º ${ed.num}</span><b>S/ 0.00</b><span>${cuando}</span></div><div class="bl-burbuja">QUEDAN<b>${faltan}</b>DÍAS</div></header>
+      <div class="bl-precio"><span>N.º ${ed.num}</span><b>S/ 0.00</b><span>${cuando}</span></div><div class="bl-burbuja">${TEMP.nueva ? 'TEMPORADA<b>27</b>' : `QUEDAN<b>${faltan}</b>DÍAS`}</div></header>
     <div class="bl-cupon">✂ HOY ${elegir(['8 CUPONES DE REMAKE GRATIS', 'REGALAMOS MILES DE EXCUSAS', 'GRATIS: PÓSTER DE TU DERROTA', 'SORTEAMOS UN JUNGLA QUE SÍ AYUDA', 'VALE POR UN /ff A LOS 15'], ed.ini + 'k')} ✂</div>`;
   if (!a) return `<div class="bl-hoja">${mast}<div class="bl-vacio" ${arte('Teemo')}><h2>¡NADIE JUGÓ!</h2><p>${dia && Date.now() < ed.fin ? 'Por ahora. La edición se actualiza sola apenas alguien entre a la Grieta.' : 'La Grieta amaneció desierta. Se sospecha que salieron a tocar pasto.'}</p></div>${clasificados(ed)}</div>`;
   const foto = (n, extra = '') => `<div class="bl-marco"><div class="bl-foto" ${arte(n.champ)}></div>${extra}</div>`;
@@ -266,14 +266,15 @@ window.pintarDiario = function(){
   if (!caja || !players.length) return;
   if (!Object.keys(SEASON.matches).length) { caja.innerHTML = '<p class="note">Imprimiendo el diario…</p>'; return; }
   const E = ediciones();
-  if (!E[modo].length) modo = 'sem';   // antes de la primera diaria se muestran las semanales
+  if (!E.dia.length && !E.sem.length) { caja.innerHTML = '<p class="note">La primera edición sale cuando termine el primer día de la temporada.</p>'; return; }
+  if (!E[modo].length) modo = E.dia.length ? 'dia' : 'sem';   // antes de la primera diaria se muestran las semanales
   const l = E[modo], i = l.findIndex(e => e.ini === sel), k = i < 0 ? l.length - 1 : i;
   const nombre = e => modo === 'dia' ? fecha(e.ini, {weekday:'short', day:'numeric', month:'short'}) : `Semana ${l.indexOf(e) + 1}: ${fecha(e.ini, {day:'numeric', month:'short'})} – ${fecha(e.fin - DIA, {day:'numeric', month:'short'})}`;
   const ed = l[k], D = datos(ed);
   const cuerpo = hoja === 'portada' ? pagina(ed)
     : Declaraciones.pintar({D, ed, ultima:k === l.length - 1, quien, cara, eloTexto, esc});
   caja.innerHTML = `<div class="bl-hojas" role="group" aria-label="Páginas del diario"><button data-hoja="portada" aria-pressed="${hoja === 'portada'}">Portada</button><button data-hoja="prensa" aria-pressed="${hoja === 'prensa'}">Declaraciones</button></div>${E.dia.length ? '' : '<p class="note bl-aviso">La primera edición diaria sale hoy a la medianoche.</p>'}<nav class="bl-barra" aria-label="Ediciones">
-      <button data-modo="dia" class="${modo === 'dia' ? 'activa' : ''}" ${E.dia.length ? '' : 'disabled title="La primera sale a medianoche"'}>Diarias</button><button data-modo="sem" class="${modo === 'sem' ? 'activa' : ''}">Semanales</button>
+      <button data-modo="dia" class="${modo === 'dia' ? 'activa' : ''}" ${E.dia.length ? '' : 'disabled title="La primera sale a medianoche"'}>Diarias</button><button data-modo="sem" class="${modo === 'sem' ? 'activa' : ''}" ${E.sem.length ? '' : 'disabled'}>Semanales</button>
       <button data-ir="${k - 1}" ${k ? '' : 'disabled'} aria-label="Edición anterior">◀</button>
       <select aria-label="Elegir edición">${l.map((e, n) => `<option value="${n}" ${n === k ? 'selected' : ''}>${nombre(e)}</option>`).reverse().join('')}</select>
       <button data-ir="${k + 1}" ${k < l.length - 1 ? '' : 'disabled'} aria-label="Edición siguiente">▶</button></nav>${cuerpo}`;

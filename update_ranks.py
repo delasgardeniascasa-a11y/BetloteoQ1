@@ -213,6 +213,7 @@ def update_player_via_riot_api(player, api_key, champ_map):
 SEASON_FILE = BASE_DIR / "season.json"
 SEASON_START = 1767830400   # 8-ene-2026: se conserva para los enfrentamientos
 INICIO_RETO = 1791360780    # 7-oct-2026: rangos de rivales solo desde aquí
+TEMPORADA_2027 = 1799290740 # 6-ene-2027 21:59 Lima: desde aquí se guardan los 10 jugadores de TODAS las partidas
 MAX_RIVALES = 1500          # consultas de rango de rivales por corrida
 MAX_NUEVAS = 1800           # tope de partidas nuevas por corrida (límite de la API)
 
@@ -316,7 +317,7 @@ def update_season(players, api_key):
     duelos = data.setdefault("duelos", {})
     try:
         ver = partidas_con_detalle(matches)
-        for mid in [m for m, r in matches.items() if (len(r) >= 2 or m in ver) and m not in duelos][:300]:
+        for mid in [m for m, r in matches.items() if (len(r) >= 2 or m in ver or any(x[12] >= TEMPORADA_2027 for x in r.values() if len(x) > 12)) and m not in duelos][:300]:
             info = fetch_json(f"https://{host}/lol/match/v5/matches/{mid}", api_key)["info"]
             duelos[mid] = {"t": info["gameCreation"], "s": info["gameDuration"], "p": [
                 [x.get("riotIdGameName", "?"), x["championName"], x["teamId"], int(x["win"]), x["kills"], x["deaths"], x["assists"],

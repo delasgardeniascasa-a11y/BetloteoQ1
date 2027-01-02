@@ -11,7 +11,7 @@ function acumulado(elo){
 const ROL = {TOP:'TOP', JUNGLE:'JGL', MIDDLE:'MID', BOTTOM:'ADC', UTILITY:'SUP'};
 let SEASON = {matches:{}};
 
-const INICIO = 1791360780;   // inicio del reto: todo cuenta desde aquí, menos los enfrentamientos
+const INICIO = TEMP.inicio;   // inicio del reto: todo cuenta desde aquí, menos los enfrentamientos
 const juegos = id => Object.values(SEASON.matches).map(m => m[id]).filter(x => x && x[12] >= INICIO);
 function champsDe(id){
   const c = {};
@@ -131,7 +131,7 @@ const BONOS = [500, 300, 200, 100];
 function bonosSemanales(hasta = Date.now()){
   hasta = Math.min(hasta, Date.parse(FIN));
   const total = new Map(players.map(p => [p.id, 0])), semana = 7 * 864e5, semanas = [];
-  const primer = Date.UTC(2026, 9, 5, 5);   // lunes 5 de octubre, 00:00 en Lima
+  const primer = TEMP.nueva ? TEMP.lunes : Date.UTC(2026, 9, 5, 5);   // lunes 5 de octubre, 00:00 en Lima
   for (let ini = primer; ini + semana <= hasta; ini += semana) {
     const ganadores = players.map(p => {
       const h = realHistory(p), a = h.filter(e => e.t <= ini).pop() || h[0], b = h.filter(e => e.t <= ini + semana).pop();
@@ -247,10 +247,11 @@ function extras(){
   renderPuntos(); renderCampeones(); renderSemana(); vistaRol(); destacados(); destacadosExtra();
   window.pintarDiario?.();
   window.pintarGala?.();
+  window.pintarPartidas?.();
   const op = players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   $('#vsA').innerHTML = $('#vsB').innerHTML = op;
   if (players[1]) $('#vsB').value = players[1].id;
-  $('#vsEstado').textContent = SEASON.completo ? 'Cifras del reto desde el 7 de octubre; los enfrentamientos incluyen toda la temporada.' : 'El historial del reto todavía se está cargando; las cifras de campeones y cruces son parciales.';
+  $('#vsEstado').textContent = TEMP.nueva ? 'Cifras de la temporada 2027.' : SEASON.completo ? 'Cifras del reto desde el 7 de octubre; los enfrentamientos incluyen toda la temporada.' : 'El historial del reto todavía se está cargando; las cifras de campeones y cruces son parciales.';
   $('#vsA').onchange = $('#vsB').onchange = renderVs;
   renderVs();
 };
@@ -269,11 +270,18 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="
   <div class="tw"><table><thead><tr><th>#</th><th>Jugador</th><th>Puntos</th></tr></thead><tbody id="semBody"></tbody></table></div></section>`);
 
 /* Fin del reto y premio: rellena estas dos líneas para que aparezcan arriba */
-const FIN = '2027-01-06T21:59:00-05:00';
-const PREMIO = 'Cherri OWO';
+const FIN = TEMP.fin;
+const PREMIO = TEMP.nueva ? '' : 'Cherri OWO';
 /* Al pasar la hora de cierre, todo queda como estaba: no cuentan las partidas empezadas después.
    De cada jugador se toma su última medición antes de volver a jugar (como máximo un día después del cierre). */
 function congelar(){
+  if (TEMP.nueva) {   // temporada nueva: fuera todo lo anterior
+    Object.entries(SEASON.matches).forEach(([id, m]) => {
+      Object.keys(m).forEach(k => { if (m[k][12] * 1000 < TEMP.corte) delete m[k]; });
+      if (!Object.keys(m).length) delete SEASON.matches[id];
+    });
+    return;
+  }
   const fin = Date.parse(FIN);
   if (!(Date.now() > fin)) return;
   players.forEach(p => {
@@ -290,7 +298,7 @@ function congelar(){
     if (!Object.keys(m).length) delete SEASON.matches[id];
   });
 }
-if (FIN || PREMIO) {
+if (!TEMP.nueva && (FIN || PREMIO)) {
   const ms = FIN ? new Date(FIN) - Date.now() : null;
   const resta = ms == null ? '' : ms > 0 ? `Quedan ${Math.floor(ms / 864e5)} días y ${Math.floor(ms / 36e5) % 24} h` : 'Reto terminado';
   document.querySelector('main').insertAdjacentHTML('afterbegin', `<section class="card"><h2>${resta}</h2><p>${esc(PREMIO)}</p></section>`);
@@ -635,13 +643,13 @@ destacadosExtra = function(){
 (function(){
   const hero = document.querySelector('#kpis').parentElement;
   hero.classList.add('portada');
-  const aviso = [...document.querySelectorAll('main > section.card')].find(x => x.querySelector('h2 + p')?.textContent === PREMIO);
-  aviso?.remove();
+  const aviso = PREMIO && [...document.querySelectorAll('main > section.card')].find(x => x.querySelector('h2 + p')?.textContent === PREMIO);
+  if (aviso) aviso.remove();
   const falta = Math.max(0, new Date(FIN) - Date.now());
   hero.querySelector('h1').insertAdjacentHTML('beforebegin', '<div class="titular"></div>');
   const titular = hero.querySelector('.titular');
   titular.append(hero.querySelector('h1'), hero.querySelector('.sub'));
-  titular.insertAdjacentHTML('afterend', `<aside class="reloj"><small>${falta ? 'El reto termina en' : 'Reto terminado'}</small>
+  titular.insertAdjacentHTML('afterend', TEMP.nueva ? '<aside class="reloj"><small>Temporada 2027</small><p>Cierre<strong>Por anunciar</strong></p></aside>' : `<aside class="reloj"><small>${falta ? 'El reto termina en' : 'Reto terminado'}</small>
     <div><b>${Math.floor(falta / 864e5)}</b><span>días</span><b>${Math.floor(falta / 36e5) % 24}</b><span>horas</span></div>
     <p>Premio<strong>${esc(PREMIO)}</strong></p></aside>`);
 })();
@@ -811,7 +819,7 @@ fetch('personalizadas.json?' + Date.now(), {cache:'no-store'}).then(r => r.ok ? 
 
 document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="diario" aria-label="El diario"></section>');
 
-document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="gala" aria-label="Gala de cierre"></section>');
+document.querySelector('main').insertAdjacentHTML('beforeend', TEMP.nueva ? '<section class="card" id="partidas" aria-label="Partidas"></section>' : '<section id="gala" aria-label="Gala de cierre"></section>');
 $('#podium').insertAdjacentHTML('afterend', '<section class="card" id="recta"></section>');
 
 const pestanas = (function(){
@@ -826,7 +834,7 @@ const pestanas = (function(){
     ['campeones', 'Mejores campeones', [titulo('Mejores campeones')]],
     ['por-campeon', 'Por campeón', [titulo('Mejores por campeón')]],
     ['cara', 'Cara a cara', [titulo('Cara a cara')]],
-    ['gala', 'Gala de cierre', [$('#gala')]],
+    TEMP.nueva ? ['partidas', 'Partidas', [$('#partidas')]] : ['gala', 'Gala de cierre', [$('#gala')]],
     ['personalizadas', 'Personalizadas', [titulo('Partidas personalizadas')]],
   ];
   const usadas = new Set(hojas.flatMap(h => h[2]));
@@ -859,7 +867,7 @@ etiquetar();
 /* ============ Cómo se puntúa: nota corta debajo de cada tabla ============ */
 [['#tbody', 'Ordenada por rango actual: liga, división y LP (o según el orden que elijas).'],
  ['#ptsBody', '<b>Total = puntos por subir + bono semanal + rendimiento.</b> Subir en ligas altas vale más y bajar resta solo un tercio; el rango de tus rivales ajusta esos puntos. El rendimiento suma o resta según tu KDA, daño, farmeo y visión frente a las metas de tu rol y campeón.'],
- ['#histSem', 'Al cerrar cada semana, los 4 que más puntos ganaron reciben +500, +300, +200 y +100. La última semana (4 al 6 de enero) paga el doble: +1000, +600, +400 y +200.'],
+ ['#histSem', 'Al cerrar cada semana, los 4 que más puntos ganaron reciben +500, +300, +200 y +100. ' + (TEMP.nueva ? '' : 'La última semana (4 al 6 de enero) paga el doble: +1000, +600, +400 y +200.')],
  ['#semBody', 'Puntos ganados por subir desde el lunes. No incluye rendimiento.'],
  ['#campBody', '<b>Puntos = winrate + partidas jugadas + elo + LP ganados + rendimiento + rivales vencidos.</b> Se necesitan 10 partidas con el campeón. El rendimiento compara tu KDA, daño, farmeo y visión con metas fijas según rol y campeón.'],
  ['#porCampBody', 'Mismo puntaje que en Mejores campeones, comparando a quienes usan el mismo campeón.'],
