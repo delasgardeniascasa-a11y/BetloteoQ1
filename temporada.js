@@ -65,26 +65,68 @@ function lpDePartidas(p){
   });
   return out;
 }
+const LINEAS = {TOP:'Top', JUNGLE:'Jungla', MIDDLE:'Mid', BOTTOM:'ADC', UTILITY:'Support'};
+const filtroPt = {jugador:'', campeon:'', linea:''};
+const sinTildes = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const cuandoPt = s => new Date(s * 1000).toLocaleString('es-PE', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'America/Lima'});
+const textoLp = v => !v ? '<em class="pt-lp">LP pendiente</em>'
+  : `<em class="pt-lp ${v.v >= 0 ? 'sube' : 'baja'}">${v.exacto ? '' : '≈ '}${v.v >= 0 ? '+' : ''}${v.v} LP</em>`;
+let lpPt = new Map();
+
+const partidasPt = () => Object.entries(SEASON.matches).filter(([, m]) => Object.values(m).some(x => x[12] >= TEMP.inicio))
+  .sort((a, b) => Object.values(b[1])[0][12] - Object.values(a[1])[0][12]);
+/* la partida aparece si alguno de los nuestros cumple a la vez jugador, campeón y línea */
+const cumplePt = ([, m]) => Object.entries(m).some(([pid, x]) => (!filtroPt.jugador || pid === filtroPt.jugador)
+  && (!filtroPt.campeon || sinTildes(nombreChamp(x[0])).includes(sinTildes(filtroPt.campeon)))
+  && (!filtroPt.linea || x[1] === filtroPt.linea));
+
+function tarjetaPt([id, m]){
+  const uno = Object.values(m)[0], nuestros = Object.entries(m).filter(([pid]) => byId(+pid));
+  const clase = nuestros.every(([, x]) => x[2]) ? 'gano' : nuestros.every(([, x]) => !x[2]) ? 'perdio' : 'mixta';
+  return `<button type="button" class="pt ${clase}" data-partida="${id}">
+    <span class="pt-cab">${cuandoPt(uno[12])} · ${reloj(uno[10])}</span>
+    <span class="pt-nuestros">${nuestros.map(([pid, x]) => { const p = byId(+pid); return `<span class="pt-j ${x[2] ? 'g' : 'd'}">${miniCampeon(x[0])}<b>${esc(p.name)}</b>
+      <small><strong class="${x[2] ? 'sube' : 'baja'}">${x[2] ? 'Victoria' : 'Derrota'}</strong> · ${x[4]}/${x[5]}/${x[6]}${LINEAS[x[1]] ? ' · ' + LINEAS[x[1]] : ''}</small>${textoLp(lpPt.get(p.id).get(x))}</span>`; }).join('')}</span></button>`;
+}
+
+function abrirPt(id){
+  const m = SEASON.matches[id], d = SEASON.duelos?.[id], uno = Object.values(m)[0];
+  const objeto = i => i ? `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="">` : '<i></i>';
+  const fila = (champ, nombre, detalle, kda, objetos, nuestro) => `<div class="jug ${nuestro ? 'yo' : ''}">${miniCampeon(champ)}<span><b>${esc(nombre)}</b><small>${detalle}</small></span><strong>${kda}</strong>${objetos ? `<div class="objs">${objetos.map(objeto).join('')}</div>` : ''}</div>`;
+  let cuerpo;
+  if (d) cuerpo = `<div class="pt-equipos">${[100, 200].map(t => { const l = d.p.filter(q => q[2] === t);
+    return `<section class="${l[0]?.[3] ? 'gano' : 'perdio'}"><h4>${l[0]?.[3] ? 'Victoria' : 'Derrota'} · equipo ${t === 100 ? 'azul' : 'rojo'}</h4>${l.map(q =>
+      fila(q[1], q[0], `${q[7]} CS · ${q[8].toLocaleString('es-PE')} daño · ${(q[9] / 1000).toFixed(1)}k oro`, `${q[4]}/${q[5]}/${q[6]}`, q[10], q[11])).join('')}</section>`; }).join('')}</div>`;
+  else cuerpo = Object.entries(m).map(([pid, x]) => fila(x[0], byId(+pid)?.name || '?', `${x[7]} CS · ${x[8].toLocaleString('es-PE')} daño`, `${x[4]}/${x[5]}/${x[6]}`, x[13]?.[8], true)).join('')
+    + '<p class="note">Los otros jugadores aparecerán cuando el bot descargue el detalle de esta partida.</p>';
+  const dlg = document.querySelector('#dlgPartida');
+  dlg.innerHTML = `<header><div><h3>${cuandoPt(uno[12])}</h3><small>Duración ${reloj(uno[10])}</small></div><button class="cerrar" aria-label="Cerrar">✕</button></header>${cuerpo}`;
+  dlg.showModal();
+}
+
+function listarPt(){
+  const lista = partidasPt().filter(cumplePt), caja = document.querySelector('#ptLista');
+  const filtrando = filtroPt.jugador || filtroPt.campeon || filtroPt.linea;
+  document.querySelector('#ptCuenta').textContent = `${lista.length} ${lista.length === 1 ? 'partida' : 'partidas'}`;
+  caja.innerHTML = lista.length ? `<div class="pt-lista" data-tandas="10">${lista.map(tarjetaPt).join('')}</div>`
+    : `<p class="note">${filtrando ? 'Ninguna partida coincide con la búsqueda.' : 'Todavía no hay partidas en esta temporada.'}</p>`;
+}
+
 window.pintarPartidas = function(){
   const caja = document.querySelector('#partidas');
   if (!caja || !players.length) return;
-  const lp = new Map(players.map(p => [p.id, lpDePartidas(p)]));
-  const lista = Object.entries(SEASON.matches).filter(([, m]) => Object.values(m).some(x => x[12] >= TEMP.inicio))
-    .sort((a, b) => Object.values(b[1])[0][12] - Object.values(a[1])[0][12]);
-  const objeto = i => i ? `<img src="${champImg('Ahri').replace(/champion\/.*$/, `item/${i}.png`)}" alt="" loading="lazy">` : '<i></i>';
-  const textoLp = v => !v ? '<em class="pt-lp">LP pendiente</em>'
-    : `<em class="pt-lp ${v.v >= 0 ? 'sube' : 'baja'}">${v.exacto ? '' : '≈ '}${v.v >= 0 ? '+' : ''}${v.v} LP</em>`;
-  const partida = ([id, m]) => {
-    const d = SEASON.duelos?.[id], uno = Object.values(m)[0];
-    const nuestros = Object.entries(m).map(([pid, x]) => { const p = byId(+pid); return p ? `<span class="pt-j">${miniCampeon(x[0])}<span><b>${esc(p.name)}</b>
-      <small><strong class="${x[2] ? 'sube' : 'baja'}">${x[2] ? 'Victoria' : 'Derrota'}</strong> · ${x[4]}/${x[5]}/${x[6]}</small>${textoLp(lp.get(p.id).get(x))}</span></span>` : ''; }).join('');
-    const equipo = t => { const l = d.p.filter(q => q[2] === t);
-      return `<h4 class="${l[0]?.[3] ? 'gano' : 'perdio'}">${l[0]?.[3] ? 'Victoria' : 'Derrota'} · equipo ${t === 100 ? 'azul' : 'rojo'}</h4>${l.map(q =>
-        `<div class="jug ${q[11] ? 'yo' : ''}">${miniCampeon(q[1])}<span><b>${esc(q[0])}</b><small>${q[7]} CS · ${q[8].toLocaleString('es-PE')} daño · ${(q[9] / 1000).toFixed(1)}k oro</small></span><strong>${q[4]}/${q[5]}/${q[6]}</strong><div class="objs">${q[10].map(objeto).join('')}</div></div>`).join('')}`; };
-    return `<details class="pt"><summary><small>${new Date(uno[12] * 1000).toLocaleString('es-PE', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'America/Lima'})} · ${reloj(uno[10])}</small><div class="pt-nuestros">${nuestros}</div><u>Ver los 10 jugadores</u></summary>
-      ${d ? equipo(100) + equipo(200) : '<p class="note">Los 10 jugadores aparecerán cuando el bot descargue esta partida.</p>'}</details>`;
-  };
-  const abiertas = new Set([...caja.querySelectorAll('details[open]')].map(x => x.dataset.id));
-  caja.innerHTML = `<div class="card-h"><div><h2>Partidas</h2><p>Todas las SoloQ de la temporada. «≈» significa LP estimados.</p></div></div>
-    ${lista.length ? `<div data-tandas="10">${lista.map(partida).join('')}</div>` : '<p class="note">Todavía no hay partidas en esta temporada.</p>'}`;
+  lpPt = new Map(players.map(p => [p.id, lpDePartidas(p)]));
+  if (!caja.querySelector('#ptLista')) {   // el buscador se crea una sola vez para no perder lo escrito
+    caja.innerHTML = `<div class="card-h"><div><h2>Partidas</h2><p>Toca una partida para ver a los 10 jugadores. «≈» significa LP estimados.</p></div></div>
+      <div class="pt-buscar" role="search">
+        <label>Jugador<select class="field" data-f="jugador"><option value="">Todos</option>${players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
+        <label>Campeón<input class="field" data-f="campeon" type="search" list="ptChamps" placeholder="Escribe un campeón" autocomplete="off"></label>
+        <label>Línea<select class="field" data-f="linea"><option value="">Todas</option>${Object.entries(LINEAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+      </div><datalist id="ptChamps"></datalist><p class="pt-cuenta" id="ptCuenta" aria-live="polite"></p><div id="ptLista"></div>`;
+    caja.addEventListener('input', e => { const f = e.target.dataset.f; if (f) { filtroPt[f] = e.target.value; listarPt(); } });
+    caja.addEventListener('click', e => { const t = e.target.closest('[data-partida]'); if (t) abrirPt(t.dataset.partida); });
+  }
+  const usados = new Set(partidasPt().flatMap(([, m]) => Object.values(m).map(x => nombreChamp(x[0]))));
+  caja.querySelector('#ptChamps').innerHTML = [...usados].sort().map(n => `<option value="${esc(n)}">`).join('');
+  listarPt();
 };

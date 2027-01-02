@@ -54,3 +54,28 @@ number-flow{font-variant-numeric:tabular-nums}
   .card .tw table:not(.stats) tbody td .chapa,.card .tw table:not(.stats) tbody td .elo{flex-wrap:wrap;white-space:normal;max-width:100%}
   .card .tw table:not(.stats) #tbody td{overflow-wrap:anywhere}
 }
+
+/* Apartados con marco y centrados (Partidas y Cara a cara), como la portada */
+main section.card:is(#partidas,:has(#vsBody)){max-width:940px;margin:var(--s-5) auto;padding:var(--s-5)!important;border:1px solid #262626!important;border-radius:18px!important;
+  background:linear-gradient(115deg,#1c140f,#0f0f0f 45%,#0d1420)!important}
+main section.card:is(#partidas,:has(#vsBody))>:is(h2,p,h3),#partidas .card-h,#vsBody>:is(h3,p){text-align:center;justify-content:center}
+#vsBody h3{font:800 var(--fs-l) var(--titulo);margin:var(--s-6) 0 var(--s-3)}
+section.card:has(#vsBody) .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);max-width:620px;margin:var(--s-3) auto}
+section.card:has(#vsBody) .tools select{width:100%;min-width:0;min-height:40px}
+#vsBody .vs-duelo{border:1px solid var(--line);border-radius:18px}
+#vsBody .vs-marcador,#vsBody .vs-stat,#vsBody .vs-champs ul,#vsBody .usados{background:var(--panel);border:1px solid var(--line)}
+#vsBody .vs-champs ul{border-top:3px solid #2e8bff} #vsBody .vs-champs ul+ul{border-top-color:#ff3b57}
+#vsBody .usados{border-radius:var(--r-m);padding:var(--s-3);justify-content:center}
+#vsBody .partida{border:1px solid var(--line);border-left-width:6px}
+#vsBody .partida.gano{border-left-color:#2e8bff} #vsBody .partida.perdio{border-left-color:#ff3b57}
+#vsBody .partida summary{justify-content:center;text-align:center}
+@media(max-width:600px){main section.card:is(#partidas,:has(#vsBody)){padding:var(--s-4) var(--s-3)!important}}
+#vsBody .vs-duelo>strong{z-index:2}
+main section.card:has(#vsBody)>p{margin-inline:auto;max-width:none}
+main section.card:is(#partidas,:has(#vsBody)){box-sizing:border-box;width:min(940px,100%);min-width:0}
+main section.card:has(#vsBody) *{min-width:0}
+@media(max-width:600px){#vsBody .partida .lado{min-width:0;flex:1 1 100%;justify-content:center}}
+@media(max-width:600px){
+  #vsBody .vs-marcador{grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s-3);padding:var(--s-3)}
+  #vsBody .vs-marcador b{font-size:40px} #vsBody .vs-marcador p{font-size:var(--fs-s)}
+}

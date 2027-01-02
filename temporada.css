@@ -1,14 +1,28 @@
-/* Apartado «Partidas». Colores y radios vienen de ui.css */
-.pt{border:1px solid var(--line);border-radius:var(--r-m);background:var(--panel-2);margin-bottom:var(--s-3);padding:var(--s-3)}
-.pt summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:var(--s-2)}
-.pt summary small{color:var(--muted);font-size:var(--fs-xs)}
-.pt summary u{color:var(--gold);font-size:var(--fs-xs)}
-.pt-nuestros{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-5)}
-.pt-j{display:flex;align-items:center;gap:var(--s-2)}
-.pt-j>img{width:40px;height:40px;border-radius:var(--r-s)}
-.pt-j b,.pt-j small,.pt-lp{display:block}
-.pt-lp{font-style:normal;font-weight:700;font-size:var(--fs-s);color:var(--muted)}
-.pt .sube{color:var(--up)} .pt .baja{color:var(--down)}
+/* Apartado «Partidas». El marco del apartado está en ui.css */
+.pt-buscar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3)}
+.pt-buscar label{display:grid;gap:var(--s-1);font-size:var(--fs-xs);font-weight:600;color:var(--muted)}
+.pt-buscar .field{width:100%;min-width:0;min-height:40px}
+.pt-cuenta{text-align:center;color:var(--muted);font-size:var(--fs-xs);margin:var(--s-3) 0}
+.pt{display:block;width:100%;font:inherit;color:var(--text);text-align:center;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--muted);border-radius:var(--r-m);padding:var(--s-3);margin-bottom:var(--s-3)}
+.pt.gano{border-top-color:var(--up);background:linear-gradient(180deg,#35c78818,var(--panel) 60%)}
+.pt.perdio{border-top-color:var(--down);background:linear-gradient(180deg,#ff5d6c18,var(--panel) 60%)}
+.pt:hover{border-color:var(--gold)}
+.pt-cab{display:block;color:var(--muted);font-size:var(--fs-xs);margin-bottom:var(--s-3)}
+.pt-nuestros{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-3) var(--s-5)}
+.pt-j{display:grid;justify-items:center;gap:2px;min-width:120px}
+.pt-j>img{width:64px;height:64px;border-radius:var(--r-m);border:2px solid var(--down)}
+.pt-j.g>img{border-color:var(--up)}
+.pt-j small{font-size:var(--fs-xs);color:var(--muted)}
+.pt-lp{font-style:normal;font-weight:800;font-family:var(--titulo);font-size:var(--fs-l);color:var(--muted)}
+.sube{color:var(--up)} .baja{color:var(--down)}
+/* ventana con los 10 jugadores */
+#dlgPartida:has(.pt-equipos){width:min(920px,96vw)}
+.pt-equipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-3)}
+.pt-equipos section{border:1px solid var(--line);border-top:3px solid var(--down);border-radius:var(--r-m);padding:var(--s-2)}
+.pt-equipos section.gano{border-top-color:var(--up)}
+#dlgPartida .pt-equipos h4{margin:var(--s-1) 0 var(--s-2);text-align:center;color:var(--down)}
+#dlgPartida .pt-equipos section.gano h4{color:var(--up)}
+@media(max-width:700px){.pt-buscar,.pt-equipos{grid-template-columns:minmax(0,1fr)}}
 #irTemporada{color:var(--gold);font-weight:600;text-decoration:none;white-space:nowrap}
 #irTemporada[hidden]{display:none}
 /* en el teléfono la cabecera va en una sola fila */
@@ -19,3 +33,4 @@
   .topbar:has(#irTemporada:not([hidden])) .brand>div:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-xs)}
   .topbar:has(#irTemporada:not([hidden])) .brand>div:last-child>:not(:first-child){display:none}
 }
+#dlgPartida .pt-equipos section{color:var(--text)}
