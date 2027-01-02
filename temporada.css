@@ -1,0 +1,37 @@
+/* Temporada 2027. Los colores, radios y tamaños vienen de ui.css (ver DISENO.md). */
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font-size:var(--fs-m);line-height:1.45}
+.t-top{position:sticky;top:0;z-index:20;height:var(--topbar);display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding:0 max(var(--s-4),calc((100% - 1100px)/2));background:var(--bg);border-bottom:1px solid var(--line)}
+.t-top h1{margin:0;font-size:var(--fs-xl)} .t-top h1 span{color:var(--gold)}
+.t-top p{margin:0;color:var(--muted);font-size:var(--fs-xs)}
+.t-2026{flex:none;color:var(--gold);border:1px solid var(--gold);border-radius:var(--r-s);padding:8px 12px;text-decoration:none;font-weight:600;font-size:var(--fs-s)}
+.t-nav{display:flex;justify-content:safe center;overflow-x:auto;padding:var(--s-3) var(--s-4)}
+.t-nav a{flex:none;color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--panel);font-weight:600;font-size:var(--fs-s)}
+main{max-width:1100px;margin:0 auto;padding:var(--s-4)}
+main section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s-4);margin-bottom:var(--s-4)}
+h2{margin:0 0 var(--s-3);font-size:var(--fs-l)}
+.t-nota{color:var(--muted);font-size:var(--fs-s);margin:0 0 var(--s-3)}
+.t-tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-s)}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:var(--fs-xs)}
+.t-j{display:flex;align-items:center;gap:var(--s-2);font-weight:600}
+.t-j img,.t-p img{width:32px;height:32px;border-radius:var(--r-s);background:var(--panel-2)}
+.t-champs img{width:28px;height:28px;border-radius:var(--r-s);margin-right:4px;vertical-align:middle}
+.t-r{display:flex;align-items:center;gap:var(--s-2)} .t-r img{width:32px;height:32px}
+.up{color:var(--up)} .down{color:var(--down)}
+.t-form i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:var(--down)} .t-form i.g{background:var(--up)}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s-3)}
+.t-grid article{background:var(--panel-2);border-radius:var(--r-m);padding:var(--s-3)}
+.t-grid small{display:block;color:var(--muted);font-size:var(--fs-xs)} .t-grid b{display:block;font-size:var(--fs-xl);font-family:var(--titulo)}
+.t-vs{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;margin-bottom:var(--s-3)}
+select{min-height:36px;max-width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line-2);border-radius:var(--r-s);padding:0 10px;font:inherit}
+.t-p{display:flex;align-items:center;gap:var(--s-3);padding:10px 0;border-bottom:1px solid var(--line)}
+.t-p span{flex:1;min-width:0} .t-p small{display:block;color:var(--muted);font-size:var(--fs-xs)}
+@media(max-width:600px){.t-nav{justify-content:flex-start}}
+@media(max-width:600px){
+  .t-top h1{font-size:var(--fs-l);white-space:nowrap} .t-top p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .t-top>div{min-width:0}
+  .t-2026{padding:8px}
+  th,td{padding:8px 5px} th:first-child,td:first-child{padding-left:0}
+  .t-j img,.t-r img{width:24px;height:24px}
+}

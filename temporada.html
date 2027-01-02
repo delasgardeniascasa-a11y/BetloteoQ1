@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BetloteoQ · Temporada 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css?v=1">
+<link rel="stylesheet" href="temporada.css?v=1">
+</head>
+<body>
+<header class="t-top">
+  <div><h1>BetloteoQ <span>2027</span></h1><p id="estado">Cargando…</p></div>
+  <a class="t-2026" href="index.html?temporada=2026">🏆 Temporada 2026</a>
+</header>
+<nav class="pestanas t-nav">
+  <a href="#clasificacion">Clasificación</a><a href="#records">Récords</a><a href="#campeones">Campeones</a><a href="#cara">Cara a cara</a><a href="#partidas">Partidas</a>
+</nav>
+<main>
+  <section id="clasificacion"><h2>Clasificación</h2><p class="t-nota">Ordenada por rango y LP. En Ranked Rush todos parten desde Hierro IV.</p><div class="t-tabla" id="tabla"></div></section>
+  <section id="records"><h2>Récords de la temporada</h2><div class="t-grid" id="rec"></div></section>
+  <section id="campeones"><h2>Campeones más jugados</h2><div class="t-tabla" id="champs"></div></section>
+  <section id="cara"><h2>Cara a cara</h2><div class="t-vs"><select id="a" aria-label="Primer jugador"></select><span>vs</span><select id="b" aria-label="Segundo jugador"></select></div><div id="vs"></div></section>
+  <section id="partidas"><h2>Últimas partidas</h2><div id="lista"></div></section>
+</main>
+<script src="ui.js?v=1"></script>
+<script src="temporada.js?v=1"></script>
+</body>
+</html>
