@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "*/30 * * * *"   # cada 30 minutos
     - cron: "*/5 1,2 7 1 *"  # 6 de enero, de 8 a 10 p. m. de Lima
+  workflow_dispatch:
 
 permissions:
   contents: write
