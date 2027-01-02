@@ -85,7 +85,7 @@ function tarjetaPt([id, m]){
   const clase = nuestros.every(([, x]) => x[2]) ? 'gano' : nuestros.every(([, x]) => !x[2]) ? 'perdio' : 'mixta';
   return `<button type="button" class="pt ${clase}" data-partida="${id}">
     <span class="pt-cab">${cuandoPt(uno[12])} · ${reloj(uno[10])}</span>
-    <span class="pt-nuestros">${nuestros.map(([pid, x]) => { const p = byId(+pid); return `<span class="pt-j ${x[2] ? 'g' : 'd'}">${miniCampeon(x[0])}<b>${esc(p.name)}</b>
+    <span class="pt-nuestros">${nuestros.map(([pid, x]) => { const p = byId(+pid); return `<span class="pt-j ${x[2] ? 'g' : 'd'}" style="--c:${colorDe(p)}">${miniCampeon(x[0])}<b>${esc(p.name)}</b>
       <small><strong class="${x[2] ? 'sube' : 'baja'}">${x[2] ? 'Victoria' : 'Derrota'}</strong> · ${x[4]}/${x[5]}/${x[6]}${LINEAS[x[1]] ? ' · ' + LINEAS[x[1]] : ''}</small>${textoLp(lpPt.get(p.id).get(x))}</span>`; }).join('')}</span></button>`;
 }
 

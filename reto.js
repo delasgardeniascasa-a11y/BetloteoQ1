@@ -224,12 +224,14 @@ function renderVs(){
     <div class="vs-barra"><i style="width:${X / t * 100}%"></i><i style="width:${Y / t * 100}%"></i></div></div>`; };
   const champs = p => champsDe(p.id).slice(0, 5).map(x => `<li><img src="${champImg(x.n)}" alt=""><div><span>${esc(nombreChamp(x.n))}</span><div class="wr-mini"><i style="width:${x.w / x.g * 100}%"></i></div></div><em>${x.g} partidas<br>${pct(x.w / x.g * 100)}</em></li>`).join('') || '<li>Aún sin partidas cargadas</li>';
   $('#vsBody').innerHTML = `<div class="vs-duelo">${lado(a, 'izq')}<strong>VS</strong>${lado(b, 'der')}</div>
-    <div class="vs-marcador"><b>${c.ga}</b><p>${c.contra ? `${c.contra} enfrentamientos en SoloQ` : 'Sin enfrentamientos registrados'}<small>${c.juntos ? `Juntos: ${c.juntos} partidas, ${pct(c.gj / c.juntos * 100)} ganadas` : 'No han jugado en el mismo equipo'}</small></p><b>${c.contra - c.ga}</b></div>
+    <div class="vs-grid"><div class="vs-col"><div class="vs-marcador"><b>${c.ga}</b><p>${c.contra ? `${c.contra} enfrentamientos en SoloQ` : 'Sin enfrentamientos registrados'}<small>${c.juntos ? `Juntos: ${c.juntos} partidas, ${pct(c.gj / c.juntos * 100)} ganadas` : 'No han jugado en el mismo equipo'}</small></p><b>${c.contra - c.ga}</b></div>
     ${barra('Elo', a._elo, b._elo, eloShort)}${barra('Puntos del reto', puntosReto(a), puntosReto(b))}${barra('LP en el reto', a._gain, b._gain, fmtSigned)}
     ${[['KDA', 'kda', 2], ['CS por minuto', 'cs', 1], ['Daño por minuto', 'dmg', 0]].map(([t, key, dec]) => { const x = resumen(juegos(a.id))[key], y = resumen(juegos(b.id))[key]; return x != null && y != null ? barra(t, x, y, v => v.toFixed(dec)) : ''; }).join('')}
     ${(() => { const x = resumen(juegos(a.id)), y = resumen(juegos(b.id)); return x.g && y.g ? barra('Winrate del reto', x.w / x.g * 100, y.w / y.g * 100, pct) + barra('Partidas', x.g, y.g) : ''; })()}
-    <h3>Campeones del reto</h3><div class="vs-champs"><ul>${champs(a)}</ul><ul>${champs(b)}</ul></div>
+    </div><div class="vs-col"><h3>Campeones del reto</h3><div class="vs-champs"><ul>${champs(a)}</ul><ul>${champs(b)}</ul></div>
+    </div></div>
     ${detalleCruces(a, b)}`;
+  $('#vsBody').closest('section').style.cssText = `--ca:${colorDe(a)};--cb:${colorDe(b)}`;
 }
 
 document.querySelector('main').insertAdjacentHTML('beforeend', `
@@ -707,6 +709,7 @@ document.querySelector('main').insertAdjacentHTML('beforeend', `<section class="
 <div class="acc"><button id="azar">Sortear al azar</button><button id="parejo">Equilibrar por elo</button></div>
 <div id="equipos" aria-live="polite"></div></section>`);
 const jug = n => players.find(p => p.name === n);
+const colorDe = p => `var(--j${players.map(x => x.id).sort((a, b) => a - b).indexOf(p.id) % 10})`;
 const media = l => l.reduce((s, n) => s + (jug(n)?._elo || 0), 0) / (l.length || 1);
 // fuerza para equilibrar: elo de SoloQ, corregido por cómo le va en las personalizadas
 const fuerza = n => {

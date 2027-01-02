@@ -79,3 +79,35 @@ main section.card:has(#vsBody) *{min-width:0}
   #vsBody .vs-marcador{grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s-3);padding:var(--s-3)}
   #vsBody .vs-marcador b{font-size:40px} #vsBody .vs-marcador p{font-size:var(--fs-s)}
 }
+
+/* Color fijo de cada jugador */
+:root{--j0:#ffe100;--j1:#2e8bff;--j2:#ff3b57;--j3:#00c2a8;--j4:#b06cff;--j5:#ff8a3d;--j6:#22d3ee;--j7:#ff4fb8;--j8:#b6f23a;--j9:#e8e8f0}
+
+/* Partidas y Cara a cara a lo ancho */
+main section.card:is(#partidas,:has(#vsBody)){width:100%;max-width:1440px;align-self:center}
+
+#partidas .pt-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:var(--s-4);align-items:start}
+#partidas .pt{margin:0;padding:var(--s-3);background:#0b0b0d;border:1px solid var(--line);border-radius:var(--r-m);text-align:left}
+#partidas .pt-cab{text-align:center}
+#partidas .pt-nuestros{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+#partidas .pt-j{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"f n lp" "f d lp";align-items:center;justify-items:start;column-gap:var(--s-3);min-width:0;padding:var(--s-3);border-radius:var(--r-m);
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-top:3px solid var(--c);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#101012),#101012 70%);box-shadow:0 -4px 18px -6px var(--c)}
+#partidas .pt-j>img{grid-area:f}
+#partidas .pt-j>b{grid-area:n;font-size:17px;overflow-wrap:anywhere}
+#partidas .pt-j>small{grid-area:d}
+#partidas .pt-j>.pt-lp{grid-area:lp;white-space:nowrap}
+
+#vsBody .vs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-5);align-items:start;margin-top:var(--s-4)}
+#vsBody .vs-col>h3{margin-top:0}
+#vsBody .vs-lado.izq{border-bottom-color:var(--ca);box-shadow:inset 0 5px 0 var(--ca)}
+#vsBody .vs-lado.der{border-bottom-color:var(--cb);box-shadow:inset 0 5px 0 var(--cb)}
+#vsBody .vs-barra i:first-child{background:var(--ca)} #vsBody .vs-barra i:last-child{background:var(--cb)}
+#vsBody .vs-champs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+#vsBody .vs-champs ul{border-radius:var(--r-m);padding:var(--s-2) var(--s-3);border-top:3px solid var(--ca);box-shadow:0 -4px 18px -6px var(--ca)}
+#vsBody .vs-champs ul+ul{border-top-color:var(--cb);box-shadow:0 -4px 18px -6px var(--cb)}
+@media(max-width:900px){#vsBody .vs-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#vsBody .vs-champs{grid-template-columns:minmax(0,1fr)}}
+/* selectores y marcador con el color de cada jugador */
+#vsBody .vs-marcador b:first-child{color:var(--ca)} #vsBody .vs-marcador b:last-child{color:var(--cb)}
+main section.card:has(#vsBody) #vsA{border-bottom-color:var(--ca)} main section.card:has(#vsBody) #vsB{border-bottom-color:var(--cb)}
